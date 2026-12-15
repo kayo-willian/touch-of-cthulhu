@@ -11,15 +11,27 @@ Touch of Cthulhu (ToC) is an independent Android touchscreen peripheral for vani
 
 ## Collaboration and continuity
 
-ChatGPT and Codex CLI are active development collaborators. The maintainer owns product decisions and real gameplay validation.
+ChatGPT, Codex CLI and OpenCode are development collaborators. OpenCode's experimental team uses SubQ Savant as orchestrator, DeepSeek as developer and Iceman as reviewer; roles and models can change. All agents must follow this file, including delegated tasks. The maintainer owns product decisions and real gameplay validation.
 
 - ChatGPT may research, design, review, document and implement changes through GitHub.
 - Codex CLI is an active implementation and review partner, particularly for extensive tasks, local development, debugging, builds, automated tests, profiling, refactoring and environment inspection. It may also propose architecture and challenge prior decisions. It is not limited to audits.
-- Use Codex when local hardware access or substantial implementation would be useful. Hand off a clear scope, starting commit, constraints, acceptance tests and requested deliverables. Neither agent should assume the other is running or has access to its session.
+- Use Codex when local hardware access or substantial implementation would be useful. Hand off a clear scope, starting commit, constraints, acceptance tests and requested deliverables. No agent should assume another is running or has access to its session.
 - Before working, read this file and [CODEX.md](CODEX.md), inspect the relevant source and documentation, and verify the actual branch, working tree and remote state. Treat CODEX.md as a dated checkpoint, not proof of current state.
 - Coordinate ownership of overlapping files before parallel changes. Reconcile actual diffs and test results; do not overwrite another agent's or the maintainer's work.
 - Report changes, evidence, commands, blockers, pending validation and next steps concisely. Update CODEX.md when a milestone or technical decision changes; maintain public status in README.md. Long reports may be separate artifacts.
 - Do not request a general audit again when existing evidence and a focused inspection suffice.
+
+## Simplicity (Ponytail)
+
+Apply the maintainer-approved [Ponytail](https://github.com/DietrichGebert/ponytail) approach to every task, including planning, implementation, reviews and documentation, regardless of agent or model.
+
+- Read the affected code and callers first. Solve the entire requested problem, but do not expand its scope.
+- Prefer, in order: no new code when unnecessary; existing project code; standard library or native platform features; installed dependencies; minimal readable new code. Justify any new dependency or abstraction by a current requirement.
+- No speculative features, unused configuration, redundant wrappers, boilerplate, duplicate reports or unrelated refactors. Prefer deletion when it preserves required behavior. Clarity matters more than line count.
+- Fix root causes rather than adding layers of workarounds. Preserve conventions, interfaces, behavior and error handling during simplification. Keep unrelated refactors separate.
+- Never reduce security, trust-boundary validation, safe input release, accessibility, real-device calibration or required tests to save code or tokens. Test new non-trivial logic, especially parsing, concurrency and session security.
+- Mark deliberate limited shortcuts with `shortcut: <limit>, <when to upgrade>`. Do not hide unfinished work.
+- Delegate only when the task benefits from another agent; avoid repeated full audits or duplicate work. Report concrete changes, test results, what was not checked and remaining risks briefly.
 
 ## Architecture
 
@@ -73,7 +85,7 @@ Gameplay tests require a safe test world and maintainer involvement. Validate ei
 - Preserve historical experiments and dated results. Corrections should be explicit rather than rewriting evidence. Do not reorganize the entire project without a clear need.
 - Use English for code, documentation and commit messages; communicate with the maintainer in Brazilian Portuguese. Keep prose clear and concise; avoid emojis and decorative em dashes.
 - Preserve GPL-3.0 and consistent GPL-3.0-only SPDX identifiers for original code, where applicable. Do not copy or distribute proprietary Terraria artwork, fonts, audio, code or extracted assets. Use independently authored visuals.
-- Check status, remote head and diffs before committing. Never reset, clean, force-push, discard changes or expose secrets without explicit authorization. Keep commits coherent. Direct main commits by ChatGPT have been authorized for this project; Codex must follow the current task's Git authorization and must not assume permission to push. No simultaneous uncoordinated writes.
+- Check status, remote head and diffs before committing. Never reset, clean, force-push, discard changes or expose secrets without explicit authorization. Keep commits coherent. Direct main commits by ChatGPT have been authorized for this project; Codex and OpenCode must follow the current task's Git authorization and must not assume permission to push. No simultaneous uncoordinated writes.
 - Do not publish untested features as supported or turn roadmap proposals into factual claims. Record implementation, build, device installation and actual gameplay as distinct evidence levels.
 - If a dependency, system change, license decision or architecture change exceeds the task scope, explain the tradeoff and obtain approval. Otherwise complete authorized work and give actionable next steps.
 
