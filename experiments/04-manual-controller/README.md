@@ -2,7 +2,7 @@
 
 Status: initial manual gameplay tested over Wi-Fi; movement, attack, inventory opening and touch release reported working. Jump was subsequently fixed and validated; aiming and inventory usability require debugging.
 
-The Android activity renders two multitouch joysticks and three buttons on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
+The Android activity renders two multitouch joysticks and two buttons (JUMP and BAG) on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
 ## Wire format
 
@@ -38,7 +38,7 @@ gradle --no-daemon :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Allow UDP 45678 only from the trusted phone using the local firewall. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. The labels JUMP, USE and BAG correspond to left trigger, right trigger and Y; actual Terraria mapping must be verified. Stop the receiver after testing.
+Allow UDP 45678 only from the trusted phone using the local firewall. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
 This prototype requires elevated access to uinput and uses an unencrypted token. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
 
@@ -63,3 +63,7 @@ A 16.8-second screen recording shows Steam recognizing the virtual Xbox 360 cont
 The jump bit now emits ABS_Z (left trigger) instead of BTN_SOUTH (A), to test the Terraria controller profile that uses LT for jump. The Android wire format is unchanged, so rebuilding the APK is unnecessary. The earlier Steam and evdev observations apply to the previous A mapping. The tester confirmed that the new mapping works in Journey mode, including sustained wing flight while holding JUMP. Aim remains unresolved.
 
 The tester also reported an unusually small Terraria interface, with `UIScale` set to `0.4888889`. This is a local game configuration issue to investigate separately from the controller. No latency or long-duration reliability measurements were made.
+
+## Combined aim and use revision
+
+The standalone USE button was removed. The right stick now sets the existing use bit when its radial displacement reaches 20% of nominal travel, clears it below or at 15%, and clears it immediately on touch release or cancellation. The hysteresis is a provisional UI choice to reduce accidental toggling. The existing 30-byte protocol and Go receiver are unchanged. JUMP remains LT and BAG remains Y. Rebuild and reinstall the Android APK. This revision is not yet compiled or tested on hardware; it does not independently solve the previously reported lack of visible aiming in Terraria. The game's inventory behavior with RT also needs a separate navigation mode in a future revision.
