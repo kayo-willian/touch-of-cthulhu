@@ -195,8 +195,14 @@ private class PadView(
 
     private val centers = arrayOf(
         145f to 230f, 655f to 230f,
-        545f to 95f, 655f to 95f, 755f to 95f
+        545f to 95f, 755f to 95f
     )
+
+    // Wire bits remain compatible with experiment 04: jump, use, bag.
+    private val buttonMasks = intArrayOf(1, 4)
+    private val attackMask = 2
+    private val attackEngage = 14f // 20% of the 70-unit stick travel
+    private val attackRelease = 10.5f // hysteresis: 15%
 
     init {
         setBackgroundColor(Color.BLACK)
@@ -239,12 +245,13 @@ private class PadView(
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 2f
             canvas.drawCircle(x, y, 100f, paint)
-            circle(canvas, x + axes[i * 2] / 32767f * 70, y + axes[i * 2 + 1] / 32767f * 70, 30f, 0xff8996a7.toInt())
+            circle(canvas, x + axes[i * 2] / 32767f * 70, y + axes[i * 2 + 1] / 32767f * 70, 30f,
+                if (i == 1 && buttons and attackMask != 0) 0xff4d79a5.toInt() else 0xff8996a7.toInt())
         }
-        val labels = arrayOf("JUMP", "USE", "BAG")
-        for (i in 0..2) {
+        val labels = arrayOf("JUMP", "BAG")
+        for (i in labels.indices) {
             val (x, y) = centers[i + 2]
-            circle(canvas, x, y, 41f, if (buttons and (1 shl i) != 0) 0xff4d79a5.toInt() else 0xff303640.toInt())
+            circle(canvas, x, y, 41f, if (buttons and buttonMasks[i] != 0) 0xff4d79a5.toInt() else 0xff303640.toInt())
             paint.color = Color.WHITE
             paint.textSize = 15f
             paint.textAlign = Paint.Align.CENTER
@@ -254,7 +261,7 @@ private class PadView(
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = 14f
         canvas.drawText("MOVE", 145f, 349f, paint)
-        canvas.drawText("AIM", 655f, 349f, paint)
+        canvas.drawText("AIM + USE", 655f, 349f, paint)
         canvas.drawText("UDP test • look at the PC", 400f, 24f, paint)
         canvas.restore()
     }
@@ -269,7 +276,7 @@ private class PadView(
 
     private fun update(role: Int, x: Float, y: Float) {
         if (role >= 2) {
-            buttons = buttons or (1 shl (role - 2))
+            buttons = buttons or buttonMasks[role - 2]
             return
         }
         val (cx, cy) = centers[role]
@@ -279,6 +286,11 @@ private class PadView(
         val divisor = maxOf(70f, magnitude)
         axes[role * 2] = (dx / divisor * 32767f).roundToInt()
         axes[role * 2 + 1] = (dy / divisor * 32767f).roundToInt()
+        if (role == 1) {
+            val attacking = buttons and attackMask != 0
+            val active = if (attacking) magnitude > attackRelease else magnitude >= attackEngage
+            buttons = if (active) buttons or attackMask else buttons and attackMask.inv()
+        }
     }
 
     private fun release(id: Int) {
@@ -286,7 +298,8 @@ private class PadView(
         if (role < 2) {
             axes[role * 2] = 0
             axes[role * 2 + 1] = 0
-        } else buttons = buttons and (1 shl (role - 2)).inv()
+            if (role == 1) buttons = buttons and attackMask.inv()
+        } else buttons = buttons and buttonMasks[role - 2].inv()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
