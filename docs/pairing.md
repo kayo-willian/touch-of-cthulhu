@@ -1,6 +1,6 @@
 # Pairing requirements
 
-Status: experimental candidate implemented on a feature branch, 2026-12-15. Not merged or device-validated. Original requirements below, followed by the candidate design.
+Status: experimental PIN mode merged into main on 2026-12-15. The maintainer validated correct PIN, ordinary gameplay and disconnect behavior on Galaxy A34/Fedora. Negative hardware testing remains pending. Original requirements below, followed by the implemented design.
 
 ## User experience
 
@@ -30,7 +30,7 @@ Evaluate a maintained interoperable PAKE for PIN-only initial trust. The candida
 
 ## Implemented experimental candidate: pinned TLS + PIN
 
-Branch: [feature/pin-pairing](https://github.com/kayo-willian/touch-of-cthulhu/tree/feature/pin-pairing). Main remains the Phase 2 baseline until full validation. This candidate uses the Go and Android standard TLS/cryptography APIs, with no additional production dependencies. It is **not** a PIN-only PAKE: the computer's certificate fingerprint must be authenticated out of band once, then remembered by the app. This was chosen to avoid an unreviewed cryptographic implementation or a new PAKE library integration. PIN-only initial trust, QR provisioning and automatic discovery remain future work.
+Tested source: `eeed01a`, merged into main via [PR #1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1) at `a93bd0c`. This candidate uses the Go and Android standard TLS/cryptography APIs, with no additional production dependencies. It is **not** a PIN-only PAKE: the computer's certificate fingerprint must be authenticated out of band once, then remembered by the app. This was chosen to avoid an unreviewed cryptographic implementation or a new PAKE library integration. PIN-only initial trust, QR provisioning and automatic discovery remain future work.
 
 ### Protocol
 
@@ -50,7 +50,7 @@ The receiver rejects wrong keys, altered data, invalid masks, wrong lengths, non
 
 ### Build and prepare (no device interaction required for compilation)
 
-From the repository root on the feature branch:
+From the repository root on main:
 
 ```sh
 mkdir -p build
@@ -104,10 +104,12 @@ Enter the IPv4 and six-digit PIN. The saved fingerprint is reused after successf
 
 ### Verification on 2026-12-15
 
-These results were **reported in the ChatGPT handoff and were not independently reproduced** by OpenCode; they are recorded as reported evidence, not verified execution. ChatGPT reported transferring pairing.go, pairing_test.go, PinPairing.kt and InputBuffer.kt snapshots to an isolated runtime with verified Git blob IDs, and reported passing Go 1.23.2 tests with a minimal state type (TLS loopback, incorrect PIN, attempt limits, expiry, cancellation and byte mutations), the same tests with the race detector, clean vet, Kotlin 1.9.0/JDK 21 standalone compilation with leading-zero/invalid PIN and shared HMAC vector checks, and a Go loopback that rejected a wrong fingerprint and PIN from Kotlin before accepting the correct PIN and decoding a Kotlin UDP packet. The current code has changed since that handoff, so these results do not describe the current branch.
-
-Even if accurate, those are **isolated component checks**, not a full receiver build, Gradle/JUnit/Android build, APK installation, device test or gameplay validation. No uinput, device or firewall changes were reported. The checks actually executed by OpenCode on the current branch are recorded below.
+Earlier isolated Go/Kotlin and TLS loopback test claims attributed to ChatGPT lack verified execution records and are withdrawn as validation evidence. The local OpenCode results below and the maintainer's hardware observations are the evidence for this candidate.
 
 ### Local build verification (OpenCode, 2026-12-15)
 
-Executed by OpenCode on `feature/pin-pairing` at `ee2ae67` plus uncommitted changes, with no commits or pushes: Go 1.27.5 passed gofmt, vet, 12 tests and the race detector; the receiver built. Gradle 9.3.1 offline ran `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` successfully: 13 `InputBufferTest` and 6 `PinPairingTest` with no failures, lint with 10 warnings and 0 errors, and a signed debug APK (SHA-256 `aa3d39d8b387855fc5cb6871f7c7af6ce4f4bfb061502aa83f3c01076b49e0b0`). Pinned TLS, the per-session HMAC, neutralization, the existing layout and explicit legacy mode were preserved. Known limitations: a re-provisioned certificate file that preserves an old modification time could lose precedence; the ACK confirms receipt, not gameplay; and no device, firewall or hardware validation was performed.
+Executed by OpenCode on `feature/pin-pairing` at `ee2ae67` plus uncommitted changes, with no commits or pushes: Go 1.27.5 passed gofmt, vet, 12 tests and the race detector; the receiver built. Gradle 9.3.1 offline ran `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` successfully: 13 `InputBufferTest` and 6 `PinPairingTest` with no failures, lint with 10 warnings and 0 errors, and a signed debug APK (SHA-256 `aa3d39d8b387855fc5cb6871f7c7af6ce4f4bfb061502aa83f3c01076b49e0b0`). Pinned TLS, the per-session HMAC, neutralization, the existing layout and explicit legacy mode were preserved. Known limitations: a re-provisioned certificate file that preserves an old modification time could lose precedence; the ACK confirms receipt, not gameplay; and this automated run did not include device or firewall validation.
+
+### Hardware validation and integration
+
+The maintainer subsequently tested the correct PIN, authenticated connection, ordinary Terraria controls, Android Home/background disconnection and receiver shutdown via Ctrl+C on the Galaxy A34. All were reported functional. See [hardware validation](validation.md#experiment-04-pin-pairing-2026-12-15). The tested source was committed as `eeed01a` and integrated at `a93bd0c`; no additional hardware tests were performed during integration. Negative authentication tests, precise neutralization measurement and longer gameplay remain pending.
