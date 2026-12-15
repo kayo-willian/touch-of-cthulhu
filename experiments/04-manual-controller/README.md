@@ -16,7 +16,7 @@ UDP port 45678; 30 bytes, network byte order:
 | 22 | int16 left Y |
 | 24 | int16 right X |
 | 26 | int16 right Y |
-| 28 | uint16 button mask (bit 0 A, bit 1 right trigger, bit 2 Y) |
+| 28 | uint16 button mask (bit 0 left trigger, bit 1 right trigger, bit 2 Y) |
 
 The receiver rejects invalid packets and stale sequence numbers, binds to a single peer, and attempts to neutralize inputs after 150 ms of silence. The Android sender sends current state on input changes and periodically, with a nominal idle interval of 8 ms. Short transitions may be coalesced or lost; there is no acknowledgment or verified connection indicator yet. No performance claims are made.
 
@@ -38,7 +38,7 @@ gradle --no-daemon :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Allow UDP 45678 only from the trusted phone using the local firewall. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. The labels JUMP, USE and BAG correspond to A, right trigger and Y; actual Terraria mapping must be verified. Stop the receiver after testing.
+Allow UDP 45678 only from the trusted phone using the local firewall. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. The labels JUMP, USE and BAG correspond to left trigger, right trigger and Y; actual Terraria mapping must be verified. Stop the receiver after testing.
 
 This prototype requires elevated access to uinput and uses an unencrypted token. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
 
@@ -57,3 +57,7 @@ A subsequent evtest capture of the virtual gamepad showed five BTN_SOUTH press/r
 ## Steam device input test
 
 A 16.8-second screen recording shows Steam recognizing the virtual Xbox 360 controller, reporting nonzero values on both sticks, highlighting A and reporting a full right trigger value. The supplied SDL mapping assigns left stick to a0/a1, right stick to a3/a4, and triggers to a2/a5. These observations support correct delivery of the tested controls through Steam's device tester, but do not establish the per-game Steam Input layout or Terraria's active bindings. Next, check the in-game controller profile and test aim with a ranged weapon. No code changes were made.
+
+## Jump mapping revision
+
+The jump bit now emits ABS_Z (left trigger) instead of BTN_SOUTH (A), to test the Terraria controller profile that uses LT for jump. The Android wire format is unchanged, so rebuilding the APK is unnecessary. The earlier Steam and evdev observations apply to the previous A mapping. The new mapping is not yet validated in game; aim remains unresolved.
