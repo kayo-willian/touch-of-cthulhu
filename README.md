@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="#current-status"><img src="https://img.shields.io/badge/Status-Experimental-795638?style=flat-square&amp;labelColor=44362e" alt="Status experimental" /></a>
+  <a href="#current-status"><img src="https://img.shields.io/badge/Status-In%20Development-795638?style=flat-square&amp;labelColor=44362e" alt="In development" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-28685e?style=flat-square&amp;labelColor=44362e" alt="GPL-3.0" /></a>
   <a href="docs/scope.md"><img src="https://img.shields.io/badge/Terraria-Vanilla-28685e?style=flat-square&amp;labelColor=44362e" alt="Terraria vanilla" /></a>
   <a href="docs/scope.md"><img src="https://img.shields.io/badge/Android-No%20Root-28685e?style=flat-square&amp;labelColor=44362e" alt="Android no root" /></a>
@@ -31,82 +31,64 @@
   <a href="docs/validation.md"><img src="https://img.shields.io/badge/Receiver-No%20sudo-28685e?style=flat-square&amp;labelColor=44362e" alt="Receiver unprivileged" /></a>
 </p>
 
-An experimental Android touchscreen controller for Terraria on GNU/Linux, inspired by the original mobile controls. Play the PC game using your phone as the controller, without buying Terraria Mobile or streaming the game.
+**Touch of Cthulhu (ToC)** is an open-source Android touchscreen controller for Terraria on GNU/Linux, inspired by the original mobile controls.
 
-The goal is comfortable, responsive two-thumb gameplay with mobile-inspired visuals, gestures and customizable controls, while keeping Terraria vanilla and Android unrooted.
+Play Terraria on your PC using your phone as a dedicated controller, with no game streaming, mandatory mods or Android root access.
 
-## Current status
+> **Work in progress.** The project is under active development. A functional prototype has been tested on real hardware, but the application is not ready for a stable release.
 
-The [Phase 2 hardware regression](docs/validation.md#experiment-04-phase-2-2026-12-15) used a Galaxy A34 and an unprivileged Go receiver on Fedora. The maintainer reported working JUMP and AIM + USE, successful inventory toggles on every attempted BAG tap and no stuck commands. Linux recorded eight aim directions with RT active and movement opposite to aim. Simultaneous flight and attack remain unverified.
+## Features
 
-Phase 2 preserves queued button transitions within bounded limits and groups Linux input changes. The experimental 30-byte format and control layout are unchanged. The next priority is a mobile-style layout with original artwork, inventory navigation and two-thumb combat.
+- Native Android touchscreen controls with multitouch support.
+- Character movement, combined aiming and item use, jumping and inventory opening.
+- Local Wi-Fi communication with a virtual gamepad on Linux.
+- Input release safeguards and experimental connection watchdog.
 
-| Experiment | Recorded result |
-| --- | --- |
-| Local virtual gamepad (Go / uinput) | Steam recognized the controller; movement in vanilla Terraria confirmed |
-| Android to Linux (Go / UDP / 5 GHz Wi-Fi) | 1,334 / 1,335 matching ACKs; observed median RTT 8.67 ms; movement confirmed |
-| Rust receiver comparison | 1,353 / 1,354 matching ACKs; observed median RTT 8.68 ms; equivalent gameplay validation not established |
-| Native Android manual controller | Combined AIM + USE reported working on Galaxy A34 and Fedora. Earlier tests confirmed jump and sustained flight with LT |
-
-RTT includes the experimental Python sender's polling interval and is not touch-to-display latency. Missing acknowledgments are not proof of network packet loss or lost game input. The results do not establish a performance advantage for either language. USB networking, sustained reliability and full gameplay are not yet validated.
+A mobile-inspired layout, comfortable two-thumb combat, advanced gestures, complete inventory navigation and customizable controls are in development.
 
 ## Architecture
 
-```text
-Android touchscreen (Kotlin)
-        | TOCP experimental datagrams / UDP
-Linux receiver (Go)
-        | uinput virtual gamepad
-Steam / Terraria
-```
-
-Kotlin handles touch input, gestures, layout and the Android network client. Go is the official Linux receiver. Rust currently provides an independent historical receiver experiment and is planned for diagnostics, benchmarks and protocol conformance. Python is used for auxiliary experiments. Rust diagnostics are not yet implemented.
-
-The reference is Terraria Mobile, not a generic controller. Inventory navigation is essential; live inventory mirroring is optional research and is not supported by the current external input architecture.
+| Component | Technology |
+| --- | --- |
+| Android controller | Kotlin |
+| Linux receiver | Go and uinput |
+| Network communication | TOCP over UDP/IP |
+| Experimental receiver and future diagnostics | Rust |
+| Auxiliary experiments | Python |
 
 ## Touch of Cthulhu Protocol (TOCP)
 
-TOCP is the project's own application-layer protocol over UDP/IP, designed for interactive controller input. It is a first-class networking component of ToC, not a replacement for UDP.
+**TOCP** is a custom application-layer network protocol designed to transmit controller input between Android and GNU/Linux over UDP.
 
-The current manual-controller prototype uses 30-byte big-endian datagrams on UDP port 45678, with a temporary token, sequence number, four signed analog axes and a button mask. Earlier Go and Rust experiments use a separate 23-byte format. Neither format is an official versioned specification.
+The current prototype supports analog axes, button states, sequence tracking and timeout-based input neutralization. A versioned specification, secure sessions, reliable handling of discrete actions, network benchmarks, cross-language conformance tests and a Wireshark dissector are planned.
 
-Planned protocol work includes a dedicated specification and documentation directory, versioning, sessions, established cryptographic protection, continuous-state and discrete-event delivery semantics, watchdog behavior, compatibility, test vectors, reproducible network benchmarks and a Wireshark dissector. These are roadmap items, not current capabilities.
+TOCP is an independent engineering component of the project, with a focus on computer networking, low-latency communication and measurable reliability.
 
-- [Initial experimental protocol](docs/protocol-poc.md)
-- [Manual controller wire format](experiments/04-manual-controller/README.md#wire-format)
+[Experimental protocol](docs/protocol-poc.md) · [Current wire format](experiments/04-manual-controller/README.md#wire-format)
 
-## Repository
+## Current status
 
-- [Local gamepad experiment](experiments/01-virtual-gamepad/)
-- [UDP control experiment](experiments/02-udp-control/)
-- [Rust comparison](experiments/03-rust-receiver/)
-- [Manual controller experiment](experiments/04-manual-controller/)
-- [Android source](android/)
-- [Validation results and reproduction](docs/validation.md)
-- [Run the Go and Android tests without a phone or virtual gamepad](experiments/04-manual-controller/README.md#phase-2-input-handling)
-- [Scope and engineering priorities](docs/scope.md)
+The prototype has been tested with a Galaxy A34, Fedora and vanilla Terraria. Basic multitouch, movement, jumping, combined aim and use, and inventory toggling have been validated through gameplay. Full two-thumb flight and combat, USB networking and long-duration reliability remain to be validated.
+
+The experimental receiver uses a plaintext token. Test only on a trusted local network with effective firewall restrictions; do not expose it to the internet.
+
+## Documentation
+
+- [Project scope](docs/scope.md)
+- [Validation and test results](docs/validation.md)
+- [Build and test instructions](experiments/04-manual-controller/README.md)
 - [Mobile controls research](docs/mobile-controls-research.md)
+- [Development guidelines](AGENTS.md) · [Development context](CODEX.md)
 
-## Development workflow
+## Development
 
 <p align="center">
   <a href="AGENTS.md"><img src="https://img.shields.io/badge/Development-ChatGPT-28685e?style=flat-square&amp;labelColor=44362e" alt="ChatGPT development collaborator" /></a>
   <a href="CODEX.md"><img src="https://img.shields.io/badge/Development-Codex%20CLI-28685e?style=flat-square&amp;labelColor=44362e" alt="Codex CLI development collaborator" /></a>
 </p>
 
-Development combines maintainer-led real gameplay testing with ChatGPT and Codex CLI as active engineering collaborators. Codex assists with substantial local implementation, builds, tests, debugging and review; ChatGPT also contributes research, architecture, implementation, documentation and review. Decisions and results must be verified rather than assumed.
+Developed collaboratively with ChatGPT and Codex CLI, with maintainer-led testing and technical review.
 
-- [AGENTS.md](AGENTS.md): standing development guidelines, architecture, safety, collaboration and testing rules.
-- [CODEX.md](CODEX.md): dated development context, consolidated audit findings and next work.
+## License
 
-This project is in experimental development. There is no production-ready APK or protocol release.
-
-## Safety
-
-Use a safe test world and trusted local network. The prototype targets Linux amd64 and requires access to /dev/uinput. Check whether the current user already has sufficient access before considering elevated privileges. Do not make uinput world-writable.
-
-Verify effective firewall restrictions before starting the receiver. A narrow allow rule does not override broader permissions. Shut down the receiver after testing. The temporary token is plaintext, not production authentication. Never expose the experimental receiver to the internet.
-
-## License and disclaimer
-
-Original project code is licensed under the [GNU General Public License v3.0](LICENSE). This independent, unofficial project is not affiliated with, endorsed by or sponsored by Re-Logic, Valve or 505 Games. Terraria and its associated assets belong to their respective rights holders. No proprietary game assets are included.
+Original project code is licensed under [GPL-3.0](LICENSE). Touch of Cthulhu is an independent, unofficial project and is not affiliated with Re-Logic, Valve or 505 Games. Terraria and its associated assets belong to their respective rights holders.
