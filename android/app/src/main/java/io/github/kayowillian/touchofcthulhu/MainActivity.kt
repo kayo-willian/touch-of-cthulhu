@@ -138,7 +138,7 @@ class MainActivity : Activity() {
             hint = "Trusted certificate SHA-256 (one-time setup)"
             inputType = InputType.TYPE_CLASS_TEXT
             setSingleLine(true)
-            setText(if (parseFingerprint(provisioned) != null) provisioned else trusted)
+            setText(if (parseFingerprint(trusted) != null) trusted else provisioned)
             visibility = if (parseFingerprint(text.toString()) != null) View.GONE else View.VISIBLE
         }
         val editIdentity = Button(this).apply {
