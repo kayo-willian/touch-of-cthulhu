@@ -4,7 +4,7 @@ Last reviewed: 2026-12-15. Baseline audited: local 666f3ea, remote 95b0fec. This
 
 ## Current stage
 
-Phase 1 completed on 2026-12-15 at `be012ef`. The maintainer approved the [session results](docs/validation.md#experiment-04-phase-1-2026-12-15), including combined AIM + USE in Terraria. The Phase 2 changes started from that clean commit, verified against GitHub. The maintainer reported independent patch review and five passing Go tests. The reviewed build was installed and exercised on hardware. See the [Phase 2 record](docs/validation.md#experiment-04-phase-2-2026-12-15). Local commits were authorized without push.
+Phase 1 completed on 2026-12-15 at `be012ef`. The maintainer approved the [session results](docs/validation.md#experiment-04-phase-1-2026-12-15), including combined AIM + USE in Terraria. The Phase 2 changes started from that clean commit, verified against GitHub. Codex reported five passing Go tests and thirteen Kotlin tests. The build was installed and exercised on hardware. See the [Phase 2 record](docs/validation.md#experiment-04-phase-2-2026-12-15). The maintainer subsequently pushed the Phase 2 commits through `4f7dbfb`. Independent full patch review was not established.
 
 ## Working environment (dated observations)
 
@@ -116,9 +116,19 @@ The initial Gradle run resolved test and lint dependencies online. Offline repro
 
 Source commits `4b87054` and `685937b` match the reviewed implementation. The APK hash above matched the installed base APK. Linux recorded 24 complete Y pairs, 46 LT pairs and five RT pairs, eight aim sectors with RT and movement opposite to aim. There was no LT + RT overlap in the observed reports. The maintainer reported that every attempted BAG tap toggled the inventory, JUMP and AIM + USE worked and no input stuck. No independent in-game count was recorded. The last state was neutral. Temporary protection was removed after shutdown. Recheck isolation before another receiver run.
 
+## ChatGPT handoff: Phase 3 and pairing (2026-12-15)
+
+Codex is temporarily closed because its five-hour quota is low. ChatGPT is coordinating the next work; do not assume parallel local implementation. The maintainer requested that every meaningful decision and implementation be recorded here before Codex resumes.
+
+- Phase 2 is the working baseline. Preserve the existing layout as a fallback, the input buffer, grouped evdev reports, watchdogs and the 30-byte experimental format for the first layout work.
+- Codex completed a mobile design research report at the maintainer's local `~/Downloads/toc-mobile-design.md` (reported 7,253 words and 39 references). ChatGPT reviewed the provided report and checked relevant Go decoder and Kotlin buffer code at `ca01232`; the external references were not all independently revalidated. The report is a proposal, not an implemented or tested layout. Do not publish private local artifacts indiscriminately.
+- The maintainer approved the mobile layout concept: see [design direction](docs/design/README.md), intended image `docs/design/mobile-layout-v1.png`. Verify the PNG exists on the actual branch. Preserve the independent hand logo, wordmark and concise themed public README.
+- First gameplay changes: height-scaled anchored layout respecting safe insets, upper-outer jump, original pixel-style controls, opt-in left-thumb swipe/hold LT while moving, and Aim Only / Aim + Use. Keep unsupported buttons hidden; no simulated live inventory. Validate simultaneous LT/RT and opposing axes, stationary holds, cancellation and rotation on the A34. Exact geometry and thresholds remain proposed pending device trials.
+- **New maintainer priority: replace manual entry of the 32-character temporary token with a six-digit PIN as early as practicable. QR code is a later option.** Pairing is a separate workstream, not permission to weaken authentication. See [pairing requirements](docs/pairing.md). Keep the existing token path until the new path is implemented, reviewed and validated; do not silently fall back to a weaker mode. No pairing or Phase 3 source changes have been made at this checkpoint.
+
 ## Next work package
 
-1. Prioritize the Terraria Mobile control layout, appearance and gestures with independently drawn artwork. Focus on inventory navigation and two-thumb movement, flight and directional use. Preserve the validated bindings as a baseline.
+1. Prioritize PIN pairing design and the Terraria Mobile control layout, appearance and gestures with independently drawn artwork. Focus on inventory navigation and two-thumb movement, flight and directional use. Preserve the validated bindings as a baseline.
 2. Keep manual inventory mode recoverable when game and controller diverge. The controller cannot infer live inventory state. Compare intended input, evdev reports and visible gameplay separately for short taps and simultaneous controls.
 3. Keep UI stall and output failure simulation distinct from device evidence. Recheck focus loss, long holds and disconnect with maintainer participation when authorized.
 4. Develop TOCP requirements as gameplay and reliability needs emerge. Reserve a dedicated protocol/ specification and networking section. Evaluate continuous analog snapshots plus identifiable discrete actions, versioning, sessions, replay protection and established security (e.g. DTLS as a candidate, not a selected design). Add shared test vectors, synthetic capture examples, performance methodology and Wireshark decoding.
@@ -130,7 +140,7 @@ Source commits `4b87054` and `685937b` match the reviewed implementation. The AP
 - Go: decoder bounds, invalid packets, modular sequence wrap, peer ownership, watchdog, grouped output and partial failures with fake output.
 - Cross-language: common vectors; invalid input and bounded fuzzing in isolated tests.
 - Network: count sent, received, accepted, discarded and applied states separately; report RTT distributions and intervals without equating them to end-to-end latency.
-- Open decisions: fixed vs dynamic aim origin, center-crossing behavior, jump gesture, inventory synchronization, logical-vs-physical action representation, pairing and security, supported platforms. Do not treat suggestions as frozen requirements.
+- Open decisions: fixed vs dynamic aim origin, center-crossing behavior, jump gesture, inventory synchronization, logical-vs-physical action representation, pairing implementation and security (PIN-first UX selected; security mechanism open), supported platforms. Do not treat suggestions as frozen requirements.
 
 ## Agent workflow
 
