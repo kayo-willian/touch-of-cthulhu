@@ -53,3 +53,7 @@ The debug APK was installed via wireless ADB. The tester reported good movement,
 ## Raw Linux input verification
 
 A subsequent evtest capture of the virtual gamepad showed five BTN_SOUTH press/release pairs, 352 ABS_RX and 352 ABS_RY changes, twelve ABS_RZ activation/release pairs, 133 ABS_X and 119 ABS_Y changes, and four BTN_WEST press/release pairs. All tested axes ended at zero. This verifies input delivery to evdev in this capture, not Steam or Terraria bindings or end-to-end latency. The next diagnostic step is Steam's device input tester, followed by checking the active Terraria gameplay controller bindings (particularly jump and right-stick aim). No mapping changes were made in this diagnostic step.
+
+## Steam device input test
+
+A 16.8-second screen recording shows Steam recognizing the virtual Xbox 360 controller, reporting nonzero values on both sticks, highlighting A and reporting a full right trigger value. The supplied SDL mapping assigns left stick to a0/a1, right stick to a3/a4, and triggers to a2/a5. These observations support correct delivery of the tested controls through Steam's device tester, but do not establish the per-game Steam Input layout or Terraria's active bindings. Next, check the in-game controller profile and test aim with a ranged weapon. No code changes were made.
