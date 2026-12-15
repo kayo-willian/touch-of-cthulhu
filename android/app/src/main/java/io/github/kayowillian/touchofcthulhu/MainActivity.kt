@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.ScrollView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -75,6 +76,11 @@ private class Sender(
                 val packet = DatagramPacket(bytes, bytes.size, address, 45678)
                 var seq = 0L
                 input.reset()
+                // Establish a neutral baseline before the view accepts any touch.
+                if (encoder != null) {
+                    encoder.encode(buffer, ++seq, PadState())
+                    socket.send(packet)
+                }
                 reportReady(this)
                 input.transmitWhile({ running }) { state ->
                     seq++
@@ -166,7 +172,7 @@ class MainActivity : Activity() {
         layout.addView(editIdentity)
         layout.addView(legacy)
         layout.addView(connect)
-        setContentView(layout)
+        setContentView(ScrollView(this).apply { addView(layout) })
         connect.setOnClickListener {
             val host = ip.text.toString().trim()
             val parts = host.split(".")
