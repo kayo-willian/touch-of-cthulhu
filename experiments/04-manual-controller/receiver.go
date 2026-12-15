@@ -127,7 +127,7 @@ func run() error {
 			}
 		}
 		for _, b := range []struct{mask, kind, code uint16; on int32}{
-			{1,1,0x130,1}, {2,3,5,255}, {4,1,0x134,1},
+			{1,3,2,255}, {2,3,5,255}, {4,1,0x134,1},
 		} {
 			if current.buttons & b.mask != next.buttons & b.mask {
 				var value int32
