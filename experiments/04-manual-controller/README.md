@@ -49,3 +49,7 @@ The tester reported `BUILD SUCCESSFUL in 2m 8s` with 34 actionable tasks execute
 ## Initial manual gameplay report
 
 The debug APK was installed via wireless ADB. The tester reported good movement, successful use/attack and inventory opening, simultaneous touches, and successful release of controls. The jump button did not work; despite initially marking aim as working, the tester clarified that the AIM stick had no noticeable effect. Inventory navigation was difficult. Treat effective aiming and simultaneous movement/aim as unverified until retested. No end-to-end latency, sustained reliability or full mapping claims are supported. Next: inspect raw Linux input events and in-game/Steam bindings before changing button codes; then improve touch layout and inventory interaction.
+
+## Raw Linux input verification
+
+A subsequent evtest capture of the virtual gamepad showed five BTN_SOUTH press/release pairs, 352 ABS_RX and 352 ABS_RY changes, twelve ABS_RZ activation/release pairs, 133 ABS_X and 119 ABS_Y changes, and four BTN_WEST press/release pairs. All tested axes ended at zero. This verifies input delivery to evdev in this capture, not Steam or Terraria bindings or end-to-end latency. The next diagnostic step is Steam's device input tester, followed by checking the active Terraria gameplay controller bindings (particularly jump and right-stick aim). No mapping changes were made in this diagnostic step.
