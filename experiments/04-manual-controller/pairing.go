@@ -85,7 +85,11 @@ func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sign
 	}
 	expires := time.Now().Add(pinWindow)
 	fmt.Printf("Pairing PIN: %s (valid for 120 seconds, 5 attempts)\n", pin)
-	for attempts := 0; attempts < pinAttempts && time.Now().Before(expires); {
+	return acceptPIN(listener, config, stop, pin, expires, pinAttempts)
+}
+
+func acceptPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Signal, pin string, expires time.Time, maxAttempts int) (pinSession, error) {
+	for attempts := 0; attempts < maxAttempts && time.Now().Before(expires); {
 		select {
 		case <-stop:
 			return pinSession{}, errors.New("pairing canceled")
@@ -115,7 +119,7 @@ func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sign
 		if err == nil && ok && time.Now().Before(expires) {
 			return pinSession{key: key, ip: ip}, nil
 		}
-		fmt.Printf("Pairing attempt rejected (%d/%d)\n", attempts, pinAttempts)
+		fmt.Printf("Pairing attempt rejected (%d/%d)\n", attempts, maxAttempts)
 	}
 	return pinSession{}, errors.New("pairing window closed; restart receiver for a fresh PIN")
 }
