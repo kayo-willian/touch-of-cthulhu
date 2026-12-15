@@ -1,12 +1,14 @@
 # Experiment 04: manual touchscreen controller
 
-> Feature branch: see [PIN pairing candidate](../../docs/pairing.md#implemented-experimental-candidate-pinned-tls--pin) for the new default TLS PIN flow, 54-byte authenticated wire format and authenticated 44-byte UDP ACK with disconnect detection. The 30-byte format and token instructions below describe explicit legacy mode. This branch is pending full build and hardware regression.
+> Default experimental mode: see [PIN pairing](../../docs/pairing.md#implemented-experimental-candidate-pinned-tls--pin) for the new default TLS PIN flow, 54-byte authenticated wire format and authenticated 44-byte UDP ACK with disconnect detection. The 30-byte format and token instructions below describe explicit legacy mode. The PIN mode is integrated into main; positive hardware smoke tests passed. Negative and extended hardware regressions remain pending.
 
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
 The Android activity renders two multitouch joysticks and two buttons (JUMP and BAG) on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
 ## Wire format
+
+The default PIN mode uses 54-byte authenticated input and 44-byte ACK datagrams; see [the PIN protocol](../../docs/pairing.md#protocol). The following table describes explicit legacy mode only.
 
 UDP port 45678; 30 bytes, network byte order:
 
@@ -20,7 +22,7 @@ UDP port 45678; 30 bytes, network byte order:
 | 26 | int16 right Y |
 | 28 | uint16 button mask (bit 0 left trigger, bit 1 right trigger, bit 2 Y) |
 
-The receiver rejects invalid packets and stale sequence numbers, binds to a single peer, and attempts to neutralize inputs after 150 ms of silence. The Android sender sends current state on input changes and periodically, with a nominal idle interval of 8 ms. The sender now preserves button transitions within bounded local limits. UDP loss, reordering or game polling can still hide a short press. There is no acknowledgment or verified connection indicator. No performance claims are made.
+The receiver rejects invalid packets and stale sequence numbers, binds to a single peer, and attempts to neutralize inputs after 150 ms of silence. The Android sender sends current state on input changes and periodically, with a nominal idle interval of 8 ms. The sender now preserves button transitions within bounded local limits. UDP loss, reordering or game polling can still hide a short press. Legacy mode has no acknowledgment or verified connection indicator. No performance claims are made.
 
 ## Build and test
 
@@ -29,8 +31,9 @@ From the repository root:
 ```sh
 mkdir -p build
 go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
-# Run only after verifying effective network restrictions and uinput access.
-./build/toc-manual -listen <LOCAL_IPV4> -legacy-token
+# Default PIN mode: follow ../../docs/pairing.md for certificate provisioning and launch.
+# Legacy mode only, after verifying effective network restrictions and uinput access:
+./build/toc-manual -listen LOCAL_IPV4 -legacy-token
 ```
 
 Build the Android debug APK using Android SDK 36 and Gradle 9.3.1 (AGP 9.1.1, built-in Kotlin). If Gradle is not on PATH, use the installation described in [CODEX.md](../../CODEX.md):
@@ -43,7 +46,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. For legacy regression, explicitly select the app's legacy checkbox, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
-This prototype requires access to uinput and uses an unencrypted token. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
+This prototype requires access to uinput. Legacy mode uses an unencrypted token; PIN mode uses authenticated, unencrypted UDP. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
 
 ## Phase 2 input handling
 
