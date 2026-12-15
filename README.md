@@ -74,6 +74,7 @@ The experimental receiver uses a plaintext token. Test only on a trusted local n
 
 ## Documentation
 
+- [Changelog](CHANGELOG.md)
 - [Project scope](docs/scope.md)
 - [Validation and test results](docs/validation.md)
 - [Build and test instructions](experiments/04-manual-controller/README.md)
