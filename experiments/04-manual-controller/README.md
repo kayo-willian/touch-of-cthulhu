@@ -27,10 +27,11 @@ From the repository root:
 ```sh
 mkdir -p build
 go build -o build/toc-manual experiments/04-manual-controller/receiver.go
-sudo ./build/toc-manual -listen <LOCAL_IPV4>
+# Run only after verifying effective network restrictions and uinput access.
+./build/toc-manual -listen <LOCAL_IPV4>
 ```
 
-Build the Android debug APK using Android SDK 36 and Gradle 9.3.1 (AGP 9.1.1, built-in Kotlin):
+Build the Android debug APK using Android SDK 36 and Gradle 9.3.1 (AGP 9.1.1, built-in Kotlin). If Gradle is not on PATH, use the installation described in [CODEX.md](../../CODEX.md):
 
 ```sh
 cd android
@@ -38,13 +39,13 @@ gradle --no-daemon :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Allow UDP 45678 only from the trusted phone using the local firewall. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
+Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
-This prototype requires elevated access to uinput and uses an unencrypted token. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
+This prototype requires access to uinput and uses an unencrypted token. The 2026-12-15 local audit found an ACL granting the session user write access; unprivileged gamepad creation remains to be tested. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
 
 ## Initial Android build result
 
-The tester reported `BUILD SUCCESSFUL in 2m 8s` with 34 actionable tasks executed using Gradle 9.3.1. Kotlin compilation emitted a deprecation warning for `onBackPressed()`, not a build failure. APK installation and gameplay have not yet been verified.
+The tester reported `BUILD SUCCESSFUL in 2m 8s` with 34 actionable tasks executed using Gradle 9.3.1. Kotlin compilation emitted a deprecation warning for `onBackPressed()`, not a build failure. At that historical checkpoint, APK installation and gameplay had not yet been verified; see subsequent reports below.
 
 ## Initial manual gameplay report
 
@@ -66,4 +67,4 @@ The tester also reported an unusually small Terraria interface, with `UIScale` s
 
 ## Combined aim and use revision
 
-The standalone USE button was removed. The right stick now sets the existing use bit when its radial displacement reaches 20% of nominal travel, clears it below or at 15%, and clears it immediately on touch release or cancellation. The hysteresis is a provisional UI choice to reduce accidental toggling. The existing 30-byte protocol and Go receiver are unchanged. JUMP remains LT and BAG remains Y. Rebuild and reinstall the Android APK. This revision is not yet compiled or tested on hardware; it does not independently solve the previously reported lack of visible aiming in Terraria. The game's inventory behavior with RT also needs a separate navigation mode in a future revision.
+The standalone USE button was removed. The right stick now sets the existing use bit when its radial displacement reaches 20% of nominal travel, clears it below or at 15%, and clears it immediately on touch release or cancellation. The hysteresis is a provisional UI choice to reduce accidental toggling. The existing 30-byte protocol and Go receiver are unchanged. JUMP remains LT and BAG remains Y. Rebuild and reinstall the Android APK. The tester subsequently reported a successful 23-second build, but installation failed with adb: no devices/emulators found. The local audit identified matching APK content; installation and gameplay of this revision remain unverified. This revision it does not independently solve the previously reported lack of visible aiming in Terraria. The game's inventory behavior with RT also needs a separate navigation mode in a future revision.
