@@ -27,3 +27,7 @@ Measure packet RTT distribution (median, p95, p99 and maximum), jitter, missing 
 ## Licensing and assets
 
 GPL-3.0 applies to the project's original code, not to third-party game assets. Use original UI artwork initially. Do not copy proprietary sprites, logos, source code, saves or game files into the repository or release packages. Investigate permissions and applicable terms before any optional local asset import.
+
+## Receiver language decision
+
+Go remains the primary Linux receiver language; Kotlin remains the planned Android implementation. The Rust proof of concept is retained for comparison, not as a production dependency. Initial separate Wi-Fi tests measured median observed RTTs of 8.67 ms (Go) and 8.68 ms (Rust), using the same polling-based Python sender. This does not demonstrate a performance advantage for either language. Go is selected for the already validated in-game movement, implementation simplicity and maintainability. Revisit only if profiling and reproducible benchmarks demonstrate a meaningful limitation.
