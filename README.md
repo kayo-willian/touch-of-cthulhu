@@ -14,14 +14,16 @@ The goal is comfortable, responsive two-thumb gameplay with mobile-inspired visu
 
 ## Current status
 
-Functional experimental prototype with partial real-device validation. The initial Android APK was installed and tested over Wi-Fi. Movement, separate attack, inventory opening, basic multitouch and release were reported working; jump and sustained wing flight were subsequently confirmed using the LT mapping. The combined AIM + USE revision compiled successfully but has not yet been installed or tested on the phone. Directional aiming and inventory navigation remain unresolved.
+The [Phase 2 hardware regression](docs/validation.md#experiment-04-phase-2-2026-12-15) used a Galaxy A34 and an unprivileged Go receiver on Fedora. The maintainer reported working JUMP and AIM + USE, successful inventory toggles on every attempted BAG tap and no stuck commands. Linux recorded eight aim directions with RT active and movement opposite to aim. Simultaneous flight and attack remain unverified.
+
+Phase 2 preserves queued button transitions within bounded limits and groups Linux input changes. The experimental 30-byte format and control layout are unchanged. The next priority is a mobile-style layout with original artwork, inventory navigation and two-thumb combat.
 
 | Experiment | Recorded result |
 | --- | --- |
 | Local virtual gamepad (Go / uinput) | Steam recognized the controller; movement in vanilla Terraria confirmed |
 | Android to Linux (Go / UDP / 5 GHz Wi-Fi) | 1,334 / 1,335 matching ACKs; observed median RTT 8.67 ms; movement confirmed |
 | Rust receiver comparison | 1,353 / 1,354 matching ACKs; observed median RTT 8.68 ms; equivalent gameplay validation not established |
-| Native Android manual controller | Initial gameplay partially validated; combined aim/use revision awaits device testing |
+| Native Android manual controller | Combined AIM + USE reported working on Galaxy A34 and Fedora. Earlier tests confirmed jump and sustained flight with LT |
 
 RTT includes the experimental Python sender's polling interval and is not touch-to-display latency. Missing acknowledgments are not proof of network packet loss or lost game input. The results do not establish a performance advantage for either language. USB networking, sustained reliability and full gameplay are not yet validated.
 

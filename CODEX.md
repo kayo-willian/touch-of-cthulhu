@@ -4,16 +4,14 @@ Last reviewed: 2026-12-15. Baseline audited: local 666f3ea, remote 95b0fec. This
 
 ## Current stage
 
-Functional experimental prototype with partial real-device and in-game validation. Codex CLI completed a read-only local/remote audit on 2026-12-15. Findings below are consolidated from that report, the recorded gameplay tests and repository source; no new hardware tests were performed when creating this checkpoint.
-
-The audit found 18 identical tracked files shared by both trees and one remote-only documentation commit (mobile controls research). The local tree was clean at audit time. Recheck before pulling or editing.
+Phase 1 completed on 2026-12-15 at `be012ef`. The maintainer approved the [session results](docs/validation.md#experiment-04-phase-1-2026-12-15), including combined AIM + USE in Terraria. The Phase 2 changes started from that clean commit, verified against GitHub. The maintainer reported independent patch review and five passing Go tests. The reviewed build was installed and exercised on hardware. See the [Phase 2 record](docs/validation.md#experiment-04-phase-2-2026-12-15). Local commits were authorized without push.
 
 ## Working environment (dated observations)
 
 - Local repository: `~/Projects/touch-of-cthulhu`, main branch. Fedora Workstation 45, linux/amd64, kernel 7.3.8-300.fc45 at audit time; Core i7-3770, GNOME/Wayland, 1366x768 display at approximately 60 Hz.
 - Android test device: Galaxy A34, Termux, wireless ADB, 5 GHz Wi-Fi in previous tests. No compatible USB cable available for testing at the checkpoint.
 - Observed tools: Go 1.27.5, Rust/Cargo 1.100.0, Python 3.15.2, JDK 25, Gradle 9.3.1, AGP 9.1.1, SDK platform 36, Build Tools 36.0.0, Platform Tools 37.0.3. Confirm current versions instead of assuming.
-- Android SDK: `~/Android/Sdk`; local Gradle executable: `~/.local/opt/gradle-9.3.1/bin/gradle`. Gradle was not on PATH during the audit. The SDK ADB and Fedora-packaged ADB coexist.
+- Android SDK: `~/Android/Sdk`; local Gradle executable: `~/.local/opt/gradle-9.3.1/bin/gradle`. Gradle was still outside PATH during Phase 2. The SDK ADB and Fedora-packaged ADB coexist.
 - Terraria installed metadata: 1.4.6.2, FNA 26.3.0.0 and bundled SDL3. Runtime-loaded libraries and the per-game Steam Input path are unverified.
 - Local Terraria configuration directory: `~/.local/share/Terraria/`. Read relevant settings only; back up before authorized edits. Never publish full personal configuration.
 
@@ -26,23 +24,27 @@ The audit found 18 identical tracked files shared by both trees and one remote-o
 | 03 Rust UDP | 1,353/1,354 matching ACKs; observed median RTT 8.68 ms; equivalent in-game validation not established |
 | 04 Kotlin + Go manual | Initial APK installed wirelessly; movement, separate USE, inventory opening, multitouch and release reported working |
 | 04 jump revision | LT replaced A; jump and sustained wing flight confirmed in Journey mode |
-| 04 combined AIM + USE | Build reported successful in 23 s; local APK contains matching strings per audit. ADB reported no devices/emulators found; installation and gameplay remain pending |
+| 04 combined AIM + USE | After an earlier ADB failure, the rebuilt APK installed over wireless ADB. SHA-256 matched on the A34. Maintainer reported successful use in Terraria |
 
 The Python sender polls ACKs during sending and closes without a dedicated final drain. An absent final ACK may be a measurement artifact, not demonstrated network loss. The Go/Rust figures do not establish either language's superiority, one-way delay or touch-to-display latency.
 
-Raw evdev and Steam tester observations establish right-stick axis delivery and return to neutral in earlier tests; actual directional aiming in Terraria is unresolved. Inventory opens but is not comfortably navigable. UI scale was corrected from approximately 0.489 to 1.0 in local game settings.
+Phase 1 ran without sudo. Evdev showed all eight aim sectors with RT, opposite movement and aim, 59 RT presses and releases, 71 LT activations and neutral axes at the end. Simultaneous LT + RT was not observed in the sampled states. The gameplay report does not certify every direction, item or flight combination.
+
+The temporary nftables chain counted 31,262 phone matches and one discarded local probe. The receiver stopped, the virtual joystick disappeared, the port was released, the temporary table was removed and ADB was disconnected. Restore effective peer isolation before another live run. The original firewall allows a broad UDP range.
+
+Inventory opens but is not comfortably navigable. UI scale was corrected from approximately 0.489 to 1.0 in local game settings.
 
 ## Active implementation
 
-- Kotlin: `android/app/src/main/java/io/github/kayowillian/touchofcthulhu/MainActivity.kt`. Native Canvas and MotionEvent, immutable PadState, AtomicReference, semaphore and dedicated UDP sender.
+- Kotlin: `android/app/src/main/java/io/github/kayowillian/touchofcthulhu/MainActivity.kt`. Native Canvas, MotionEvent, view heartbeat and dedicated UDP sender. Adjacent `InputBuffer.kt` handles immutable states, ordered button transitions, cancellation and big-endian encoding.
 - Go: `experiments/04-manual-controller/receiver.go`. Single-peer UDP receiver and virtual gamepad.
-- Current app shows MOVE, AIM + USE, JUMP and BAG on black landscape canvas. Right stick engages RT at 20% radial travel and releases at or below 15%, or on release/cancel. This behavior has not yet been tested in-game.
+- Current app shows MOVE, AIM + USE, JUMP and BAG on black landscape canvas. Right stick engages RT at 20% radial travel and releases at or below 15%, or on release/cancel. The Phase 1 maintainer report applies to the previous sender and receiver.
 - Experimental manual format: 30 bytes, big-endian, UDP 45678. Token 16 bytes, sequence uint32, LX/LY/RX/RY int16 each, button mask uint16. Bits 0/1/2 map to LT/RT/Y. No ACK or version field. Nominal watchdog 150 ms, peer expiry about 2 s, idle sender wait 8 ms (not a guaranteed 125 Hz rate).
 - Earlier 23-byte format is incompatible; see [protocol PoC](docs/protocol-poc.md) and [manual experiment](experiments/04-manual-controller/README.md).
 
 ## Known gameplay bindings
 
-The audit confirmed the active Custom profile at that time. Reinspect before testing.
+The Custom profile was reconfirmed before Phase 1. Reinspect before testing.
 
 | Action | Gameplay | Gamepad UI |
 | --- | --- | --- |
@@ -64,29 +66,63 @@ Right-stick profile deadzones were zero. InvisibleCursorForGamepad and SmartCurs
 
 | ID | Finding | Status |
 | --- | --- | --- |
-| H01 | FedoraWorkstation zone allowed broad TCP/UDP high-port ranges including UDP 45678. A narrow allow rule alone was insufficient to restrict peer access. | Local audit finding; verify effective policy before live receiver tests |
-| H02 | Steam udev uaccess rule and ACL allowed current user write access to /dev/uinput. | Check real unprivileged creation when authorized; avoid sudo by default |
+| H01 | FedoraWorkstation zone allowed broad TCP/UDP high-port ranges including UDP 45678. A narrow allow rule alone was insufficient to restrict peer access. | Mitigated temporarily in both sessions. Repeat the isolation check before each live run |
+| H02 | Steam udev uaccess rule and ACL allowed current user write access to /dev/uinput. | Confirmed unprivileged gamepad creation in both phases. Recheck ACL each session |
 | H03 | Plaintext token lacks production cryptographic authentication/integrity. | Experimental limitation; no untrusted deployment |
-| H04 | Latest-state-only Kotlin publication can erase fast press/release pairs. | Confirmed by source inspection; preserve discrete transitions |
-| H05 | A stalled UI can leave sender retransmitting stale non-neutral state, satisfying network watchdog. | Code-derived risk; separate UI health from transport |
-| H06 | Go emits individual SYN_REPORTs for each axis/button change. | Confirmed by source; group logical frames |
-| H07 | Pointer-to-uintptr conversion through ioctl helper needs Go memory-safety review. | Code-derived risk; no observed corruption |
-| H08 | In-game directional aim not validated. | Next controlled gameplay investigation |
+| H04 | Latest-state-only Kotlin publication can erase fast press/release pairs. | All attempted BAG toggles reported successful. No per-tap correlation or guarantee for briefer inputs |
+| H05 | A stalled UI can leave sender retransmitting stale non-neutral state, satisfying network watchdog. | Local fix with independent UI heartbeat and stale gesture reset. Real UI stall test pending |
+| H06 | Go emits individual SYN_REPORTs for each axis/button change. | Grouped reports observed on hardware. Partial write recovery tested with a fake writer |
+| H07 | Pointer-to-uintptr conversion through ioctl helper needs Go memory-safety review. | Typed setup arguments converted only in syscall.Syscall. Gamepad creation succeeded with the revised calls |
+| H08 | Combined AIM + USE needed gameplay validation. | Positive reports in both phases. Individual directions verified at evdev only |
 | H09 | Gameplay and inventory mappings differ. | Need explicit UI navigation/confirm/cancel |
 | H10 | Separate movement, jump and aim require three contacts for simultaneous flight/combat. | Need configurable two-thumb jump/flight gesture |
 
-Additional work: session-specific error callbacks, pause handling, bounded rate and queues, partial-write neutralization, ABI/build-tag checks, named constants and gofmt, safer initialization, explicit connection state, joystick initial-touch ergonomics, safe areas, Gradle Wrapper, build identity, unit tests and CI. Do not infer a performance bottleneck without measurement.
+## Phase 2 local implementation (2026-12-15)
+
+- H04/H05. A FIFO holds at most 32 button-mask transitions. Pure axis changes update the latest state. At 100 ms of queued age, overflow or a 150 ms UI heartbeat gap, pending work is discarded and output returns to neutral. A 32 ms main-thread heartbeat keeps a stationary hold valid. Reset clears pointer ownership and rejects old gestures. The limits are provisional. Sender shutdown attempts three neutral datagrams, including after a send failure.
+- H06/H07. The receiver validates its bind address and opens the UDP socket before creating uinput. One write contains the entire changed frame. On a short or failed write, the receiver exits and attempts a full neutral frame before device destruction. A persistent write failure can still prevent neutralization. The Go pointer conversion now follows [unsafe.Pointer rule 4](https://pkg.go.dev/unsafe#Pointer).
+- The layout, hysteresis, button assignments and 30-byte packet remain unchanged. Both suites use `experiments/04-manual-controller/testdata/manual-state.hex`. JUnit 4.13.2 is a test-only dependency. No production dependency was added.
+- Baseline artifacts were preserved locally under ignored `build/phase1/` before rebuilding the default outputs. See the [validation record](docs/validation.md#experiment-04-phase-1-2026-12-15) for baseline hashes. The unchanged version code alone cannot identify which build is installed.
+
+### Local verification
+
+From the repository root, the following checks passed on 2026-12-15. Go ran five tests, also repeated with the race detector and strict pointer checking. Go vet reported no issues and gofmt listed no files. Thirteen Kotlin JVM tests passed with no skips. Gradle executed 49 tasks in 47 seconds. Android lint reported zero errors and nine warnings. The build also warned about SDK XML compatibility and deprecated back handling. APK v2 signature verification passed.
+
+```sh
+(
+  cd experiments/04-manual-controller
+  gofmt -l receiver.go receiver_test.go
+  go vet receiver.go receiver_test.go
+  go test -count=1 -v receiver.go receiver_test.go
+  go test -race -gcflags=all=-d=checkptr=2 -count=1 receiver.go receiver_test.go
+  go build -o ../../build/toc-manual receiver.go
+)
+(
+  cd android
+  ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --continue
+)
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+git diff --check
+```
+
+The initial Gradle run resolved test and lint dependencies online. Offline reproduction requires a populated cache. Tests used a simulated clock, sender and output writer. These automated checks preceded the separate hardware session below.
+
+| Local Phase 2 artifact | SHA-256 |
+| --- | --- |
+| Go receiver | `9fef1df83663ec6e1a831e67ac1e93ba005579808cec494b67f3bde96fc22a34` |
+| Debug APK | `6e09cb2f7e9040aa7820c3ee43748cc92f4165e20e3c5a12f4a757c9a6de2672` |
+
+## Phase 2 hardware regression
+
+Source commits `4b87054` and `685937b` match the reviewed implementation. The APK hash above matched the installed base APK. Linux recorded 24 complete Y pairs, 46 LT pairs and five RT pairs, eight aim sectors with RT and movement opposite to aim. There was no LT + RT overlap in the observed reports. The maintainer reported that every attempted BAG tap toggled the inventory, JUMP and AIM + USE worked and no input stuck. No independent in-game count was recorded. The last state was neutral. Temporary protection was removed after shutdown. Recheck isolation before another receiver run.
 
 ## Next work package
 
-1. Synchronize safely after checking the working tree and remote head. Preserve user changes.
-2. Codex CLI should inspect effective network restrictions and uinput ACL, propose any required changes, and obtain authorization before system/device changes. Use least privilege. Do not start a network receiver until the intended test scope is safe.
-3. Reconnect wireless ADB with the current endpoint shown on the phone's Wireless debugging main screen (not the pairing port). Verify with adb devices; rebuild the current revision and install only with task authorization. Record commit/build identity and actual installation outcome.
-4. In a safe world with the existing Custom profile, test an easily observable directional item in eight directions, then whips, opposite movement/aim, sustained flight, and release. If aim fails, change one variable at a time: visible cursor, Smart Cursor, per-game Steam Input and item behavior. Consider SDL-level diagnostics if necessary. Do not substitute mouse emulation prematurely.
-5. Address H04-H07 and related reliability risks with focused tests before expanding live tests; design a safe neutralization strategy. Test in-game after changes.
-6. Evolve original mobile-inspired visuals and two-thumb ergonomics alongside reliable gameplay. Implement configurable jump/flight, aim-only mode, hotbar, native lock-on, quick actions, explicit inventory navigation, then layout editor, radial and sliding gestures.
-7. Develop TOCP requirements as gameplay and reliability needs emerge. Reserve a dedicated protocol/ specification and networking section. Evaluate continuous analog snapshots plus identifiable discrete actions, versioning, sessions, replay protection and established security (e.g. DTLS as a candidate, not a selected design). Add shared test vectors, synthetic capture examples, performance methodology and Wireshark decoding.
-8. Build independent Rust toc-diagnostics incrementally: offline decoding/conformance, then sequence metrics, structured reports, evdev and benchmarks as justified. No second production receiver. USB, long-duration testing and boss acceptance remain future validation.
+1. Prioritize the Terraria Mobile control layout, appearance and gestures with independently drawn artwork. Focus on inventory navigation and two-thumb movement, flight and directional use. Preserve the validated bindings as a baseline.
+2. Keep manual inventory mode recoverable when game and controller diverge. The controller cannot infer live inventory state. Compare intended input, evdev reports and visible gameplay separately for short taps and simultaneous controls.
+3. Keep UI stall and output failure simulation distinct from device evidence. Recheck focus loss, long holds and disconnect with maintainer participation when authorized.
+4. Develop TOCP requirements as gameplay and reliability needs emerge. Reserve a dedicated protocol/ specification and networking section. Evaluate continuous analog snapshots plus identifiable discrete actions, versioning, sessions, replay protection and established security (e.g. DTLS as a candidate, not a selected design). Add shared test vectors, synthetic capture examples, performance methodology and Wireshark decoding.
+5. Build independent Rust toc-diagnostics incrementally: offline decoding/conformance, then sequence metrics, structured reports, evdev and benchmarks as justified. No second production receiver. USB, long-duration testing and boss acceptance remain future validation.
 
 ## Testing and open decisions
 

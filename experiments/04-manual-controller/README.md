@@ -1,6 +1,6 @@
 # Experiment 04: manual touchscreen controller
 
-Status: initial manual gameplay tested over Wi-Fi; movement, attack, inventory opening and touch release reported working. Jump was subsequently fixed and validated; aiming and inventory usability require debugging.
+The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
 The Android activity renders two multitouch joysticks and two buttons (JUMP and BAG) on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
@@ -18,7 +18,7 @@ UDP port 45678; 30 bytes, network byte order:
 | 26 | int16 right Y |
 | 28 | uint16 button mask (bit 0 left trigger, bit 1 right trigger, bit 2 Y) |
 
-The receiver rejects invalid packets and stale sequence numbers, binds to a single peer, and attempts to neutralize inputs after 150 ms of silence. The Android sender sends current state on input changes and periodically, with a nominal idle interval of 8 ms. Short transitions may be coalesced or lost; there is no acknowledgment or verified connection indicator yet. No performance claims are made.
+The receiver rejects invalid packets and stale sequence numbers, binds to a single peer, and attempts to neutralize inputs after 150 ms of silence. The Android sender sends current state on input changes and periodically, with a nominal idle interval of 8 ms. The sender now preserves button transitions within bounded local limits. UDP loss, reordering or game polling can still hide a short press. There is no acknowledgment or verified connection indicator. No performance claims are made.
 
 ## Build and test
 
@@ -41,7 +41,21 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
-This prototype requires access to uinput and uses an unencrypted token. The 2026-12-15 local audit found an ACL granting the session user write access; unprivileged gamepad creation remains to be tested. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
+This prototype requires access to uinput and uses an unencrypted token. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
+
+## Phase 2 input handling
+
+- The sender queues up to 32 button-mask changes in order. Each completed transition carries its original axes. The current mask uses the latest axes. Pending changes drain without the 8 ms idle wait. A reset discards queued inputs and sends neutral before any new gesture.
+- While the pad is attached, the main thread schedules a heartbeat every 32 ms. A gap of 150 ms, a queued change aged 100 ms or queue overflow invalidates the gesture. The worker sends neutral until the view clears pointer ownership. A fresh touch is required. Stationary holds remain valid while the UI responds. These are provisional limits, subject to thread scheduling.
+- The Go receiver submits changed axes and buttons in one write ending in one SYN_REPORT. Unchanged snapshots produce no events. A failed or short write terminates the session and triggers a best-effort full neutral frame before device destruction. A persistent output error can prevent delivery of the release.
+- The wire format, trigger mappings and 20% / 15% AIM + USE thresholds are unchanged. Both test suites use [the same synthetic 30-byte vector](testdata/manual-state.hex).
+
+Run the local tests from the repository root. No phone, listener or uinput access is required. JUnit is used only by the Android JVM tests.
+
+```sh
+(cd experiments/04-manual-controller && go test receiver.go receiver_test.go && go vet receiver.go receiver_test.go)
+(cd android && gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug)
+```
 
 ## Initial Android build result
 
@@ -65,6 +79,6 @@ The jump bit now emits ABS_Z (left trigger) instead of BTN_SOUTH (A), to test th
 
 The tester also reported an unusually small Terraria interface, with `UIScale` set to `0.4888889`. This is a local game configuration issue to investigate separately from the controller. No latency or long-duration reliability measurements were made.
 
-## Combined aim and use revision
+## Combined aim and use revision (before Phase 1)
 
 The standalone USE button was removed. The right stick now sets the existing use bit when its radial displacement reaches 20% of nominal travel, clears it below or at 15%, and clears it immediately on touch release or cancellation. The hysteresis is a provisional UI choice to reduce accidental toggling. The existing 30-byte protocol and Go receiver are unchanged. JUMP remains LT and BAG remains Y. Rebuild and reinstall the Android APK. The tester subsequently reported a successful 23-second build, but installation failed with adb: no devices/emulators found. The local audit identified matching APK content; installation and gameplay of this revision remain unverified. This revision does not independently solve the previously reported lack of visible aiming in Terraria. The game's inventory behavior with RT also needs a separate navigation mode in a future revision.
