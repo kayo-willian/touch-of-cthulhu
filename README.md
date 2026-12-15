@@ -1,4 +1,8 @@
-# Touch of Cthulhu
+<h1 align="center">
+  <img src="assets/branding/toc-logo.png" alt="ToC logo" width="104" align="middle" />
+  &nbsp;
+  <img src="assets/branding/toc-wordmark.svg" alt="Touch of Cthulhu" width="490" align="middle" />
+</h1>
 
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
