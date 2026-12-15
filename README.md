@@ -87,7 +87,7 @@ The experimental receiver uses a plaintext token. Test only on a trusted local n
   <a href="CODEX.md"><img src="https://img.shields.io/badge/Development-Codex%20CLI-28685e?style=flat-square&amp;labelColor=44362e" alt="Codex CLI development collaborator" /></a>
 </p>
 
-Developed collaboratively with ChatGPT and Codex CLI, with maintainer-led testing and technical review.
+Developed with ChatGPT, Codex CLI and OpenCode, with maintainer-led testing and technical review. See the [AI-assisted development workflow](docs/ai-workflow.md).
 
 ## License
 
