@@ -2,9 +2,9 @@
 
 ## Concept v1
 
-The approved visual reference for the next Android controller prototype is `mobile-layout-v1.webp` (2048 × 945). The maintainer selected this AI-generated concept on 2026-12-15 following the mobile controls research. It is a design reference, not a screenshot of a working build.
+The approved visual reference for the next Android controller prototype is `mobile-layout-v1.png`. The maintainer selected this AI-generated concept on 2026-12-15 following the mobile controls research. It is a design reference, not a screenshot of a working build.
 
-The image should be committed unchanged at `docs/design/mobile-layout-v1.webp`.
+The image should be committed unchanged at `docs/design/mobile-layout-v1.png`.
 
 ### Direction
 
