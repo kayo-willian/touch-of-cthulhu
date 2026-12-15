@@ -43,6 +43,7 @@ Play Terraria on your PC using your phone as a dedicated controller, with no gam
 - Character movement, combined aiming and item use, jumping and inventory opening.
 - Local Wi-Fi communication with a virtual gamepad on Linux.
 - Input release safeguards and experimental connection watchdog.
+- Experimental six-digit PIN pairing over pinned TLS 1.3, authenticated UDP input and connection feedback.
 
 A mobile-inspired layout, comfortable two-thumb combat, advanced gestures, complete inventory navigation and customizable controls are in development.
 
@@ -60,7 +61,7 @@ A mobile-inspired layout, comfortable two-thumb combat, advanced gestures, compl
 
 **TOCP** is a custom application-layer network protocol designed to transmit controller input between Android and GNU/Linux over UDP.
 
-The current prototype supports analog axes, button states, sequence tracking and timeout-based input neutralization. A versioned specification, secure sessions, reliable handling of discrete actions, network benchmarks, cross-language conformance tests and a Wireshark dissector are planned.
+The current prototype supports analog axes, button states, sequence tracking and timeout-based input neutralization. The PIN mode uses pinned TLS 1.3 for pairing and per-session HMAC-SHA256 for UDP input and acknowledgments. A versioned specification, further reliability work, network benchmarks and a Wireshark dissector are planned.
 
 TOCP is an independent engineering component of the project, with a focus on computer networking, low-latency communication and measurable reliability.
 
@@ -70,11 +71,12 @@ TOCP is an independent engineering component of the project, with a focus on com
 
 The prototype has been tested with a Galaxy A34, Fedora and vanilla Terraria. Basic multitouch, movement, jumping, combined aim and use, and inventory toggling have been validated through gameplay. Full two-thumb flight and combat, USB networking and long-duration reliability remain to be validated.
 
-The experimental receiver uses a plaintext token. Test only on a trusted local network with effective firewall restrictions; do not expose it to the internet.
+The experimental PIN mode has passed a functional hardware smoke test, including ordinary gameplay and disconnect handling. It requires a trusted certificate fingerprint provisioned out of band; UDP input is authenticated, not encrypted. Explicit legacy plaintext-token mode is also retained. Test only on a trusted local network with effective firewall restrictions for TCP and UDP 45678; do not expose the receiver to the internet.
 
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
+- [Pairing, protocol and setup](docs/pairing.md)
 - [Project scope](docs/scope.md)
 - [Validation and test results](docs/validation.md)
 - [Build and test instructions](experiments/04-manual-controller/README.md)
