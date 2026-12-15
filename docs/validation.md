@@ -99,7 +99,7 @@ The maintainer reported normal gameplay, a successful inventory toggle for every
 
 ## Experiment 04 PIN pairing (2026-12-15)
 
-The maintainer exercised the locally modified `feature/pin-pairing` candidate, based on `ee2ae67`. This is a functional hardware smoke test, not a release certification. The final source changes had not yet been committed or merged.
+The maintainer exercised the locally modified `feature/pin-pairing` candidate, based on `ee2ae67`. This is a functional hardware smoke test, not a release certification. The final source changes were subsequently committed as `eeed01a` and merged into main at `a93bd0c` ([PR #1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1)). Source and test-vector Git blob SHAs checked during integration matched the tested commit. No additional hardware tests were performed.
 
 ### Automated evidence
 
