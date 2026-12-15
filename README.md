@@ -33,7 +33,9 @@
 
 **Touch of Cthulhu (ToC)** is an open-source Android touchscreen controller for Terraria on GNU/Linux, inspired by the original mobile controls.
 
-Play Terraria on your PC using your phone as a dedicated controller, with no game streaming, mandatory mods or Android root access.
+I've always loved Terraria, but having played primarily on mobile, I never felt comfortable with keyboard and mouse controls. Touch of Cthulhu was born from that experience and the desire to make the PC version more accessible to players who are accustomed to touchscreen controls.
+
+The goal is to recreate the familiar mobile control experience on an Android phone while the game runs on a GNU/Linux PC, without game streaming, mandatory mods or Android root access.
 
 > **Work in progress.** The project is under active development. A functional prototype has been tested on real hardware, but the application is not ready for a stable release.
 
