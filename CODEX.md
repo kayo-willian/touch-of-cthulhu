@@ -156,9 +156,13 @@ ChatGPT implemented the experimental candidate on [feature/pin-pairing](https://
 
 The maintainer approved Ponytail as the default engineering approach for ChatGPT, Codex and OpenCode (including all subagents). Follow the simplicity section in [AGENTS.md](AGENTS.md); it is the shared source of truth, not a new runtime dependency. OpenCode's read-only multiagent trial reported successful delegation and consolidation on local main `f35ab05`; it did not test or review the PIN feature branch. Prefer focused next tasks, minimal complete changes and evidence-based reviews. No changes to application code or local agent configuration were made for this policy.
 
+## Active task: PIN completion
+
+Current owner: OpenCode (Savant coordinating DeepSeek and Iceman); Codex is not assigned this task while unavailable. The maintainer supplied the second OpenCode review of feature branch `bf7e525`: nine Go tests passed locally, including reported race checks; gofmt and vet clean. No Android build or device test. Prioritize authenticated connection confirmation and disconnect detection, Android pause/cancel cleanup, TLS compatibility, pairing expiry and explicit certificate rotation; test the actual receiver session paths. Preserve pinned TLS, per-session HMAC, legacy opt-in and existing gamepad/input safety. No new dependencies, layout changes or additional protocol features without a demonstrated need. The next handoff must record the implementation and full Go/Android build results; hardware testing requires separate approval. Do not repeat a full audit.
+
 ## Agent workflow
 
-ChatGPT and Codex CLI are both active project collaborators. Codex should handle substantial local implementation, build/test work and general development assistance when assigned, independently review changes and flag contradictions. ChatGPT can implement remote changes, review and coordinate. Neither agent should duplicate unfinished work or claim access to the other's runtime. The maintainer validates gameplay and approves scope changes.
+ChatGPT coordinates with the maintainer. Codex is the primary local executor; OpenCode is the fallback when Codex is unavailable. Savant coordinates DeepSeek for implementation and Iceman for focused independent reviews. Only one implementation owner at a time. Update this file before switching executors, including interrupted work, actual branch/base, local changes, test evidence, risks and next action. See [AI workflow](docs/ai-workflow.md). The maintainer approves scope and hardware validation.
 
 Each handoff should state the current base commit, task, relevant files, constraints, tests, actual results and remaining blockers. Update this checkpoint after meaningful work. Keep full private audit reports and local credentials out of the public repository. Historical evidence belongs in experiment documentation; public project status belongs in README.md.
 
