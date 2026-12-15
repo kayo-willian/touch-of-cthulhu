@@ -15,11 +15,30 @@ ChatGPT, Codex CLI and OpenCode are development collaborators. OpenCode's experi
 
 - ChatGPT may research, design, review, document and implement changes through GitHub.
 - Codex CLI is an active implementation and review partner, particularly for extensive tasks, local development, debugging, builds, automated tests, profiling, refactoring and environment inspection. It may also propose architecture and challenge prior decisions. It is not limited to audits.
-- Codex is the primary local executor; OpenCode takes over when Codex is unavailable or its quota is exhausted. ChatGPT coordinates with the maintainer. Savant delegates implementation to DeepSeek and requests Iceman review when justified. One active implementation owner and one task at a time. Before switching executors, record unfinished work, branch/base, exact test results, blockers and next action in CODEX.md. Never assume another agent has the same session or local state.
+- ChatGPT may implement directly when practical. Codex is the preferred local executor; OpenCode is optional when genuinely needed, including Codex quota exhaustion, not an automatic or mandatory stage. ChatGPT coordinates with the maintainer. Savant delegates implementation to DeepSeek and requests Iceman review when justified. One active implementation owner and one task at a time. Before switching executors, record unfinished work, branch/base, exact test results, blockers and next action in CODEX.md. Never assume another agent has the same session or local state.
 - Before working, read this file and [CODEX.md](CODEX.md), inspect the relevant source and documentation, and verify the actual branch, working tree and remote state. Treat CODEX.md as a dated checkpoint, not proof of current state.
 - Coordinate ownership of overlapping files before parallel changes. Reconcile actual diffs and test results; do not overwrite another agent's or the maintainer's work.
 - Report changes, evidence, commands, blockers, pending validation and next steps concisely. Update CODEX.md when a milestone or technical decision changes; maintain public status in README.md. Long reports may be separate artifacts.
 - Do not request a general audit again when existing evidence and a focused inspection suffice.
+
+## OpenCode execution levels
+
+Savant must select the lowest sufficient execution level before delegating. This is a routing decision, not a separate planning phase.
+
+| Level | Team | When to use |
+| --- | --- | --- |
+| 1 - Simple | Savant alone | Small documentation changes, straightforward questions, focused inspection and trivial low-risk edits within its permissions. |
+| 2 - Standard | Savant + DeepSeek | Scoped implementation, ordinary bug fixes, new tests or tasks that need a developer. Savant checks the diff and evidence without commissioning a duplicate audit. |
+| 3 - Critical | Savant + DeepSeek + Iceman | Security, authentication, TOCP wire/session changes, concurrency, input neutralization, risky architectural changes or other high-impact work. Iceman performs a focused independent read-only review before completion. |
+
+- For review-only tasks, use only the reviewer needed; do not summon a developer unless a fix is assigned. If Savant lacks permission to edit at level 1, delegate to DeepSeek at level 2 rather than bypassing permissions.
+- Escalate when scope, uncertainty, failed verification or risk warrants it. Do not downgrade critical work to save time. If an essential reviewer or required check is unavailable, report the remaining validation as pending.
+- Keep one implementation owner, one bounded brief per delegation, and load only relevant skills. Avoid redundant planning, repeated full reviews and agent-to-agent loops. After a fix, recheck the affected findings rather than restarting an audit.
+- Report the selected level and a brief reason with the task result; no separate routing document. The maintainer may request additional review. Codex remains the primary executor and follows the same proportionality and independent-review requirements when applicable.
+
+## Shared skills
+
+Use the project-scoped [agent skills](docs/ai-workflow.md#shared-skills) in `.agents/skills/`. Their procedures apply to all collaborators, including delegated tasks. Load only what is relevant; for non-trivial planning or delegation use `toc-plan`, for implementation and evidence use `toc-implement`, for failures use `toc-debug`, for independent review use `toc-review`, and for material checkpoints or executor switches use `toc-handoff`. If native skill discovery is unavailable, read the corresponding SKILL.md directly. ChatGPT reads the same procedures from GitHub when coordinating project work. Skills do not change authorization, ownership, safety rules or existing agent permissions.
 
 ## Simplicity (Ponytail)
 
@@ -50,7 +69,7 @@ The initial Linux target is linux/amd64. Other platforms, Android versions and U
 ## Safety and protocol rules
 
 - Use least privilege. Check actual uinput access before requesting elevation; never make the device world-writable.
-- The legacy UDP token is plaintext and is not production authentication. The feature PIN transport is experimental; see docs/pairing.md and maintain the trusted certificate provisioning requirement. Restrict experimental access effectively to a trusted test peer/network. A narrow allow rule does not override a broad existing allow rule. Do not expose the receiver to the internet.
+- The current UDP token is plaintext and is not production authentication. Restrict experimental access effectively to a trusted test peer/network. A narrow allow rule does not override a broad existing allow rule. Do not expose the receiver to the internet.
 - Do not alter firewall, udev, Steam, Terraria, system packages or device settings without authorization. Do not initiate real gamepad injection, ADB installation or device integration tests without permission for that task.
 - Preserve neutralization on cancellation, disconnect, focus loss, receiver failure and shutdown. Distinguish transport liveness from UI responsiveness; a held input must not expire simply because the finger remains still.
 - Preserve short digital transitions as well as fresh continuous state. Avoid stale actions, duplicate execution and unbounded queues. Publish related evdev changes in one logical SYN_REPORT. Test failure and partial-write handling.
@@ -65,11 +84,11 @@ The planned Rust tool, tentatively toc-diagnostics, should be independently usef
 
 ## Build and testing
 
-PIN feature branch build commands, from repository root (historical Phase 2 commands differ):
+Current historical/manual build commands, from repository root:
 
 ```sh
 mkdir -p build
-go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
+go build -o build/toc-manual experiments/04-manual-controller/receiver.go
 cd android
 gradle --no-daemon :app:assembleDebug
 ```
