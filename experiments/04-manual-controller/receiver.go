@@ -8,8 +8,10 @@ import (
 	"crypto/subtle"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/signal"
@@ -52,57 +54,115 @@ func ioctl(f *os.File, req, arg uintptr) error {
 	}
 	return nil
 }
-func run() error {
-	if runtime.GOARCH != "amd64" {
-		return fmt.Errorf("this prototype targets Linux amd64")
+
+// Keep the argument typed until the syscall itself (unsafe.Pointer rule 4).
+func ioctlSetup[T setup | absSetup](f *os.File, req uintptr, arg *T) error {
+	_, _, errno := syscall.Syscall(syscall.SYS_IOCTL, f.Fd(), req, uintptr(unsafe.Pointer(arg)))
+	if errno != 0 {
+		return fmt.Errorf("ioctl %#x: %w", req, errno)
 	}
-	f, err := os.OpenFile("/dev/uinput", os.O_WRONLY, 0)
-	if err != nil {
-		return err
+	return nil
+}
+
+const (
+	evKey      = 1
+	evAbs      = 3
+	absX       = 0
+	absY       = 1
+	absZ       = 2
+	absRX      = 3
+	absRY      = 4
+	absRZ      = 5
+	btnWest    = 0x134
+	packetSize = 30
+)
+
+type state struct {
+	axes    [4]int32
+	buttons uint16
+}
+
+func decode(packet []byte, token [16]byte) (uint32, state, bool) {
+	if len(packet) != packetSize || subtle.ConstantTimeCompare(packet[:16], token[:]) != 1 {
+		return 0, state{}, false
 	}
-	defer f.Close()
-	must := func(req, arg uintptr) error { return ioctl(f, req, arg) }
-	for _, e := range []uintptr{1, 3} {
-		if err := must(uiSetEvBit, e); err != nil {
-			return err
+	var next state
+	for i := range next.axes {
+		next.axes[i] = int32(int16(binary.BigEndian.Uint16(packet[20+2*i:])))
+	}
+	next.buttons = binary.BigEndian.Uint16(packet[28:])
+	return binary.BigEndian.Uint32(packet[16:]), next, next.buttons&^7 == 0
+}
+
+type gamepad struct {
+	out       io.Writer
+	current   state
+	uncertain bool
+}
+
+// A failed write can apply an arbitrary prefix, including presses absent from
+// current. Never continue gameplay from an uncertain device state.
+func (g *gamepad) apply(next state) error {
+	var frame [8]event // four axes, two triggers, Y and SYN_REPORT
+	n := 0
+	for i, code := range [...]uint16{absX, absY, absRX, absRY} {
+		if g.uncertain || g.current.axes[i] != next.axes[i] {
+			frame[n] = event{Type: evAbs, Code: code, Value: next.axes[i]}
+			n++
 		}
 	}
-	for _, k := range []uintptr{0x130, 0x131, 0x133, 0x134, 0x136, 0x137, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e} {
-		if err := must(uiSetKeyBit, k); err != nil {
-			return err
-		}
-	}
-	for _, a := range []absSetup{
-		{Code: 0, Min: -32768, Max: 32767}, {Code: 1, Min: -32768, Max: 32767},
-		{Code: 3, Min: -32768, Max: 32767}, {Code: 4, Min: -32768, Max: 32767},
-		{Code: 2, Min: 0, Max: 255}, {Code: 5, Min: 0, Max: 255},
-		{Code: 16, Min: -1, Max: 1}, {Code: 17, Min: -1, Max: 1},
+	for _, b := range [...]struct {
+		mask, kind, code uint16
+		on               int32
+	}{
+		{1, evAbs, absZ, 255},
+		{2, evAbs, absRZ, 255},
+		{4, evKey, btnWest, 1},
 	} {
-		if err := must(uiSetAbsBit, uintptr(a.Code)); err != nil {
-			return err
-		}
-		err := ioctl(f, uiAbsSetup, uintptr(unsafe.Pointer(&a)))
-		runtime.KeepAlive(&a)
-		if err != nil {
-			return err
+		if g.uncertain || g.current.buttons&b.mask != next.buttons&b.mask {
+			frame[n] = event{Type: b.kind, Code: b.code}
+			if next.buttons&b.mask != 0 {
+				frame[n].Value = b.on
+			}
+			n++
 		}
 	}
-	s := setup{Bus: 3, Vendor: 0x045e, Product: 0x028e, Version: 0x0114}
-	copy(s.Name[:], "Terraria Prototype Gamepad")
-	err = ioctl(f, uiDevSetup, uintptr(unsafe.Pointer(&s)))
-	runtime.KeepAlive(&s)
+	if n == 0 {
+		return nil
+	}
+	// The final zero event is EV_SYN / SYN_REPORT. Submit the entire frame
+	// in one write and never retry a suffix at an unknown event boundary.
+	data, err := binary.Append(nil, binary.LittleEndian, frame[:n+1])
 	if err != nil {
 		return err
 	}
-	if err = must(uiDevCreate, 0); err != nil {
-		return err
+	written, err := g.out.Write(data)
+	if err == nil && written != len(data) {
+		err = io.ErrShortWrite
 	}
-	defer must(uiDevDestroy, 0)
-	emit := func(t, c uint16, v int32) error {
-		if err := binary.Write(f, binary.LittleEndian, event{Type: t, Code: c, Value: v}); err != nil {
-			return err
-		}
-		return binary.Write(f, binary.LittleEndian, event{})
+	if err != nil {
+		g.uncertain = true
+		return fmt.Errorf("gamepad frame (%d/%d bytes): %w", written, len(data), err)
+	}
+	g.current = next
+	g.uncertain = false
+	return nil
+}
+
+// Run before UI_DEV_DESTROY on every exit. If even a normal release fails,
+// make one bounded, unconditional attempt to clear every mapped control.
+func (g *gamepad) shutdown() error {
+	wasUncertain := g.uncertain
+	err := g.apply(state{})
+	if err != nil && !wasUncertain {
+		return errors.Join(err, g.apply(state{}))
+	}
+	return err
+}
+
+func run() (result error) {
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		return fmt.Errorf("this prototype targets Linux amd64")
 	}
 	addr := flag.String("listen", "", "local IPv4 address")
 	flag.Parse()
@@ -111,68 +171,113 @@ func run() error {
 		return fmt.Errorf("use -listen with the local IPv4 address")
 	}
 	var token [16]byte
-	if _, err := rand.Read(token[:]); err != nil { return err }
+	if _, err := rand.Read(token[:]); err != nil {
+		return err
+	}
 	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: ip, Port: 45678})
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	defer conn.Close()
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(stop)
-	type state struct { axes [4]int32; buttons uint16 }
-	var current state
-	apply := func(next state) error {
-		for i, code := range []uint16{0, 1, 3, 4} {
-			if current.axes[i] != next.axes[i] {
-				if err := emit(3, code, next.axes[i]); err != nil { return err }
-			}
-		}
-		for _, b := range []struct{mask, kind, code uint16; on int32}{
-			{1,3,2,255}, {2,3,5,255}, {4,1,0x134,1},
-		} {
-			if current.buttons & b.mask != next.buttons & b.mask {
-				var value int32
-				if next.buttons & b.mask != 0 { value = b.on }
-				if err := emit(b.kind,b.code,value); err != nil { return err }
-			}
-		}
-		current = next
-		return nil
+	f, err := os.OpenFile("/dev/uinput", os.O_WRONLY, 0)
+	if err != nil {
+		return err
 	}
-	defer func(){ _ = apply(state{}) }()
-	fmt.Printf("Manual controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n",ip,hex.EncodeToString(token[:]))
+	defer f.Close()
+	control := func(req, arg uintptr) error { return ioctl(f, req, arg) }
+	for _, e := range []uintptr{evKey, evAbs} {
+		if err := control(uiSetEvBit, e); err != nil {
+			return err
+		}
+	}
+	for _, k := range []uintptr{0x130, 0x131, 0x133, btnWest, 0x136, 0x137, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e} {
+		if err := control(uiSetKeyBit, k); err != nil {
+			return err
+		}
+	}
+	for _, a := range []absSetup{
+		{Code: absX, Min: -32768, Max: 32767}, {Code: absY, Min: -32768, Max: 32767},
+		{Code: absRX, Min: -32768, Max: 32767}, {Code: absRY, Min: -32768, Max: 32767},
+		{Code: absZ, Min: 0, Max: 255}, {Code: absRZ, Min: 0, Max: 255},
+		{Code: 16, Min: -1, Max: 1}, {Code: 17, Min: -1, Max: 1},
+	} {
+		if err := control(uiSetAbsBit, uintptr(a.Code)); err != nil {
+			return err
+		}
+		err := ioctlSetup(f, uiAbsSetup, &a)
+		if err != nil {
+			return err
+		}
+	}
+	s := setup{Bus: 3, Vendor: 0x045e, Product: 0x028e, Version: 0x0114}
+	copy(s.Name[:], "Terraria Prototype Gamepad")
+	err = ioctlSetup(f, uiDevSetup, &s)
+	if err != nil {
+		return err
+	}
+	if err = control(uiDevCreate, 0); err != nil {
+		return err
+	}
+	pad := gamepad{out: f}
+	defer func() {
+		neutralErr := pad.shutdown()
+		destroyErr := control(uiDevDestroy, 0)
+		result = errors.Join(result, neutralErr, destroyErr)
+	}()
+	fmt.Printf("Manual controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n", ip, hex.EncodeToString(token[:]))
 	var peer *net.UDPAddr
 	var seq uint32
 	var last time.Time
 	var buf [128]byte
 	for {
-		select { case <-stop: return nil; default: }
-		if peer != nil && time.Since(last) >= 150*time.Millisecond {
-			if err := apply(state{}); err != nil { return err }
-			if time.Since(last) >= 2*time.Second { peer = nil }
+		select {
+		case <-stop:
+			return nil
+		default:
 		}
-		if err := conn.SetReadDeadline(time.Now().Add(10*time.Millisecond)); err != nil { return err }
-		n, from, err := conn.ReadFromUDP(buf[:])
-		if err != nil {
-			if ne,ok := err.(net.Error); ok && ne.Timeout() { continue }
+		if peer != nil && time.Since(last) >= 150*time.Millisecond {
+			if err := pad.apply(state{}); err != nil {
+				return err
+			}
+			if time.Since(last) >= 2*time.Second {
+				peer = nil
+			}
+		}
+		if err := conn.SetReadDeadline(time.Now().Add(10 * time.Millisecond)); err != nil {
 			return err
 		}
-		if n != 30 || subtle.ConstantTimeCompare(buf[:16],token[:]) != 1 { continue }
-		s := binary.BigEndian.Uint32(buf[16:20])
-		var next state
-		for i := range next.axes { next.axes[i] = int32(int16(binary.BigEndian.Uint16(buf[20+2*i:22+2*i]))) }
-		next.buttons = binary.BigEndian.Uint16(buf[28:30])
-		if next.buttons &^ 7 != 0 { continue }
+		n, from, err := conn.ReadFromUDP(buf[:])
+		if err != nil {
+			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+				continue
+			}
+			return err
+		}
+		s, next, valid := decode(buf[:n], token)
+		if !valid {
+			continue
+		}
 		if peer != nil {
-			if !peer.IP.Equal(from.IP) || peer.Port != from.Port || int32(s-seq) <= 0 { continue }
+			if !peer.IP.Equal(from.IP) || peer.Port != from.Port || int32(s-seq) <= 0 {
+				continue
+			}
 		} else {
 			peer = from
 			fmt.Println("Controller paired")
 		}
-		seq, last = s,time.Now()
-		if err := apply(next); err != nil { return err }
+		seq, last = s, time.Now()
+		if err := pad.apply(next); err != nil {
+			return err
+		}
 	}
 }
 
 func main() {
-	if err := run(); err != nil { fmt.Fprintln(os.Stderr,err); os.Exit(1) }
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
