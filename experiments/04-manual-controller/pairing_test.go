@@ -115,7 +115,7 @@ func TestPINLoopbackAndAttemptLimit(t *testing.T) {
 		defer listener.Close()
 		type result struct {
 			session pinSession
-			err error
+			err     error
 		}
 		done := make(chan result, 1)
 		go func() {
@@ -124,11 +124,11 @@ func TestPINLoopbackAndAttemptLimit(t *testing.T) {
 		}()
 		var received [32]byte
 		for i := 0; i < 2; i++ {
-			conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 2*time.Second}, "tcp4", listener.Addr().String(), client)
+			conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 2 * time.Second}, "tcp4", listener.Addr().String(), client)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := conn.SetDeadline(time.Now().Add(2*time.Second)); err != nil {
+			if err := conn.SetDeadline(time.Now().Add(2 * time.Second)); err != nil {
 				t.Fatal(err)
 			}
 			pin := "000043"
@@ -163,7 +163,7 @@ func TestPINLoopbackAndAttemptLimit(t *testing.T) {
 			} else if got.err == nil {
 				t.Fatal("attempt limit failed")
 			}
-		case <-time.After(6*time.Second):
+		case <-time.After(6 * time.Second):
 			t.Fatal("pairing window did not finish")
 		}
 		listener.Close()
