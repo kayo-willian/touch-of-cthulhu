@@ -1,0 +1,80 @@
+# Touch of Cthulhu | Agent guidelines
+
+## Purpose and scope
+
+Touch of Cthulhu (ToC) is an independent Android touchscreen peripheral for vanilla Terraria on GNU/Linux. The experience should closely resemble Terraria Mobile controls while the PC renders the game. It is not a generic gamepad or streaming application.
+
+- Preserve Android without root, local networking, vanilla gameplay, and no mandatory mods or external servers.
+- Prioritize predictable input, low latency, safe release, and comfortable two-thumb combat. The Summoner use case (directional whips, movement and sustained wing flight together) is a central acceptance scenario.
+- Treat the mobile layout, original pixel-style artwork, gestures and ergonomics as product requirements, not decorative polish. Evolve them alongside functional validation.
+- The external controller does not know the internal game state. Do not imply live inventory, automatic targeting or confirmed game/UI state. Optional integrations require a separate decision.
+
+## Collaboration and continuity
+
+ChatGPT and Codex CLI are active development collaborators. The maintainer owns product decisions and real gameplay validation.
+
+- ChatGPT may research, design, review, document and implement changes through GitHub.
+- Codex CLI is an active implementation and review partner, particularly for extensive tasks, local development, debugging, builds, automated tests, profiling, refactoring and environment inspection. It may also propose architecture and challenge prior decisions. It is not limited to audits.
+- Use Codex when local hardware access or substantial implementation would be useful. Hand off a clear scope, starting commit, constraints, acceptance tests and requested deliverables. Neither agent should assume the other is running or has access to its session.
+- Before working, read this file and [CODEX.md](CODEX.md), inspect the relevant source and documentation, and verify the actual branch, working tree and remote state. Treat CODEX.md as a dated checkpoint, not proof of current state.
+- Coordinate ownership of overlapping files before parallel changes. Reconcile actual diffs and test results; do not overwrite another agent's or the maintainer's work.
+- Report changes, evidence, commands, blockers, pending validation and next steps concisely. Update CODEX.md when a milestone or technical decision changes; maintain public status in README.md. Long reports may be separate artifacts.
+- Do not request a general audit again when existing evidence and a focused inspection suffice.
+
+## Architecture
+
+| Component | Responsibility |
+| --- | --- |
+| Kotlin / Android | Native touch handling, multitouch, rendering, gestures, layouts, action state and network client |
+| Go / Linux | Official receiver, TOCP sessions, validation, action mapping and uinput output |
+| Rust | Independent diagnostics, protocol conformance, benchmarks and robustness testing; historical Rust receiver remains an experiment |
+| Python | Historical sender, auxiliary tests and automation; not a required runtime dependency |
+| TOCP | Touch of Cthulhu Protocol, a project-specific application-layer protocol over UDP/IP |
+
+Keep gesture processing, logical input, serialization, session handling, game bindings and kernel output separable. Introduce modules incrementally as needed. Do not replace Kotlin/Go, add a second production receiver or introduce a framework merely for language statistics. Propose substantial architecture changes with evidence and obtain maintainer approval.
+
+The initial Linux target is linux/amd64. Other platforms, Android versions and USB networking are not verified merely because they are plausible.
+
+## Safety and protocol rules
+
+- Use least privilege. Check actual uinput access before requesting elevation; never make the device world-writable.
+- The current UDP token is plaintext and is not production authentication. Restrict experimental access effectively to a trusted test peer/network. A narrow allow rule does not override a broad existing allow rule. Do not expose the receiver to the internet.
+- Do not alter firewall, udev, Steam, Terraria, system packages or device settings without authorization. Do not initiate real gamepad injection, ADB installation or device integration tests without permission for that task.
+- Preserve neutralization on cancellation, disconnect, focus loss, receiver failure and shutdown. Distinguish transport liveness from UI responsiveness; a held input must not expire simply because the finger remains still.
+- Preserve short digital transitions as well as fresh continuous state. Avoid stale actions, duplicate execution and unbounded queues. Publish related evdev changes in one logical SYN_REPORT. Test failure and partial-write handling.
+- Treat the 23-byte and 30-byte formats as separate historical prototypes, not official TOCP versions. Document changes and compatibility before changing the wire format. Use shared synthetic test vectors across implementations.
+- Evaluate established datagram security mechanisms before choosing a production design; do not invent cryptography. Use synthetic tokens in public examples. Never publish secrets, real session tokens, private network details, raw personal captures or game saves.
+
+## TOCP and diagnostics
+
+TOCP is a first-class networking deliverable for the maintainer's portfolio. Develop a dedicated README section and progressively establish a protocol/ directory with a normative versioned specification, byte diagrams, sessions, authentication, transport, reliability, compatibility, performance, test vectors, benchmarks and a Wireshark dissector. Keep historical formats distinguishable from the new specification. Derive requirements from experiments; do not prematurely freeze the wire format.
+
+The planned Rust tool, tentatively toc-diagnostics, should be independently useful: offline parsing and conformance first, then sequence/interval analysis, evdev inspection, structured results and isolated robustness tests as justified. Use Cargo and a lockfile when it becomes a real executable. Rust is not a mandatory dependency of gameplay. Distinguish RTT, interarrival variation, one-way latency and touch-to-display latency; use valid timing methods and report uncertainty.
+
+## Build and testing
+
+Current historical/manual build commands, from repository root:
+
+```sh
+mkdir -p build
+go build -o build/toc-manual experiments/04-manual-controller/receiver.go
+cd android
+gradle --no-daemon :app:assembleDebug
+```
+
+Use the documented local Gradle installation if gradle is not on PATH (see CODEX.md). Verify tool versions and SDK configuration. Do not claim a Gradle Wrapper, Go module, Cargo project or CI exists until it does.
+
+For each change, run relevant formatting, static checks, compilation and automated tests where feasible. Add focused tests for new behavior. Prefer pure tests and simulated output for protocol/session/input logic. Record exact commands and outcomes; do not report a test as passing if it was not executed. A build is not installation, evdev output is not in-game behavior, and an ACK is not proof of game input.
+
+Gameplay tests require a safe test world and maintainer involvement. Validate eight-direction aim, opposite movement/aim, sustained flight, two-thumb combat, inventory confirmation/cancellation, short presses, focus loss and disconnect. Verify the active game profile and per-game Steam Input configuration before attributing faults to network transport. Change one diagnostic variable at a time.
+
+## Repository and publication
+
+- Preserve historical experiments and dated results. Corrections should be explicit rather than rewriting evidence. Do not reorganize the entire project without a clear need.
+- Use English for code, documentation and commit messages; communicate with the maintainer in Brazilian Portuguese. Keep prose clear and concise; avoid emojis and decorative em dashes.
+- Preserve GPL-3.0 and consistent GPL-3.0-only SPDX identifiers for original code, where applicable. Do not copy or distribute proprietary Terraria artwork, fonts, audio, code or extracted assets. Use independently authored visuals.
+- Check status, remote head and diffs before committing. Never reset, clean, force-push, discard changes or expose secrets without explicit authorization. Keep commits coherent. Direct main commits by ChatGPT have been authorized for this project; Codex must follow the current task's Git authorization and must not assume permission to push. No simultaneous uncoordinated writes.
+- Do not publish untested features as supported or turn roadmap proposals into factual claims. Record implementation, build, device installation and actual gameplay as distinct evidence levels.
+- If a dependency, system change, license decision or architecture change exceeds the task scope, explain the tradeoff and obtain approval. Otherwise complete authorized work and give actionable next steps.
+
+See [CODEX.md](CODEX.md) for the current handoff, [scope](docs/scope.md), [validation](docs/validation.md), [mobile research](docs/mobile-controls-research.md) and the [manual controller experiment](experiments/04-manual-controller/README.md).
