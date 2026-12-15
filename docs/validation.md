@@ -96,3 +96,27 @@ The observer followed only the virtual joystick and evaluated state at each SYN_
 ### Gameplay report
 
 The maintainer reported normal gameplay, a successful inventory toggle for every BAG tap attempted, working JUMP and AIM + USE, and no stuck commands. The player did not separately count the taps or distinguish the planned normal and rapid series. The 24 pairs are an evdev count. There is no frame-by-frame game record or measured end-to-end success rate. Simultaneous flight and attack, forced UI stalls and the precise focus-loss sequence remain unverified.
+
+## Experiment 04 PIN pairing (2026-12-15)
+
+The maintainer exercised the locally modified `feature/pin-pairing` candidate, based on `ee2ae67`. This is a functional hardware smoke test, not a release certification. The final source changes had not yet been committed or merged.
+
+### Automated evidence
+
+OpenCode reported the final local Go build, gofmt, vet, 12 tests and race detector passing (Go 1.27.5). Gradle 9.3.1/JDK 25 completed offline testDebugUnitTest, lintDebug and assembleDebug: 19 unit tests (13 InputBufferTest, 6 PinPairingTest), zero failures, 10 lint warnings and zero lint errors. The agent reported installing the debug APK on the Galaxy A34 and provisioning the pinned certificate fingerprint via wireless ADB. The maintainer independently rebuilt the Go receiver locally and started it without sudo. No full APK hash comparison on the installed device was supplied during this final manual session.
+
+### Hardware observations
+
+| Case | Result |
+| --- | --- |
+| Correct PIN over pinned TLS 1.3 | Receiver logged PIN accepted |
+| Initial authenticated UDP connection | Receiver logged Authenticated controller connected; maintainer saw working controls |
+| Normal Terraria controls | Maintainer reported all tried controls working normally, no apparent error |
+| Android Home/background | Maintainer reported disconnection after a few seconds |
+| Receiver shutdown via Ctrl+C | After a fresh PIN connection, maintainer confirmed return to setup |
+
+A temporary nftables chain restricted TCP and UDP 45678 at the receiver IPv4 to the intended phone and LAN interface. Final counters: 23,543 packets / 1,930,678 bytes matched the allowed peer rule; zero packets hit the drop rule. These are combined TCP/UDP firewall counters, not game actions, successful datagram counts, loss or latency measurements. The maintainer ran the temporary-table removal command without a reported error and ADB reported disconnection. No post-cleanup socket/table inspection was supplied; verify before another session.
+
+### Remaining coverage
+
+Wrong/expired PIN, attempt exhaustion, wrong/rotated certificate, initial ACK loss, controlled replay, forced UI stall, measured neutralization, long-duration reliability, simultaneous flight/attack, USB and legacy-mode regression with this exact build remain pending on hardware. Automated coverage is distinct from these checks. The known timestamp-based fingerprint limitation and delayed unseen authenticated datagram limitation remain. Do not publish real PINs, keys, addresses or personal device identifiers. Reestablish effective isolation before every live receiver run.
