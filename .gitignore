@@ -186,3 +186,25 @@ Thumbs.db
 Desktop.ini
 .directory
 .Trash-*
+
+# Local AI tooling (keep shared skills, agent definitions and project config)
+node_modules/
+/.opencode/package.json
+/.opencode/package-lock.json
+/.opencode/bun.lock
+/.opencode/bun.lockb
+/.opencode/auth.json
+/.codex/auth.json
+/.codex/history.jsonl
+/.codex/sessions/
+/.codex/archived_sessions/
+/.codex/log/
+/.codex/state_*.sqlite*
+
+# Additional local device credentials and diagnostic output
+adbkey
+adbkey.pub
+*.pcap.gz
+*.pcapng.gz
+*.profraw
+*.profdata
