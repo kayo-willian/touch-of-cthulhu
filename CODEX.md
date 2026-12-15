@@ -2,7 +2,15 @@
 
 Last reviewed: 2026-12-15. Baseline audited: local 666f3ea, remote 95b0fec. This is a checkpoint, not a statement of the live Git state. Read [AGENTS.md](AGENTS.md) first.
 
-## Current stage
+## Resume here: end of 2026-12-15
+
+Read the [changelog](CHANGELOG.md#unreleased--2026-12-15) and [PIN hardware record](docs/validation.md#experiment-04-pin-pairing-2026-12-15) first. This checkpoint supersedes earlier task assignments and tentative pairing decisions below. The maintainer validated the correct PIN, authenticated UDP connection, ordinary Terraria controls, Android Home/background disconnection and return to setup on receiver shutdown. OpenCode reported 12 passing Go tests and 19 Kotlin tests, successful builds and lint with zero errors/10 warnings. No negative authentication hardware certification or full mobile gameplay acceptance is claimed.
+
+**Local work is not published.** The current local branch is `feature/pin-pairing`, based on `ee2ae67`; nine modified tracked files and one new `testdata/pin-ack.hex` vector are the tested candidate. `opencode.json` is personal and must not be staged. The maintainer exported `toc-pin-report.md` and `toc-pin-review.patch` to Downloads; latest supplied hashes were checked. Main remains the Phase 2 baseline. Before any checkout, sync or merge, inspect and preserve this local work; commit only with approval, reconcile main's newer documentation/skills and then integrate the tested candidate. Do not overwrite local CODEX.md or pairing.md. Firewall removal was requested and executed without reported error; ADB disconnected. Confirm cleanup and reestablish isolation before new live tests.
+
+**Next product task:** Mobile Experience, original pixel-style icons and buttons, geometry, upper-outer jump, two-thumb flight and aiming, then supported action expansion. Maintain the working preset and transport. Refer to [design](docs/design/README.md). ChatGPT resumes coordination and direct work; Codex preferred for local implementation/tests, OpenCode only when necessary. Do not resume interrupted agent sessions or repeat audits automatically.
+
+## Current stage (historical Phase 2 checkpoint)
 
 Phase 1 completed on 2026-12-15 at `be012ef`. The maintainer approved the [session results](docs/validation.md#experiment-04-phase-1-2026-12-15), including combined AIM + USE in Terraria. The Phase 2 changes started from that clean commit, verified against GitHub. Codex reported five passing Go tests and thirteen Kotlin tests. The build was installed and exercised on hardware. See the [Phase 2 record](docs/validation.md#experiment-04-phase-2-2026-12-15). The maintainer subsequently pushed the Phase 2 commits through `4f7dbfb`. Independent full patch review was not established.
 
@@ -133,7 +141,7 @@ ChatGPT implemented the experimental candidate on [feature/pin-pairing](https://
 - Selected a dependency-free transitional design: pre-provision the exact receiver certificate SHA-256 fingerprint once, then authenticate the six-digit PIN over pinned TLS 1.3 on TCP 45678. This is not PIN-only first trust or PAKE; QR and PAKE remain future options. Provision via trusted ADB or manual copy, retain identity outside repository. The app remembers the fingerprint, not the PIN. Five total accepted TCP attempts and a 120-second single-use window.
 - Fresh random 32-byte session key delivered only inside TLS; incompatible experimental 54-byte UDP input (TOC1, uint64 sequence, four axes, button mask, HMAC-SHA256). Same three mapped buttons and Phase 2 InputBuffer/gamepad implementation. Session binds to authenticated source IP and first neutral UDP source port. Non-increasing sequence and wrong HMAC are rejected; watchdog remains 150 ms nominal, PIN session ends after 2 s inactivity. Datagram content is authenticated, not encrypted. Delayed previously unreceived packets, ongoing authenticated liveness/ACK and detailed disconnect UI are open limitations.
 - Files: `experiments/04-manual-controller/{receiver.go,pairing.go,pairing_test.go,testdata/pin-state.hex}`, Android `{MainActivity.kt,PinPairing.kt}` and `PinPairingTest.kt`. Updated feature branch AGENTS.md, manual experiment README and [pairing design/setup](https://github.com/kayo-willian/touch-of-cthulhu/blob/feature/pin-pairing/docs/pairing.md). Explicit legacy mode on both ends remains available.
-- Actual isolated evidence: blob-verified pairing.go and pairing_test.go with matching minimal state type passed four Go tests, race detector and vet (Go 1.23.2). Blob-verified PinPairing.kt and InputBuffer.kt compiled in Kotlin 1.9.0/JDK 21 using a standalone harness. Shared HMAC vector matched; actual Go/Kotlin TLS loopback rejected bad certificate and PIN, then authenticated a valid PIN and decoded a Kotlin UDP packet. Test file was formatted after checks; only whitespace changes. No full receiver build, Android Gradle/JUnit build, hardware integration or gameplay claim.
+- Evidence correction (2026-12-15): earlier claims of independently executed ChatGPT Go/Kotlin harness and TLS loopback checks lack a verified execution record and are withdrawn as validation evidence. Use the later OpenCode local test report and maintainer hardware observations instead.
 - Next: on a clean local tree fetch and check out the feature branch, run full Go tests/build and Android test/assemble/lint using the commands in its pairing.md. Review source diff, including lifecycle and bounds. Before any authorized live run restrict BOTH TCP and UDP 45678 to the intended peer, provision identity, install debug APK and validate pairing and Phase 2 regressions. Confirm disconnect behavior and consider initial authenticated UDP ACK prior to merge. No mobile geometry/gesture changes yet. Do not spend Codex quota before the maintainer resumes it.
 
 ## Next work package
@@ -156,15 +164,15 @@ ChatGPT implemented the experimental candidate on [feature/pin-pairing](https://
 
 The maintainer approved Ponytail as the default engineering approach for ChatGPT, Codex and OpenCode (including all subagents). Follow the simplicity section in [AGENTS.md](AGENTS.md); it is the shared source of truth, not a new runtime dependency. OpenCode's read-only multiagent trial reported successful delegation and consolidation on local main `f35ab05`; it did not test or review the PIN feature branch. Prefer focused next tasks, minimal complete changes and evidence-based reviews. No changes to application code or local agent configuration were made for this policy.
 
-## Active task: PIN completion
+## PIN completion handoff (superseded by end-of-day checkpoint)
 
-Current owner: OpenCode (Savant coordinating DeepSeek and Iceman); Codex is not assigned this task while unavailable. The maintainer supplied the second OpenCode review of feature branch `bf7e525`: nine Go tests passed locally, including reported race checks; gofmt and vet clean. No Android build or device test. Prioritize authenticated connection confirmation and disconnect detection, Android pause/cancel cleanup, TLS compatibility, pairing expiry and explicit certificate rotation; test the actual receiver session paths. Preserve pinned TLS, per-session HMAC, legacy opt-in and existing gamepad/input safety. No new dependencies, layout changes or additional protocol features without a demonstrated need. The next handoff must record the implementation and full Go/Android build results; hardware testing requires separate approval. Do not repeat a full audit.
+OpenCode completed the scoped implementation and focused review, then the maintainer interrupted its slow hardware session. ChatGPT and the maintainer finished the manual positive tests. The final local candidate includes authenticated ACKs, first-ACK gating, five-second startup deadline, two-second active liveness, nonblocking sender shutdown with final neutral attempts and explicit certificate fingerprint precedence. The next action is preservation and integration, not another full audit. See the end-of-day checkpoint and validation record above.
 
 ## Agent workflow
 
 Shared project skills are tracked in `.agents/skills/`; consult [the role assignment and triggers](docs/ai-workflow.md#shared-skills). Apply `toc-handoff` to material checkpoints and executor changes. This documentation-only integration does not change the active PIN task or certify local skill discovery. Sync the current branch with the skills commit when safe, preserving unfinished changes.
 
-ChatGPT coordinates with the maintainer. Codex is the primary local executor; OpenCode is the fallback when Codex is unavailable. Savant coordinates DeepSeek for implementation and Iceman for focused independent reviews. Only one implementation owner at a time. Update this file before switching executors, including interrupted work, actual branch/base, local changes, test evidence, risks and next action. See [AI workflow](docs/ai-workflow.md). The maintainer approves scope and hardware validation.
+ChatGPT coordinates with the maintainer and implements directly when practical. Codex is preferred for substantial local implementation and tests; OpenCode is optional when it is genuinely needed, including Codex unavailability. Savant coordinates DeepSeek for implementation and Iceman for focused independent reviews. Only one implementation owner at a time. Update this file before switching executors, including interrupted work, actual branch/base, local changes, test evidence, risks and next action. See [AI workflow](docs/ai-workflow.md). The maintainer approves scope and hardware validation.
 
 Each handoff should state the current base commit, task, relevant files, constraints, tests, actual results and remaining blockers. Update this checkpoint after meaningful work. Keep full private audit reports and local credentials out of the public repository. Historical evidence belongs in experiment documentation; public project status belongs in README.md.
 
@@ -172,6 +180,7 @@ Each handoff should state the current base commit, task, relevant files, constra
 
 - [Agent guidelines](AGENTS.md)
 - [Public project status](README.md)
+- [Changelog](CHANGELOG.md)
 - [Scope](docs/scope.md)
 - [Validation](docs/validation.md)
 - [Initial protocol](docs/protocol-poc.md)
