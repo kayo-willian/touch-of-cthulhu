@@ -3,6 +3,7 @@ package io.github.kayowillian.touchofcthulhu
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.SystemClock
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -18,38 +19,29 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.nio.ByteBuffer
-import java.util.concurrent.Semaphore
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.hypot
 import kotlin.math.roundToInt
-
-private data class PadState(
-    val lx: Int = 0, val ly: Int = 0, val rx: Int = 0, val ry: Int = 0,
-    val buttons: Int = 0
-)
 
 private class Sender(
     private val host: String,
     private val token: ByteArray,
-    private val reportError: (String) -> Unit
+    private val reportError: (Sender, String) -> Unit
 ) {
-    private val state = AtomicReference(PadState())
-    private val wake = Semaphore(0)
+    private val input = InputBuffer(SystemClock::elapsedRealtime)
     @Volatile private var running = true
     private val worker = Thread({ sendLoop() }, "toc-udp")
 
     fun start() = worker.start()
 
-    fun update(next: PadState) {
-        state.set(next)
-        if (wake.availablePermits() == 0) wake.release()
-    }
+    fun heartbeat() = input.heartbeat()
+
+    fun update(next: PadState) = input.publish(next)
+
+    fun reset() = input.reset()
 
     fun stop() {
-        state.set(PadState())
         running = false
-        wake.release()
+        reset()
     }
 
     private fun sendLoop() {
@@ -57,30 +49,17 @@ private class Sender(
             val address = InetAddress.getByName(host)
             DatagramSocket().use { socket ->
                 socket.connect(address, 45678)
-                val bytes = ByteArray(30)
+                val bytes = ByteArray(PACKET_SIZE)
                 val buffer = ByteBuffer.wrap(bytes)
                 val packet = DatagramPacket(bytes, bytes.size, address, 45678)
                 var seq = 0
-                fun send(s: PadState) {
-                    buffer.clear()
-                    buffer.put(token)
-                    buffer.putInt(++seq)
-                    buffer.putShort(s.lx.toShort())
-                    buffer.putShort(s.ly.toShort())
-                    buffer.putShort(s.rx.toShort())
-                    buffer.putShort(s.ry.toShort())
-                    buffer.putShort(s.buttons.toShort())
+                input.transmitWhile({ running }) { state ->
+                    encode(buffer, token, ++seq, state)
                     socket.send(packet)
                 }
-                while (running) {
-                    send(state.get())
-                    wake.tryAcquire(8, TimeUnit.MILLISECONDS)
-                    wake.drainPermits()
-                }
-                repeat(3) { send(PadState()) }
             }
         } catch (e: Exception) {
-            reportError(e.message ?: "UDP error")
+            reportError(this, e.message ?: "UDP error")
         }
     }
 }
@@ -143,16 +122,16 @@ class MainActivity : Activity() {
                 return@setOnClickListener
             }
             val token = ByteArray(16) { i -> hex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
-            val next = Sender(host, token) { error ->
+            val next = Sender(host, token) { source, error ->
                 runOnUiThread {
-                    if (pad != null) {
+                    if (sender === source) {
                         showSetup()
                         android.widget.Toast.makeText(this, error, android.widget.Toast.LENGTH_LONG).show()
                     }
                 }
             }
             sender = next
-            pad = PadView(this) { next.update(it) }
+            pad = PadView(this, next)
             setContentView(pad!!)
             immersive(true)
             next.start()
@@ -177,13 +156,14 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         pad?.reset()
         sender?.stop()
+        sender = null
         super.onDestroy()
     }
 }
 
 private class PadView(
     activity: Activity,
-    private val publish: (PadState) -> Unit
+    private val sender: Sender
 ) : View(activity) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fingers = mutableMapOf<Int, Int>()
@@ -201,8 +181,6 @@ private class PadView(
     // Wire bits remain compatible with experiment 04: jump, use, bag.
     private val buttonMasks = intArrayOf(1, 4)
     private val attackMask = 2
-    private val attackEngage = 14f // 20% of the 70-unit stick travel
-    private val attackRelease = 10.5f // hysteresis: 15%
 
     init {
         setBackgroundColor(Color.BLACK)
@@ -215,16 +193,43 @@ private class PadView(
         reset()
     }
 
+    private var acceptDownFrom = 0L
+    private var waitingForDown = true
+    private val heartbeat = object : Runnable {
+        override fun run() {
+            if (!sender.heartbeat()) reset()
+            postDelayed(this, InputBuffer.HEARTBEAT_MS)
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        post(heartbeat)
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(heartbeat)
+        reset()
+        super.onDetachedFromWindow()
+    }
+
     private fun emit() {
-        publish(PadState(axes[0], axes[1], axes[2], axes[3], buttons))
-        invalidate()
+        if (!sender.update(PadState(axes[0], axes[1], axes[2], axes[3], buttons))) {
+            reset()
+        } else {
+            invalidate()
+        }
     }
 
     fun reset() {
         fingers.clear()
         axes.fill(0)
         buttons = 0
-        emit()
+        // MotionEvent times use uptime. Reject events queued before a reset.
+        acceptDownFrom = SystemClock.uptimeMillis()
+        waitingForDown = true
+        sender.reset()
+        invalidate()
     }
 
     private fun circle(canvas: Canvas, x: Float, y: Float, radius: Float, color: Int) {
@@ -288,7 +293,7 @@ private class PadView(
         axes[role * 2 + 1] = (dy / divisor * 32767f).roundToInt()
         if (role == 1) {
             val attacking = buttons and attackMask != 0
-            val active = if (attacking) magnitude > attackRelease else magnitude >= attackEngage
+            val active = useActive(magnitude, attacking)
             buttons = if (active) buttons or attackMask else buttons and attackMask.inv()
         }
     }
@@ -304,6 +309,10 @@ private class PadView(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (scale <= 0f) return true
+        if (waitingForDown) {
+            if (event.actionMasked != MotionEvent.ACTION_DOWN || event.downTime < acceptDownFrom) return true
+            waitingForDown = false
+        }
         val index = event.actionIndex
         fun x(i: Int) = (event.getX(i) - offsetX) / scale
         fun y(i: Int) = (event.getY(i) - offsetY) / scale

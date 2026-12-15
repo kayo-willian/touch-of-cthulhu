@@ -2,6 +2,7 @@ plugins { id("com.android.application") }
 android {
     namespace = "io.github.kayowillian.touchofcthulhu"
     compileSdk = 36
+    sourceSets.getByName("test").resources.directories.add("../../experiments/04-manual-controller/testdata")
     defaultConfig {
         applicationId = "io.github.kayowillian.touchofcthulhu"
         minSdk = 26
@@ -13,4 +14,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }
