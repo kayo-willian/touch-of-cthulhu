@@ -1,6 +1,6 @@
 # Experiment 04: manual touchscreen controller
 
-Status: initial manual gameplay tested over Wi-Fi; movement, attack, inventory opening and touch release reported working. Jump, aiming and inventory usability require debugging.
+Status: initial manual gameplay tested over Wi-Fi; movement, attack, inventory opening and touch release reported working. Jump was subsequently fixed and validated; aiming and inventory usability require debugging.
 
 The Android activity renders two multitouch joysticks and three buttons on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
@@ -60,4 +60,6 @@ A 16.8-second screen recording shows Steam recognizing the virtual Xbox 360 cont
 
 ## Jump mapping revision
 
-The jump bit now emits ABS_Z (left trigger) instead of BTN_SOUTH (A), to test the Terraria controller profile that uses LT for jump. The Android wire format is unchanged, so rebuilding the APK is unnecessary. The earlier Steam and evdev observations apply to the previous A mapping. The new mapping is not yet validated in game; aim remains unresolved.
+The jump bit now emits ABS_Z (left trigger) instead of BTN_SOUTH (A), to test the Terraria controller profile that uses LT for jump. The Android wire format is unchanged, so rebuilding the APK is unnecessary. The earlier Steam and evdev observations apply to the previous A mapping. The tester confirmed that the new mapping works in Journey mode, including sustained wing flight while holding JUMP. Aim remains unresolved.
+
+The tester also reported an unusually small Terraria interface, with `UIScale` set to `0.4888889`. This is a local game configuration issue to investigate separately from the controller. No latency or long-duration reliability measurements were made.
