@@ -4,13 +4,32 @@
   <img src="assets/branding/toc-wordmark.svg" alt="Touch of Cthulhu" width="490" align="middle" />
 </h1>
 
-![Status](https://img.shields.io/badge/status-experimental-orange)
-![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
-![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
-![Linux](https://img.shields.io/badge/GNU%2FLinux-FCC624?logo=linux&logoColor=black)
-![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)
-![License](https://img.shields.io/badge/license-GPL--3.0-blue)
+<p align="center">
+  <a href="android/"><img src="https://img.shields.io/badge/Kotlin-28685e?style=flat-square&amp;labelColor=44362e&amp;logo=kotlin&amp;logoColor=e6d5ad" alt="Kotlin" /></a>
+  <a href="experiments/04-manual-controller/"><img src="https://img.shields.io/badge/Go-28685e?style=flat-square&amp;labelColor=44362e&amp;logo=go&amp;logoColor=e6d5ad" alt="Go" /></a>
+  <a href="experiments/03-rust-receiver/"><img src="https://img.shields.io/badge/Rust-Experiment-795638?style=flat-square&amp;labelColor=44362e&amp;logo=rust&amp;logoColor=e6d5ad" alt="Rust (experimental)" /></a>
+  <a href="experiments/02-udp-control/"><img src="https://img.shields.io/badge/Python-795638?style=flat-square&amp;labelColor=44362e&amp;logo=python&amp;logoColor=e6d5ad" alt="Python" /></a>
+  <a href="android/"><img src="https://img.shields.io/badge/Android-28685e?style=flat-square&amp;labelColor=44362e&amp;logo=android&amp;logoColor=e6d5ad" alt="Android" /></a>
+  <a href="docs/scope.md"><img src="https://img.shields.io/badge/GNU%2FLinux-28685e?style=flat-square&amp;labelColor=44362e&amp;logo=linux&amp;logoColor=e6d5ad" alt="GNU/Linux" /></a>
+</p>
+
+<p align="center">
+  <a href="#touch-of-cthulhu-protocol-tocp"><img src="https://img.shields.io/badge/TOCP-Experimental-28685e?style=flat-square&amp;labelColor=44362e" alt="TOCP experimental" /></a>
+  <a href="docs/protocol-poc.md"><img src="https://img.shields.io/badge/UDP-28685e?style=flat-square&amp;labelColor=44362e" alt="UDP" /></a>
+  <a href="docs/validation.md"><img src="https://img.shields.io/badge/Wi--Fi-Tested-28685e?style=flat-square&amp;labelColor=44362e" alt="Wi-Fi tested" /></a>
+  <a href="experiments/04-manual-controller/"><img src="https://img.shields.io/badge/uinput-795638?style=flat-square&amp;labelColor=44362e" alt="uinput" /></a>
+  <a href="docs/validation.md"><img src="https://img.shields.io/badge/Steam-795638?style=flat-square&amp;labelColor=44362e&amp;logo=steam&amp;logoColor=e6d5ad" alt="Steam" /></a>
+  <a href="docs/scope.md"><img src="https://img.shields.io/badge/Linux-amd64-795638?style=flat-square&amp;labelColor=44362e" alt="Linux amd64" /></a>
+</p>
+
+<p align="center">
+  <a href="#current-status"><img src="https://img.shields.io/badge/Status-Experimental-795638?style=flat-square&amp;labelColor=44362e" alt="Status experimental" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-28685e?style=flat-square&amp;labelColor=44362e" alt="GPL-3.0" /></a>
+  <a href="docs/scope.md"><img src="https://img.shields.io/badge/Terraria-Vanilla-28685e?style=flat-square&amp;labelColor=44362e" alt="Terraria vanilla" /></a>
+  <a href="docs/scope.md"><img src="https://img.shields.io/badge/Android-No%20Root-28685e?style=flat-square&amp;labelColor=44362e" alt="Android no root" /></a>
+  <a href="docs/validation.md"><img src="https://img.shields.io/badge/Hardware-Tested-28685e?style=flat-square&amp;labelColor=44362e" alt="Hardware tested" /></a>
+  <a href="docs/validation.md"><img src="https://img.shields.io/badge/Receiver-No%20sudo-28685e?style=flat-square&amp;labelColor=44362e" alt="Receiver unprivileged" /></a>
+</p>
 
 An experimental Android touchscreen controller for Terraria on GNU/Linux, inspired by the original mobile controls. Play the PC game using your phone as the controller, without buying Terraria Mobile or streaming the game.
 
@@ -69,6 +88,11 @@ Planned protocol work includes a dedicated specification and documentation direc
 - [Mobile controls research](docs/mobile-controls-research.md)
 
 ## Development workflow
+
+<p align="center">
+  <a href="AGENTS.md"><img src="https://img.shields.io/badge/Development-ChatGPT-28685e?style=flat-square&amp;labelColor=44362e" alt="ChatGPT development collaborator" /></a>
+  <a href="CODEX.md"><img src="https://img.shields.io/badge/Development-Codex%20CLI-28685e?style=flat-square&amp;labelColor=44362e" alt="Codex CLI development collaborator" /></a>
+</p>
 
 Development combines maintainer-led real gameplay testing with ChatGPT and Codex CLI as active engineering collaborators. Codex assists with substantial local implementation, builds, tests, debugging and review; ChatGPT also contributes research, architecture, implementation, documentation and review. Decisions and results must be verified rather than assumed.
 
