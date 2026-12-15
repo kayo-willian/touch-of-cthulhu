@@ -152,6 +152,10 @@ ChatGPT implemented the experimental candidate on [feature/pin-pairing](https://
 - Network: count sent, received, accepted, discarded and applied states separately; report RTT distributions and intervals without equating them to end-to-end latency.
 - Open decisions: fixed vs dynamic aim origin, center-crossing behavior, jump gesture, inventory synchronization, logical-vs-physical action representation, pairing implementation and security (PIN-first UX selected; security mechanism open), supported platforms. Do not treat suggestions as frozen requirements.
 
+## Shared agent policy (2026-12-15)
+
+The maintainer approved Ponytail as the default engineering approach for ChatGPT, Codex and OpenCode (including all subagents). Follow the simplicity section in [AGENTS.md](AGENTS.md); it is the shared source of truth, not a new runtime dependency. OpenCode's read-only multiagent trial reported successful delegation and consolidation on local main `f35ab05`; it did not test or review the PIN feature branch. Prefer focused next tasks, minimal complete changes and evidence-based reviews. No changes to application code or local agent configuration were made for this policy.
+
 ## Agent workflow
 
 ChatGPT and Codex CLI are both active project collaborators. Codex should handle substantial local implementation, build/test work and general development assistance when assigned, independently review changes and flag contradictions. ChatGPT can implement remote changes, review and coordinate. Neither agent should duplicate unfinished work or claim access to the other's runtime. The maintainer validates gameplay and approves scope changes.
