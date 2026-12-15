@@ -63,6 +63,10 @@ The Android controller now has a working experimental PIN-pairing candidate. The
 - Added five project-scoped skills: toc-plan, toc-implement, toc-debug, toc-review and toc-handoff. Added three OpenCode execution levels: simple (Savant), standard (Savant + DeepSeek), critical (plus Iceman), documented through main commit `1b30951`. Skills are not runtime dependencies; native discovery and branch synchronization should be checked when safe.
 - End-of-day decision: ChatGPT is the default coordinator and may implement directly; Codex is preferred for substantial local implementation and tests; OpenCode is available only when needed, not a mandatory fallback or review stage. One active implementation owner, one scoped task, current documentation before every transfer. Multi-agent coordination proved time-consuming in this session.
 
+### Added: community standards
+
+- Added project-specific code of conduct, contribution guidelines, security policy, accessibility statement, bug and feature issue templates, and a pull request template. These are documentation-only additions. Private vulnerability reporting availability and GitHub's community-profile recognition remain to be checked.
+
 ### Next session
 
 1. Sync the local main branch with origin/main using a fast-forward update, preserving the untracked personal configuration. PIN integration is complete; the tested source revision is `eeed01a`, merged at `a93bd0c`.
