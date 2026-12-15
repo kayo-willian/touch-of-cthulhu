@@ -162,6 +162,8 @@ Current owner: OpenCode (Savant coordinating DeepSeek and Iceman); Codex is not 
 
 ## Agent workflow
 
+Shared project skills are tracked in `.agents/skills/`; consult [the role assignment and triggers](docs/ai-workflow.md#shared-skills). Apply `toc-handoff` to material checkpoints and executor changes. This documentation-only integration does not change the active PIN task or certify local skill discovery. Sync the current branch with the skills commit when safe, preserving unfinished changes.
+
 ChatGPT coordinates with the maintainer. Codex is the primary local executor; OpenCode is the fallback when Codex is unavailable. Savant coordinates DeepSeek for implementation and Iceman for focused independent reviews. Only one implementation owner at a time. Update this file before switching executors, including interrupted work, actual branch/base, local changes, test evidence, risks and next action. See [AI workflow](docs/ai-workflow.md). The maintainer approves scope and hardware validation.
 
 Each handoff should state the current base commit, task, relevant files, constraints, tests, actual results and remaining blockers. Update this checkpoint after meaningful work. Keep full private audit reports and local credentials out of the public repository. Historical evidence belongs in experiment documentation; public project status belongs in README.md.

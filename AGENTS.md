@@ -21,6 +21,10 @@ ChatGPT, Codex CLI and OpenCode are development collaborators. OpenCode's experi
 - Report changes, evidence, commands, blockers, pending validation and next steps concisely. Update CODEX.md when a milestone or technical decision changes; maintain public status in README.md. Long reports may be separate artifacts.
 - Do not request a general audit again when existing evidence and a focused inspection suffice.
 
+## Shared skills
+
+Use the project-scoped [agent skills](docs/ai-workflow.md#shared-skills) in `.agents/skills/`. Their procedures apply to all collaborators, including delegated tasks. Load only what is relevant; for non-trivial planning or delegation use `toc-plan`, for implementation and evidence use `toc-implement`, for failures use `toc-debug`, for independent review use `toc-review`, and for material checkpoints or executor switches use `toc-handoff`. If native skill discovery is unavailable, read the corresponding SKILL.md directly. ChatGPT reads the same procedures from GitHub when coordinating project work. Skills do not change authorization, ownership, safety rules or existing agent permissions.
+
 ## Simplicity (Ponytail)
 
 Apply the maintainer-approved [Ponytail](https://github.com/DietrichGebert/ponytail) approach to every task, including planning, implementation, reviews and documentation, regardless of agent or model.

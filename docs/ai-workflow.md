@@ -39,3 +39,35 @@ All agents follow the [Ponytail](https://github.com/DietrichGebert/ponytail) pri
 5. Update CODEX.md before every handoff or interruption: branch/base, owner, work done, exact test results, outstanding risks and next action. Update affected technical documentation when behavior changes.
 
 Switch executors only after reconciling the current work. Do not run overlapping implementations or repeat audits without a reason. Respect Git authorization and obtain approval for real-device tests. Never expose credentials or sensitive local data.
+
+## Shared skills
+
+The five small project-scoped skills below are original, project-specific procedures informed by Superpowers, Matt Pocock Skills and Addy Osmani Agent Skills. They use the [Agent Skills standard](https://agentskills.io/specification) and live in [`.agents/skills/`](../.agents/skills/). Codex and OpenCode can discover this common directory. ChatGPT reads the same files from GitHub when coordinating. No external installer, hook, executable or extra framework is required.
+
+| Skill | Use |
+| --- | --- |
+| [toc-plan](../.agents/skills/toc-plan/SKILL.md) | Define acceptance criteria and coordinate ownership/delegation |
+| [toc-implement](../.agents/skills/toc-implement/SKILL.md) | Implement and verify scoped changes |
+| [toc-debug](../.agents/skills/toc-debug/SKILL.md) | Trace failures and verify root-cause fixes |
+| [toc-review](../.agents/skills/toc-review/SKILL.md) | Independently review evidence and risk |
+| [toc-handoff](../.agents/skills/toc-handoff/SKILL.md) | Preserve work in CODEX.md at checkpoints and transfers |
+
+| Collaborator | Default responsibilities and skills |
+| --- | --- |
+| ChatGPT | `toc-plan`, `toc-review`, `toc-handoff`; use implementation/debug skills when directly implementing |
+| Codex CLI | `toc-plan`, `toc-implement`, `toc-debug`, `toc-review`, `toc-handoff` as needed |
+| SubQ Savant | `toc-plan`, `toc-review`, `toc-handoff`; delegate implementation/debugging when beneficial |
+| DeepSeek | `toc-implement`, `toc-debug`, `toc-handoff`; report evidence to Savant |
+| Iceman | `toc-review`; report findings to Savant, remaining read-only |
+
+The table assigns responsibilities, not new tool permissions. Agents follow AGENTS.md even when no skill is selected. Native loading is preferred; directly read the named SKILL.md if a skill tool is unavailable or denied. Do not bypass denied tools or permissions. There is no requirement to load every skill for every task. The maintainer keeps final authority and does not need to invoke skills manually.
+
+### Local adoption
+
+When the active executor has a clean or safely reconciled working tree, bring this documentation commit into the working branch using the existing Git workflow. Restart Codex/OpenCode sessions if necessary for discovery. Check that the five skill names are available (or readable directly), and perform a read-only planning/review exercise before relying on native invocation. Local OpenCode configuration remains untouched; existing permission rules still apply. No live tests or product changes are required.
+
+### Upstream references
+
+- [Superpowers](https://github.com/obra/superpowers): planning, scoped delegation, testing, debugging and verification.
+- [Matt Pocock Skills](https://github.com/mattpocock/skills): durable handoff.
+- [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills): engineering review and quality.
