@@ -6,6 +6,7 @@ package main
 import (
 	"crypto/rand"
 	"crypto/subtle"
+	"crypto/tls"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
@@ -80,6 +81,21 @@ const (
 type state struct {
 	axes    [4]int32
 	buttons uint16
+}
+
+const (
+	udpWatchdog       = 150 * time.Millisecond
+	pinSessionLimit   = 2 * time.Second
+	pinInitialTimeout = 5 * time.Second
+)
+
+func watchdogDue(last, now time.Time, connected bool) (neutral, expired bool) {
+	elapsed := now.Sub(last)
+	limit := pinInitialTimeout
+	if connected {
+		limit = pinSessionLimit
+	}
+	return elapsed >= udpWatchdog, elapsed >= limit
 }
 
 func decode(packet []byte, token [16]byte) (uint32, state, bool) {
@@ -165,14 +181,41 @@ func run() (result error) {
 		return fmt.Errorf("this prototype targets Linux amd64")
 	}
 	addr := flag.String("listen", "", "local IPv4 address")
+	legacy := flag.Bool("legacy-token", false, "explicitly enable the insecure historical token mode")
+	certPath := flag.String("cert", "", "trusted receiver TLS certificate (PEM)")
+	keyPath := flag.String("key", "", "receiver TLS private key (PEM)")
 	flag.Parse()
+	if *legacy && (*certPath != "" || *keyPath != "") {
+		return fmt.Errorf("legacy mode cannot be combined with TLS settings")
+	}
+	if !*legacy && (*certPath == "" || *keyPath == "") {
+		return fmt.Errorf("PIN mode requires -cert and -key; use -legacy-token only for regression tests")
+	}
 	ip := net.ParseIP(*addr)
 	if ip == nil || ip.To4() == nil || ip.IsUnspecified() || ip.IsMulticast() {
 		return fmt.Errorf("use -listen with the local IPv4 address")
 	}
 	var token [16]byte
-	if _, err := rand.Read(token[:]); err != nil {
-		return err
+	var listener *net.TCPListener
+	var config *tls.Config
+	if *legacy {
+		if _, err := rand.Read(token[:]); err != nil {
+			return err
+		}
+	} else {
+		cert, err := tls.LoadX509KeyPair(*certPath, *keyPath)
+		if err != nil {
+			return err
+		}
+		config = &tls.Config{
+			Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13,
+			MaxVersion: tls.VersionTLS13, SessionTicketsDisabled: true,
+		}
+		listener, err = net.ListenTCP("tcp4", &net.TCPAddr{IP: ip, Port: 45678})
+		if err != nil {
+			return err
+		}
+		defer listener.Close()
 	}
 	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: ip, Port: 45678})
 	if err != nil {
@@ -227,10 +270,22 @@ func run() (result error) {
 		destroyErr := control(uiDevDestroy, 0)
 		result = errors.Join(result, neutralErr, destroyErr)
 	}()
-	fmt.Printf("Manual controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n", ip, hex.EncodeToString(token[:]))
+	var pin *pinReceiver
+	var last time.Time
+	if *legacy {
+		fmt.Printf("Legacy controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n", ip, hex.EncodeToString(token[:]))
+	} else {
+		fmt.Printf("PIN controller ready at %s:45678 (TCP pairing, UDP input)\n", ip)
+		session, err := awaitPIN(listener, config, stop)
+		listener.Close()
+		if err != nil {
+			return err
+		}
+		pin = &pinReceiver{session: session, last: time.Now()}
+		fmt.Println("PIN accepted; waiting for authenticated UDP input")
+	}
 	var peer *net.UDPAddr
 	var seq uint32
-	var last time.Time
 	var buf [128]byte
 	for {
 		select {
@@ -238,12 +293,26 @@ func run() (result error) {
 			return nil
 		default:
 		}
-		if peer != nil && time.Since(last) >= 150*time.Millisecond {
-			if err := pad.apply(state{}); err != nil {
-				return err
+		if !*legacy {
+			neutral, expired := watchdogDue(pin.last, time.Now(), pin.peer != nil)
+			if neutral {
+				if err := pad.apply(state{}); err != nil {
+					return err
+				}
+				if expired {
+					fmt.Println("PIN session expired; restart for a fresh PIN")
+					return nil
+				}
 			}
-			if time.Since(last) >= 2*time.Second {
-				peer = nil
+		} else if peer != nil {
+			neutral, expired := watchdogDue(last, time.Now(), true)
+			if neutral {
+				if err := pad.apply(state{}); err != nil {
+					return err
+				}
+				if expired {
+					peer = nil
+				}
 			}
 		}
 		if err := conn.SetReadDeadline(time.Now().Add(10 * time.Millisecond)); err != nil {
@@ -255,6 +324,23 @@ func run() (result error) {
 				continue
 			}
 			return err
+		}
+		if !*legacy {
+			first := pin.peer == nil
+			next, ackSeq, accepted := pin.accept(from, buf[:n], time.Now())
+			if !accepted {
+				continue
+			}
+			if first {
+				fmt.Println("Authenticated controller connected")
+			}
+			if err := pad.apply(next); err != nil {
+				return err
+			}
+			if _, err := conn.WriteToUDP(encodePINACK(ackSeq, pin.session.key), pin.peer); err != nil {
+				return err
+			}
+			continue
 		}
 		s, next, valid := decode(buf[:n], token)
 		if !valid {

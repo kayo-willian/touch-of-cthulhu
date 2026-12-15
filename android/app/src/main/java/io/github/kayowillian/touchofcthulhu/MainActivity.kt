@@ -11,6 +11,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.ScrollView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,48 +20,158 @@ import android.text.InputType
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.Socket
+import java.net.SocketTimeoutException
+import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
+private const val INITIAL_RETRANSMIT_MS = 8L
+
 private class Sender(
     private val host: String,
-    private val token: ByteArray,
+    private val token: ByteArray?,
+    private val pin: String?,
+    private val fingerprint: ByteArray?,
+    private val reportReady: (Sender) -> Unit,
     private val reportError: (Sender, String) -> Unit
 ) {
     private val input = InputBuffer(SystemClock::elapsedRealtime)
+    private val stateLock = Any()
     @Volatile private var running = true
+    @Volatile private var pairingSocket: Socket? = null
+    @Volatile private var lastAckMs = 0L
+    @Volatile private var lastAckSeq = 0L
     private val worker = Thread({ sendLoop() }, "toc-udp")
 
     fun start() = worker.start()
 
-    fun heartbeat() = input.heartbeat()
+    fun heartbeat(): Boolean = synchronized(stateLock) { running && input.heartbeat() }
 
-    fun update(next: PadState) = input.publish(next)
+    fun update(next: PadState): Boolean = synchronized(stateLock) {
+        if (!running) false else input.publish(next)
+    }
 
     fun reset() = input.reset()
 
     fun stop() {
-        running = false
+        synchronized(stateLock) { running = false }
+        try { pairingSocket?.close() } catch (_: IOException) {}
         reset()
+        // No UI-thread join and no UDP close here: the worker exits transmitWhile,
+        // sends its final neutral attempts and the use block closes the socket.
+    }
+
+    private fun fail(message: String) {
+        val notify = synchronized(stateLock) {
+            if (!running) false else {
+                running = false
+                true
+            }
+        }
+        if (notify) {
+            reset()
+            reportError(this, message)
+        }
     }
 
     private fun sendLoop() {
         try {
             val address = InetAddress.getByName(host)
+            val key = if (token == null) {
+                val raw = Socket()
+                pairingSocket = raw
+                try {
+                    if (!running) return
+                    pairWithPIN(raw, host, requireNotNull(pin), requireNotNull(fingerprint))
+                } finally {
+                    pairingSocket = null
+                    try { raw.close() } catch (_: IOException) {}
+                }
+            } else null
+            if (!running) return
+            val encoder = key?.let { PINEncoder(it) }
+            val validator = key?.let { PINACKValidator(it) }
             DatagramSocket().use { socket ->
                 socket.connect(address, 45678)
-                val bytes = ByteArray(PACKET_SIZE)
+                if (!running) return
+                socket.soTimeout = 500
+                val bytes = ByteArray(if (token == null) PIN_PACKET_SIZE else PACKET_SIZE)
                 val buffer = ByteBuffer.wrap(bytes)
                 val packet = DatagramPacket(bytes, bytes.size, address, 45678)
-                var seq = 0
+                var seq = 0L
+                input.reset()
+                // Establish a neutral baseline before the view accepts any touch.
+                if (token == null) {
+                    encoder!!.encode(buffer, ++seq, PadState())
+                    socket.send(packet)
+                }
+                if (validator != null) {
+                    lastAckSeq = 0L
+                    lastAckMs = SystemClock.elapsedRealtime()
+                    Thread({ receiveLoop(socket, validator) }, "toc-ack").start()
+                    // Retransmit neutral until the receiver authenticates the UDP session.
+                    val startedMs = SystemClock.elapsedRealtime()
+                    while (running && lastAckSeq == 0L) {
+                        try {
+                            Thread.sleep(INITIAL_RETRANSMIT_MS)
+                        } catch (_: InterruptedException) {
+                            return
+                        }
+                        if (!running || lastAckSeq != 0L) break
+                        if (SystemClock.elapsedRealtime() - startedMs >= INITIAL_ACK_TIMEOUT_MS) {
+                            fail("Receiver did not acknowledge")
+                            return
+                        }
+                        encoder!!.encode(buffer, ++seq, PadState())
+                        socket.send(packet)
+                    }
+                }
+                if (!synchronized(stateLock) { running }) return
+                reportReady(this)
                 input.transmitWhile({ running }) { state ->
-                    encode(buffer, token, ++seq, state)
+                    seq++
+                    if (encoder != null) encoder.encode(buffer, seq, state)
+                    else encode(buffer, requireNotNull(token), seq.toInt(), state)
                     socket.send(packet)
                 }
             }
+        } catch (e: PairingException) {
+            if (running) fail(e.message ?: "Connection failed.")
         } catch (e: Exception) {
-            reportError(this, e.message ?: "UDP error")
+            if (running) fail("Connection failed: check receiver, PIN and trusted certificate.")
+        }
+    }
+
+    private fun receiveLoop(socket: DatagramSocket, validator: PINACKValidator) {
+        val buffer = ByteArray(PIN_ACK_SIZE)
+        val packet = DatagramPacket(buffer, buffer.size)
+        try {
+            while (running) {
+                packet.length = buffer.size
+                try {
+                    socket.receive(packet)
+                    val candidate = validator.validate(packet.data, packet.offset, packet.length)
+                    val next = candidate?.let { nextAckSequence(lastAckSeq, it) }
+                    if (next != null) {
+                        lastAckSeq = next
+                        lastAckMs = SystemClock.elapsedRealtime()
+                    }
+                } catch (_: SocketTimeoutException) {
+                    // Timeout only bounds how often the ACK deadline is checked.
+                } catch (_: IOException) {
+                    if (running) fail("Receiver disconnected")
+                    return
+                }
+                if (running && SystemClock.elapsedRealtime() - lastAckMs >= ackTimeoutMs(lastAckSeq > 0)) {
+                    fail(if (lastAckSeq > 0) "Receiver disconnected" else "Receiver did not acknowledge")
+                    return
+                }
+            }
+        } catch (_: Exception) {
+            if (running) fail("Receiver disconnected")
         }
     }
 }
@@ -83,7 +195,7 @@ class MainActivity : Activity() {
         ) else 0
     }
 
-    private fun showSetup() {
+    private fun showSetup(message: String? = null) {
         pad?.reset()
         pad = null
         sender?.stop()
@@ -98,48 +210,108 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_PHONE
             setSingleLine(true)
         }
+        val preferences = getSharedPreferences("receiver_identity", MODE_PRIVATE)
+        val provisionedFile = File(filesDir, "receiver.sha256")
+        val provisioned = try {
+            if (provisionedFile.isFile) provisionedFile.readText().trim() else null
+        } catch (_: IOException) { null }
+        val provisionedModified = provisioned?.let { provisionedFile.lastModified() }
+        val trusted = preferences.getString("fingerprint", "")
+        val trustedAt = preferences.getLong("fingerprintSavedAt", 0L)
+        val initialFingerprint = chooseFingerprint(
+            provisioned, provisionedModified, trusted, trustedAt
+        ) ?: ""
+        val certificate = EditText(this).apply {
+            hint = "Trusted certificate SHA-256 (one-time setup)"
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine(true)
+            setText(initialFingerprint)
+            visibility = if (parseFingerprint(initialFingerprint) != null) View.GONE else View.VISIBLE
+        }
+        val editIdentity = Button(this).apply {
+            text = "Show / edit trusted certificate"
+            setOnClickListener {
+                certificate.visibility = if (certificate.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            }
+        }
         val key = EditText(this).apply {
-            hint = "32-character temporary token"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = "6-digit pairing PIN"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine(true)
         }
-        val status = TextView(this).apply { text = "Start the Linux receiver first. Local test only." }
-        val connect = Button(this).apply { text = "Open controller" }
+        val status = TextView(this).apply {
+            text = message ?: "Start the Linux receiver. PIN mode requires a trusted receiver certificate."
+        }
+        val connect = Button(this).apply { text = "Pair controller" }
+        val legacy = CheckBox(this).apply { text = "Legacy token mode (insecure local testing)" }
+        legacy.setOnCheckedChangeListener { _, enabled ->
+            key.text.clear()
+            key.hint = if (enabled) "32-character temporary token" else "6-digit pairing PIN"
+            key.inputType = if (enabled) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            certificate.visibility = if (!enabled && parseFingerprint(certificate.text.toString().trim()) == null)
+                View.VISIBLE else View.GONE
+            editIdentity.visibility = if (enabled) View.GONE else View.VISIBLE
+            connect.text = if (enabled) "Open legacy controller" else "Pair controller"
+        }
         layout.addView(status)
         layout.addView(ip)
         layout.addView(key)
+        layout.addView(certificate)
+        layout.addView(editIdentity)
+        layout.addView(legacy)
         layout.addView(connect)
-        setContentView(layout)
+        setContentView(ScrollView(this).apply { addView(layout) })
         connect.setOnClickListener {
             val host = ip.text.toString().trim()
             val parts = host.split(".")
             val validHost = parts.size == 4 && parts.all { part ->
                 part.isNotEmpty() && part.all { it in '0'..'9' } && (part.toIntOrNull() ?: -1) in 0..255
             }
-            val hex = key.text.toString().trim()
-            if (!validHost || !hex.matches(Regex("[0-9a-fA-F]{32}"))) {
-                status.text = "Enter a valid IPv4 address and temporary token."
+            val secret = key.text.toString().trim()
+            val fingerprintHex = certificate.text.toString().trim()
+            val fingerprint = parseFingerprint(fingerprintHex)
+            val useLegacy = legacy.isChecked
+            if (!validHost || (useLegacy && !secret.matches(Regex("[0-9a-fA-F]{32}"))) ||
+                (!useLegacy && (!validPIN(secret) || fingerprint == null))) {
+                status.text = if (useLegacy) "Enter a valid IPv4 address and temporary token."
+                    else "Enter an IPv4 address, six-digit PIN and trusted certificate fingerprint."
                 return@setOnClickListener
             }
-            val token = ByteArray(16) { i -> hex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
-            val next = Sender(host, token) { source, error ->
-                runOnUiThread {
-                    if (sender === source) {
-                        showSetup()
-                        android.widget.Toast.makeText(this, error, android.widget.Toast.LENGTH_LONG).show()
+            val token = if (useLegacy) ByteArray(16) { i -> secret.substring(i * 2, i * 2 + 2).toInt(16).toByte() } else null
+            val next = Sender(host, token, if (useLegacy) null else secret, fingerprint,
+                reportReady = { source ->
+                    runOnUiThread {
+                        if (sender === source) {
+                            if (!useLegacy) preferences.edit()
+                                .putString("fingerprint", fingerprintHex)
+                                .putLong("fingerprintSavedAt", System.currentTimeMillis())
+                                .apply()
+                            pad = PadView(this, source)
+                            setContentView(pad!!)
+                            immersive(true)
+                        }
                     }
-                }
-            }
+                },
+                reportError = { source, error ->
+                    runOnUiThread {
+                        if (sender === source) {
+                            showSetup(error)
+                            android.widget.Toast.makeText(this, error, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                })
             sender = next
-            pad = PadView(this, next)
-            setContentView(pad!!)
-            immersive(true)
+            key.text.clear()
+            connect.isEnabled = false
+            legacy.isEnabled = false
+            status.text = if (useLegacy) "Opening legacy controller..." else "Pairing..."
             next.start()
         }
     }
 
     override fun onPause() {
-        pad?.reset()
+        if (sender != null) showSetup() else pad?.reset()
         super.onPause()
     }
 
@@ -150,7 +322,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Legacy back handling for this experimental activity")
     override fun onBackPressed() {
-        if (pad != null) showSetup() else super.onBackPressed()
+        if (sender != null) showSetup() else super.onBackPressed()
     }
 
     override fun onDestroy() {

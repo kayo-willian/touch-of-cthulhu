@@ -1,5 +1,7 @@
 # Experiment 04: manual touchscreen controller
 
+> Feature branch: see [PIN pairing candidate](../../docs/pairing.md#implemented-experimental-candidate-pinned-tls--pin) for the new default TLS PIN flow, 54-byte authenticated wire format and authenticated 44-byte UDP ACK with disconnect detection. The 30-byte format and token instructions below describe explicit legacy mode. This branch is pending full build and hardware regression.
+
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
 The Android activity renders two multitouch joysticks and two buttons (JUMP and BAG) on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
@@ -26,9 +28,9 @@ From the repository root:
 
 ```sh
 mkdir -p build
-go build -o build/toc-manual experiments/04-manual-controller/receiver.go
+go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
 # Run only after verifying effective network restrictions and uinput access.
-./build/toc-manual -listen <LOCAL_IPV4>
+./build/toc-manual -listen <LOCAL_IPV4> -legacy-token
 ```
 
 Build the Android debug APK using Android SDK 36 and Gradle 9.3.1 (AGP 9.1.1, built-in Kotlin). If Gradle is not on PATH, use the installation described in [CODEX.md](../../CODEX.md):
@@ -39,7 +41,7 @@ gradle --no-daemon :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. Open the app, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
+Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. For legacy regression, explicitly select the app's legacy checkbox, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
 This prototype requires access to uinput and uses an unencrypted token. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
 
@@ -53,7 +55,7 @@ This prototype requires access to uinput and uses an unencrypted token. The 2026
 Run the local tests from the repository root. No phone, listener or uinput access is required. JUnit is used only by the Android JVM tests.
 
 ```sh
-(cd experiments/04-manual-controller && go test receiver.go receiver_test.go && go vet receiver.go receiver_test.go)
+(cd experiments/04-manual-controller && go test receiver.go pairing.go receiver_test.go pairing_test.go && go vet receiver.go pairing.go receiver_test.go pairing_test.go)
 (cd android && gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug)
 ```
 
