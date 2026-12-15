@@ -2,7 +2,7 @@
 
 ![Status](https://img.shields.io/badge/status-proof%20of%20concept-orange)
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
-![Kotlin planned](https://img.shields.io/badge/Kotlin-planned-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![Linux](https://img.shields.io/badge/GNU%2FLinux-FCC624?logo=linux&logoColor=black)
 ![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
@@ -11,7 +11,7 @@ An experimental Android touchscreen controller for Terraria on GNU/Linux, design
 
 ## Current status
 
-Two proofs of concept have been validated on real hardware. There is no playable Android APK or production protocol yet.
+Two proofs of concept have been validated on real hardware. An experimental Kotlin touchscreen controller and matching Go receiver have been added; compilation and manual gameplay validation are pending. There is no validated APK or production protocol yet.
 
 | Experiment | Result |
 | --- | --- |
@@ -25,7 +25,7 @@ RTT includes the experimental Python sender's polling interval and is not touch-
 ## Design
 
 ```text
-Android touchscreen (Kotlin, planned)
+Android touchscreen (Kotlin, experimental)
         | local UDP / Wi-Fi or USB networking
 Linux receiver (Go)
         | uinput virtual gamepad
@@ -38,6 +38,9 @@ Core goals: responsive multitouch controls, safe input release, vanilla compatib
 
 - [Local gamepad experiment](experiments/01-virtual-gamepad/)
 - [UDP control experiment](experiments/02-udp-control/)
+- [Rust comparison](experiments/03-rust-receiver/)
+- [Manual controller experiment](experiments/04-manual-controller/)
+- [Android source](android/)
 - [Validation results and reproduction](docs/validation.md)
 - [Experimental protocol](docs/protocol-poc.md)
 - [Scope and engineering priorities](docs/scope.md)
