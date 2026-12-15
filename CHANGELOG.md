@@ -6,9 +6,9 @@ This development log records completed work, evidence and pending integration. N
 
 ### End-of-day checkpoint
 
-The Android controller now has a working experimental PIN-pairing candidate. The maintainer confirmed correct PIN pairing, normal Terraria controls, disconnection on Android Home and return to setup after receiver shutdown on a real Galaxy A34/Fedora system. Mobile Experience is the next product work package, after preserving and integrating the tested local branch.
+The Android controller now has a working experimental PIN-pairing candidate. The maintainer confirmed correct PIN pairing, normal Terraria controls, disconnection on Android Home and return to setup after receiver shutdown on a real Galaxy A34/Fedora system. Mobile Experience is the next product work package.
 
-**Publication status:** main contains the earlier working Phase 2 baseline and project documentation. The completed PIN changes remain uncommitted in the maintainer's local `feature/pin-pairing` working tree, based on `ee2ae67`. They are not yet part of main. Do not replace the local work with the older remote feature branch. The latest status showed nine modified tracked files (537 insertions, 73 deletions), one new ACK test vector and a personal untracked OpenCode configuration. Exclude the configuration from publication.
+**Publication status:** the maintainer committed and pushed the tested PIN candidate as `eeed01a` (10 files changed, 538 insertions, 73 deletions). Pull request [#1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1) merged it into main at `a93bd0c`. Shared documentation was reconciled with main before merge, preserving the skills and changelog. The Kotlin and Go input/pairing sources, pairing tests and both PIN test vectors were checked against the tested commit by Git blob SHA and matched. Personal OpenCode configuration was not committed. No new phone tests were performed after integration.
 
 ### Added: controller foundation and experiments
 
@@ -27,7 +27,7 @@ The Android controller now has a working experimental PIN-pairing candidate. The
 - Reported five Go and thirteen Kotlin tests passing; race/checkptr, vet, formatting and Android build checks passed; lint had zero errors and nine warnings. Hardware: 24 Y, 46 LT and five RT complete press/release pairs, 3,798 evdev reports including 3,311 multi-change reports, zero SYN_DROPPED and a neutral final state. All attempted BAG taps and basic controls reported working. Simultaneous LT/RT was not observed; deliberate UI stall was not tested.
 - Corrected the local game UI scale and researched the different gameplay and inventory bindings. Full inventory navigation remains incomplete.
 
-### Added: experimental PIN pairing (local candidate)
+### Added: experimental PIN pairing
 
 - Replaced manual entry of a 32-character token in the new mode with a random six-digit, single-use PIN valid for 120 seconds and five accepted TCP attempts. Explicit legacy mode remains available; no automatic downgrade.
 - Selected pinned TLS 1.3 over TCP 45678 using a previously trusted SHA-256 receiver certificate fingerprint. Delivered a random 32-byte session key inside TLS. This is not PIN-only first trust or PAKE. The certificate identity persists outside the repository; the PIN is temporary.
@@ -42,7 +42,7 @@ The Android controller now has a working experimental PIN-pairing candidate. The
 ### Verified: final PIN candidate
 
 - OpenCode reported 12 passing Go tests, race detector, vet, gofmt and receiver build successful; 19 passing Kotlin/JVM tests (13 input-buffer, six pairing), Android lint zero errors / 10 warnings, signed debug APK built. Gradle offline final run: 49 tasks, 43 seconds.
-- Exported `toc-pin-report.md` and `toc-pin-review.patch` to the maintainer's Downloads directory. Latest supplied copies have SHA-256 prefixes `d4de09ef` and `c630a585` respectively. The patch includes ten diffs; local configuration and build artifacts excluded. ChatGPT verified the uploaded files' hashes in the current documentation session.
+- Exported `toc-pin-report.md` and `toc-pin-review.patch` to the maintainer's Downloads directory. Latest supplied copies have SHA-256 prefixes `d4de09ef` and `c630a585` respectively. The patch includes ten diffs; local configuration and build artifacts excluded. These artifact identifiers are reported by OpenCode; independent hash verification is not established.
 - Savant installed the APK and provisioned the certificate via wireless ADB; reported unprivileged uinput access. OpenCode was interrupted during the hardware session because of excessive delay. The maintainer and ChatGPT completed the manual positive tests without further multi-agent delegation.
 - Maintainer rebuilt and started the receiver, saw successful PIN and authenticated UDP connection logs, played Terraria normally, tested Home/background disconnection, then re-paired and stopped the receiver with Ctrl+C; the app returned to setup.
 - Temporary firewall counters: 23,543 allowed peer matches, 1,930,678 bytes, zero drops. Maintainer ran temporary-table removal and disconnected ADB. These are firewall counters only; verify post-cleanup state before the next test.
@@ -65,7 +65,7 @@ The Android controller now has a working experimental PIN-pairing candidate. The
 
 ### Next session
 
-1. Preserve the exact tested local PIN changes. Verify branch, status, diff, current heads and exported artifacts; explicitly stage intended source, test vector and docs only. Review and commit/push with maintainer approval; reconcile main's documentation and skills without discarding local changes. Merge only after approval and record the actual tested revision.
+1. Sync the local main branch with origin/main using a fast-forward update, preserving the untracked personal configuration. PIN integration is complete; the tested source revision is `eeed01a`, merged at `a93bd0c`.
 2. Finish outstanding targeted negative/security and regression tests as justified; do not repeat complete audits. Known limitations: trusted provisioning, plaintext authenticated UDP, delayed unseen higher-sequence packets, timestamp-based certificate rotation, Android TLS support and no certified internet deployment.
 3. Begin Mobile Experience: create original icons and improve buttons/joysticks, layout and touch targets first. Test upper-outer jump, configurable left-thumb jump/flight gesture and independent right-stick Aim Only / Aim + Use with both thumbs. Keep functional baseline available; test on A34 with safe input release.
 4. Extend bindings and protocol only when needed for inventory navigation/confirmation, hotbar, other actions, resynchronization, layout customization. No fabricated game state. Preserve the PIN transport and safety baseline.
