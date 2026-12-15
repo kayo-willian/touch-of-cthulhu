@@ -1,6 +1,6 @@
 # Experiment 04: manual touchscreen controller
 
-> Feature branch: see [PIN pairing candidate](../../docs/pairing.md#implemented-experimental-candidate-pinned-tls--pin) for the new default TLS PIN flow and 54-byte authenticated wire format. The 30-byte format and token instructions below describe explicit legacy mode. This branch is pending full build and hardware regression.
+> Feature branch: see [PIN pairing candidate](../../docs/pairing.md#implemented-experimental-candidate-pinned-tls--pin) for the new default TLS PIN flow, 54-byte authenticated wire format and authenticated 44-byte UDP ACK with disconnect detection. The 30-byte format and token instructions below describe explicit legacy mode. This branch is pending full build and hardware regression.
 
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 

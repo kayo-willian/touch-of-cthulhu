@@ -83,6 +83,21 @@ type state struct {
 	buttons uint16
 }
 
+const (
+	udpWatchdog       = 150 * time.Millisecond
+	pinSessionLimit   = 2 * time.Second
+	pinInitialTimeout = 5 * time.Second
+)
+
+func watchdogDue(last, now time.Time, connected bool) (neutral, expired bool) {
+	elapsed := now.Sub(last)
+	limit := pinInitialTimeout
+	if connected {
+		limit = pinSessionLimit
+	}
+	return elapsed >= udpWatchdog, elapsed >= limit
+}
+
 func decode(packet []byte, token [16]byte) (uint32, state, bool) {
 	if len(packet) != packetSize || subtle.ConstantTimeCompare(packet[:16], token[:]) != 1 {
 		return 0, state{}, false
@@ -255,23 +270,22 @@ func run() (result error) {
 		destroyErr := control(uiDevDestroy, 0)
 		result = errors.Join(result, neutralErr, destroyErr)
 	}()
-	var session pinSession
+	var pin *pinReceiver
 	var last time.Time
 	if *legacy {
 		fmt.Printf("Legacy controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n", ip, hex.EncodeToString(token[:]))
 	} else {
 		fmt.Printf("PIN controller ready at %s:45678 (TCP pairing, UDP input)\n", ip)
-		session, err = awaitPIN(listener, config, stop)
+		session, err := awaitPIN(listener, config, stop)
 		listener.Close()
 		if err != nil {
 			return err
 		}
-		last = time.Now()
+		pin = &pinReceiver{session: session, last: time.Now()}
 		fmt.Println("PIN accepted; waiting for authenticated UDP input")
 	}
 	var peer *net.UDPAddr
 	var seq uint32
-	var pinSeq uint64
 	var buf [128]byte
 	for {
 		select {
@@ -279,16 +293,26 @@ func run() (result error) {
 			return nil
 		default:
 		}
-		if (!*legacy || peer != nil) && time.Since(last) >= 150*time.Millisecond {
-			if err := pad.apply(state{}); err != nil {
-				return err
-			}
-			if time.Since(last) >= 2*time.Second {
-				if !*legacy {
+		if !*legacy {
+			neutral, expired := watchdogDue(pin.last, time.Now(), pin.peer != nil)
+			if neutral {
+				if err := pad.apply(state{}); err != nil {
+					return err
+				}
+				if expired {
 					fmt.Println("PIN session expired; restart for a fresh PIN")
 					return nil
 				}
-				peer = nil
+			}
+		} else if peer != nil {
+			neutral, expired := watchdogDue(last, time.Now(), true)
+			if neutral {
+				if err := pad.apply(state{}); err != nil {
+					return err
+				}
+				if expired {
+					peer = nil
+				}
 			}
 		}
 		if err := conn.SetReadDeadline(time.Now().Add(10 * time.Millisecond)); err != nil {
@@ -302,23 +326,18 @@ func run() (result error) {
 			return err
 		}
 		if !*legacy {
-			if !session.ip.Equal(from.IP) || (peer != nil && peer.Port != from.Port) {
+			first := pin.peer == nil
+			next, ackSeq, accepted := pin.accept(from, buf[:n], time.Now())
+			if !accepted {
 				continue
 			}
-			s, next, valid := decodePIN(buf[:n], session.key)
-			if !valid || s <= pinSeq {
-				continue
-			}
-			if peer == nil {
-				// The first authenticated datagram must be neutral.
-				if next != (state{}) {
-					continue
-				}
-				peer = from
+			if first {
 				fmt.Println("Authenticated controller connected")
 			}
-			pinSeq, last = s, time.Now()
 			if err := pad.apply(next); err != nil {
+				return err
+			}
+			if _, err := conn.WriteToUDP(encodePINACK(ackSeq, pin.session.key), pin.peer); err != nil {
 				return err
 			}
 			continue

@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/binary"
 	"encoding/hex"
 	"io"
 	"math/big"
@@ -70,15 +71,138 @@ func TestPINPacket(t *testing.T) {
 }
 
 func TestPINExchange(t *testing.T) {
+	expires := time.Now().Add(time.Second)
 	for _, request := range []string{"TCP1000042", "TCP1000043", "BAD1000042", "TCP1"} {
 		buf := bytes.NewBufferString(request)
-		key, ok, err := exchangePIN(buf, "000042")
+		key, ok, err := exchangePIN(buf, "000042", expires)
 		if request == "TCP1000042" {
 			if err != nil || !ok || !bytes.Equal(buf.Bytes(), append([]byte{1}, key[:]...)) {
 				t.Fatal("valid PIN failed")
 			}
 		} else if ok || (len(request) == 10 && !bytes.Equal(buf.Bytes(), []byte{0})) {
 			t.Fatal("invalid PIN accepted")
+		}
+	}
+	buf := bytes.NewBufferString("TCP1000042")
+	if _, ok, err := exchangePIN(buf, "000042", time.Now().Add(-time.Second)); err != nil || ok || !bytes.Equal(buf.Bytes(), []byte{0}) {
+		t.Fatal("expired PIN emitted a session key")
+	}
+}
+
+func buildPINPacket(seq uint64, next state, key [32]byte) []byte {
+	packet := make([]byte, pinPacketSize)
+	copy(packet[:4], pinInputMagic)
+	binary.BigEndian.PutUint64(packet[4:12], seq)
+	for i, axis := range next.axes {
+		binary.BigEndian.PutUint16(packet[12+2*i:], uint16(int16(axis)))
+	}
+	binary.BigEndian.PutUint16(packet[20:22], next.buttons)
+	mac := hmac.New(sha256.New, key[:])
+	mac.Write(packet[:pinBodySize])
+	copy(packet[pinBodySize:], mac.Sum(nil))
+	return packet
+}
+
+func TestPINReceiverAcceptance(t *testing.T) {
+	var key [32]byte
+	for i := range key {
+		key[i] = byte(i)
+	}
+	ip := net.IPv4(192, 0, 2, 10)
+	port := 45678
+	remote := &net.UDPAddr{IP: ip, Port: port}
+	base := time.Unix(1000, 0)
+	receiver := &pinReceiver{session: pinSession{key: key, ip: ip}}
+
+	if _, _, ok := receiver.accept(&net.UDPAddr{IP: net.IPv4(192, 0, 2, 11), Port: port},
+		buildPINPacket(1, state{}, key), base); ok {
+		t.Fatal("accepted different IP")
+	}
+	nonNeutral := state{axes: [4]int32{1}, buttons: 2}
+	if _, _, ok := receiver.accept(remote, buildPINPacket(1, nonNeutral, key), base); ok || receiver.peer != nil {
+		t.Fatal("accepted non-neutral first packet")
+	}
+	badMAC := buildPINPacket(1, state{}, key)
+	badMAC[20] ^= 1
+	if _, _, ok := receiver.accept(remote, badMAC, base); ok {
+		t.Fatal("accepted bad HMAC")
+	}
+	if _, _, ok := receiver.accept(remote, buildPINPacket(1, state{buttons: 8}, key), base); ok {
+		t.Fatal("accepted invalid button mask")
+	}
+	if _, _, ok := receiver.accept(remote, buildPINPacket(0, state{}, key), base); ok {
+		t.Fatal("accepted zero sequence")
+	}
+	next, ackSeq, ok := receiver.accept(remote, buildPINPacket(1, state{}, key), base)
+	if !ok || next != (state{}) || ackSeq != 1 || receiver.peer == nil || receiver.peer.Port != port {
+		t.Fatal("rejected neutral first packet")
+	}
+	if receiver.last != base {
+		t.Fatal("did not record acceptance time")
+	}
+	for _, seq := range []uint64{1, 0} {
+		if _, _, ok := receiver.accept(remote, buildPINPacket(seq, state{buttons: 1}, key), base.Add(time.Second)); ok {
+			t.Fatalf("accepted non-increasing sequence %d", seq)
+		}
+	}
+	badMAC = buildPINPacket(2, state{buttons: 1}, key)
+	badMAC[12] ^= 1
+	if _, _, ok := receiver.accept(remote, badMAC, base.Add(time.Second)); ok {
+		t.Fatal("accepted modified packet")
+	}
+	if _, _, ok := receiver.accept(remote, buildPINPacket(2, state{buttons: 8}, key), base.Add(time.Second)); ok {
+		t.Fatal("accepted invalid mask")
+	}
+	if _, _, ok := receiver.accept(&net.UDPAddr{IP: ip, Port: port + 1},
+		buildPINPacket(2, state{buttons: 1}, key), base.Add(time.Second)); ok {
+		t.Fatal("accepted different source port")
+	}
+	next, ackSeq, ok = receiver.accept(remote, buildPINPacket(2, state{buttons: 1}, key), base.Add(time.Second))
+	if !ok || next.buttons != 1 || ackSeq != 2 || receiver.seq != 2 || !receiver.last.Equal(base.Add(time.Second)) {
+		t.Fatal("rejected valid next packet")
+	}
+}
+
+func TestPINACK(t *testing.T) {
+	src, err := os.ReadFile("testdata/pin-ack.hex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := hex.DecodeString(string(bytes.TrimSpace(src)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var key [32]byte
+	for i := range key {
+		key[i] = byte(i)
+	}
+	got := encodePINACK(0x0102030405060708, key)
+	if len(got) != pinACKSize || !bytes.Equal(got, want) || string(got[:4]) != pinACKMagic {
+		t.Fatalf("ACK = %x, want %x", got, want)
+	}
+}
+
+func TestWatchdogAndPINExpiry(t *testing.T) {
+	base := time.Unix(1000, 0)
+	for _, tc := range []struct {
+		elapsed   time.Duration
+		connected bool
+		neutral   bool
+		expired   bool
+	}{
+		{0, false, false, false},
+		{149 * time.Millisecond, false, false, false},
+		{150 * time.Millisecond, false, true, false},
+		{1999 * time.Millisecond, true, true, false},
+		{2 * time.Second, false, true, false},
+		{2 * time.Second, true, true, true},
+		{4999 * time.Millisecond, false, true, false},
+		{5 * time.Second, false, true, true},
+		{5 * time.Second, true, true, true},
+	} {
+		neutral, expired := watchdogDue(base, base.Add(tc.elapsed), tc.connected)
+		if neutral != tc.neutral || expired != tc.expired {
+			t.Fatalf("elapsed %v connected %v: neutral=%v expired=%v", tc.elapsed, tc.connected, neutral, expired)
 		}
 	}
 }

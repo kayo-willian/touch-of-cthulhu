@@ -18,14 +18,17 @@ import (
 )
 
 const (
-	pinPacketSize = 54
-	pinBodySize   = 22
-	pinWindow     = 120 * time.Second
-	pinAttempts   = 5
+	pinPacketSize  = 54
+	pinBodySize    = 22
+	pinACKSize     = 44
+	pinACKBodySize = 12
+	pinWindow      = 120 * time.Second
+	pinAttempts    = 5
 )
 
 const pinRequestMagic = "TCP1"
 const pinInputMagic = "TOC1"
+const pinACKMagic = "TOCA"
 
 type pinSession struct {
 	key [32]byte
@@ -42,14 +45,17 @@ func newPIN() (string, error) {
 
 // The caller must have authenticated the TLS server out of band on the client.
 // This function only authenticates the client's short PIN inside that channel.
-func exchangePIN(conn io.ReadWriter, pin string) ([32]byte, bool, error) {
+// Expired requests receive a rejection before any session key is generated.
+func exchangePIN(conn io.ReadWriter, pin string, expires time.Time) ([32]byte, bool, error) {
 	var key [32]byte
 	var request [10]byte
 	if _, err := io.ReadFull(conn, request[:]); err != nil {
 		return key, false, err
 	}
-	if string(request[:4]) != pinRequestMagic ||
-		subtle.ConstantTimeCompare(request[4:], []byte(pin)) != 1 {
+	validPIN := string(request[:4]) == pinRequestMagic &&
+		subtle.ConstantTimeCompare(request[4:], []byte(pin)) == 1 &&
+		time.Now().Before(expires)
+	if !validPIN {
 		_, err := conn.Write([]byte{0})
 		return key, false, err
 	}
@@ -113,10 +119,10 @@ func acceptPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sig
 			return pinSession{}, err
 		}
 		conn := tls.Server(raw, config)
-		key, ok, err := exchangePIN(conn, pin)
+		key, ok, err := exchangePIN(conn, pin, expires)
 		// Close the underlying socket rather than waiting for TLS close_notify.
 		raw.Close()
-		if err == nil && ok && time.Now().Before(expires) {
+		if err == nil && ok {
 			return pinSession{key: key, ip: ip}, nil
 		}
 		fmt.Printf("Pairing attempt rejected (%d/%d)\n", attempts, maxAttempts)
@@ -143,4 +149,47 @@ func decodePIN(packet []byte, key [32]byte) (uint64, state, bool) {
 	}
 	next.buttons = binary.BigEndian.Uint16(packet[20:22])
 	return seq, next, seq != 0 && next.buttons&^7 == 0
+}
+
+// TOCA || uint64 confirmed sequence || HMAC-SHA256 over both fields.
+func encodePINACK(seq uint64, key [32]byte) []byte {
+	packet := make([]byte, pinACKSize)
+	copy(packet[:4], pinACKMagic)
+	binary.BigEndian.PutUint64(packet[4:12], seq)
+	mac := hmac.New(sha256.New, key[:])
+	mac.Write(packet[:pinACKBodySize])
+	copy(packet[pinACKBodySize:], mac.Sum(nil))
+	return packet
+}
+
+// Authenticated UDP receiver state. The first accepted datagram must be
+// neutral and fixes the source port; later packets need a strictly increasing
+// sequence from the same session IP and port.
+type pinReceiver struct {
+	session pinSession
+	peer    *net.UDPAddr
+	seq     uint64
+	last    time.Time
+}
+
+func (r *pinReceiver) accept(from *net.UDPAddr, packet []byte, now time.Time) (state, uint64, bool) {
+	if from == nil || !r.session.ip.Equal(from.IP) {
+		return state{}, 0, false
+	}
+	if r.peer != nil && r.peer.Port != from.Port {
+		return state{}, 0, false
+	}
+	seq, next, ok := decodePIN(packet, r.session.key)
+	if !ok || seq <= r.seq {
+		return state{}, 0, false
+	}
+	if r.peer == nil {
+		if next != (state{}) {
+			return state{}, 0, false
+		}
+		r.peer = &net.UDPAddr{IP: append(net.IP(nil), from.IP...), Port: from.Port, Zone: from.Zone}
+	}
+	r.seq = seq
+	r.last = now
+	return next, seq, true
 }
