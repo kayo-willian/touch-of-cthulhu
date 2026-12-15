@@ -19,9 +19,9 @@ import (
 
 const (
 	pinPacketSize = 54
-	pinBodySize = 22
-	pinWindow = 120 * time.Second
-	pinAttempts = 5
+	pinBodySize   = 22
+	pinWindow     = 120 * time.Second
+	pinAttempts   = 5
 )
 
 const pinRequestMagic = "TCP1"
@@ -29,7 +29,7 @@ const pinInputMagic = "TOC1"
 
 type pinSession struct {
 	key [32]byte
-	ip net.IP
+	ip  net.IP
 }
 
 func newPIN() (string, error) {
@@ -71,6 +71,13 @@ func exchangePIN(conn io.ReadWriter, pin string) ([32]byte, bool, error) {
 
 // One active attempt at a time. Every accepted connection consumes an attempt,
 // including malformed or failed TLS handshakes. No unbounded goroutines/state.
+func earlier(a, b time.Time) time.Time {
+	if a.Before(b) {
+		return a
+	}
+	return b
+}
+
 func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Signal) (pinSession, error) {
 	pin, err := newPIN()
 	if err != nil {
@@ -84,7 +91,7 @@ func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sign
 			return pinSession{}, errors.New("pairing canceled")
 		default:
 		}
-		if err := listener.SetDeadline(min(expires, time.Now().Add(200*time.Millisecond))); err != nil {
+		if err := listener.SetDeadline(earlier(expires, time.Now().Add(200*time.Millisecond))); err != nil {
 			return pinSession{}, err
 		}
 		raw, err := listener.AcceptTCP()
@@ -97,7 +104,7 @@ func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sign
 		attempts++
 		ip := append(net.IP(nil), raw.RemoteAddr().(*net.TCPAddr).IP...)
 		// A slow or idle peer must not extend the PIN lifetime.
-		if err := raw.SetDeadline(min(expires, time.Now().Add(5*time.Second))); err != nil {
+		if err := raw.SetDeadline(earlier(expires, time.Now().Add(5*time.Second))); err != nil {
 			raw.Close()
 			return pinSession{}, err
 		}
