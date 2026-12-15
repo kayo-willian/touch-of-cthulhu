@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,17 +19,24 @@ import android.text.InputType
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.Socket
+import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 private class Sender(
     private val host: String,
-    private val token: ByteArray,
+    private val token: ByteArray?,
+    private val pin: String?,
+    private val fingerprint: ByteArray?,
+    private val reportReady: (Sender) -> Unit,
     private val reportError: (Sender, String) -> Unit
 ) {
     private val input = InputBuffer(SystemClock::elapsedRealtime)
     @Volatile private var running = true
+    @Volatile private var pairingSocket: Socket? = null
     private val worker = Thread({ sendLoop() }, "toc-udp")
 
     fun start() = worker.start()
@@ -41,25 +49,42 @@ private class Sender(
 
     fun stop() {
         running = false
+        try { pairingSocket?.close() } catch (_: IOException) {}
         reset()
     }
 
     private fun sendLoop() {
         try {
             val address = InetAddress.getByName(host)
+            val encoder = if (token == null) {
+                val raw = Socket()
+                pairingSocket = raw
+                try {
+                    if (!running) return
+                    PINEncoder(pairWithPIN(raw, host, requireNotNull(pin), requireNotNull(fingerprint)))
+                } finally {
+                    pairingSocket = null
+                    try { raw.close() } catch (_: IOException) {}
+                }
+            } else null
+            if (!running) return
             DatagramSocket().use { socket ->
                 socket.connect(address, 45678)
-                val bytes = ByteArray(PACKET_SIZE)
+                val bytes = ByteArray(if (encoder == null) PACKET_SIZE else PIN_PACKET_SIZE)
                 val buffer = ByteBuffer.wrap(bytes)
                 val packet = DatagramPacket(bytes, bytes.size, address, 45678)
-                var seq = 0
+                var seq = 0L
+                input.reset()
+                reportReady(this)
                 input.transmitWhile({ running }) { state ->
-                    encode(buffer, token, ++seq, state)
+                    seq++
+                    if (encoder != null) encoder.encode(buffer, seq, state)
+                    else encode(buffer, requireNotNull(token), seq.toInt(), state)
                     socket.send(packet)
                 }
             }
         } catch (e: Exception) {
-            reportError(this, e.message ?: "UDP error")
+            if (running) reportError(this, "Connection failed: check receiver, PIN and trusted certificate.")
         }
     }
 }
@@ -98,16 +123,48 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_PHONE
             setSingleLine(true)
         }
+        val preferences = getSharedPreferences("receiver_identity", MODE_PRIVATE)
+        val provisioned = try {
+            File(filesDir, "receiver.sha256").readText().trim()
+        } catch (_: IOException) { "" }
+        val trusted = preferences.getString("fingerprint", "") ?: ""
+        val certificate = EditText(this).apply {
+            hint = "Trusted certificate SHA-256 (one-time setup)"
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine(true)
+            setText(if (parseFingerprint(provisioned) != null) provisioned else trusted)
+            visibility = if (parseFingerprint(text.toString()) != null) View.GONE else View.VISIBLE
+        }
+        val editIdentity = Button(this).apply {
+            text = "Show / edit trusted certificate"
+            setOnClickListener {
+                certificate.visibility = if (certificate.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            }
+        }
         val key = EditText(this).apply {
-            hint = "32-character temporary token"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = "6-digit pairing PIN"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
             setSingleLine(true)
         }
-        val status = TextView(this).apply { text = "Start the Linux receiver first. Local test only." }
-        val connect = Button(this).apply { text = "Open controller" }
+        val status = TextView(this).apply { text = "Start the Linux receiver. PIN mode requires a trusted receiver certificate." }
+        val connect = Button(this).apply { text = "Pair controller" }
+        val legacy = CheckBox(this).apply { text = "Legacy token mode (insecure local testing)" }
+        legacy.setOnCheckedChangeListener { _, enabled ->
+            key.text.clear()
+            key.hint = if (enabled) "32-character temporary token" else "6-digit pairing PIN"
+            key.inputType = if (enabled) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            certificate.visibility = if (!enabled && parseFingerprint(certificate.text.toString().trim()) == null)
+                View.VISIBLE else View.GONE
+            editIdentity.visibility = if (enabled) View.GONE else View.VISIBLE
+            connect.text = if (enabled) "Open legacy controller" else "Pair controller"
+        }
         layout.addView(status)
         layout.addView(ip)
         layout.addView(key)
+        layout.addView(certificate)
+        layout.addView(editIdentity)
+        layout.addView(legacy)
         layout.addView(connect)
         setContentView(layout)
         connect.setOnClickListener {
@@ -116,30 +173,47 @@ class MainActivity : Activity() {
             val validHost = parts.size == 4 && parts.all { part ->
                 part.isNotEmpty() && part.all { it in '0'..'9' } && (part.toIntOrNull() ?: -1) in 0..255
             }
-            val hex = key.text.toString().trim()
-            if (!validHost || !hex.matches(Regex("[0-9a-fA-F]{32}"))) {
-                status.text = "Enter a valid IPv4 address and temporary token."
+            val secret = key.text.toString().trim()
+            val fingerprintHex = certificate.text.toString().trim()
+            val fingerprint = parseFingerprint(fingerprintHex)
+            val useLegacy = legacy.isChecked
+            if (!validHost || (useLegacy && !secret.matches(Regex("[0-9a-fA-F]{32}"))) ||
+                (!useLegacy && (!validPIN(secret) || fingerprint == null))) {
+                status.text = if (useLegacy) "Enter a valid IPv4 address and temporary token."
+                    else "Enter an IPv4 address, six-digit PIN and trusted certificate fingerprint."
                 return@setOnClickListener
             }
-            val token = ByteArray(16) { i -> hex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
-            val next = Sender(host, token) { source, error ->
-                runOnUiThread {
-                    if (sender === source) {
-                        showSetup()
-                        android.widget.Toast.makeText(this, error, android.widget.Toast.LENGTH_LONG).show()
+            val token = if (useLegacy) ByteArray(16) { i -> secret.substring(i * 2, i * 2 + 2).toInt(16).toByte() } else null
+            val next = Sender(host, token, if (useLegacy) null else secret, fingerprint,
+                reportReady = { source ->
+                    runOnUiThread {
+                        if (sender === source) {
+                            if (!useLegacy) preferences.edit().putString("fingerprint", fingerprintHex).apply()
+                            pad = PadView(this, source)
+                            setContentView(pad!!)
+                            immersive(true)
+                        }
                     }
-                }
-            }
+                },
+                reportError = { source, error ->
+                    runOnUiThread {
+                        if (sender === source) {
+                            showSetup()
+                            android.widget.Toast.makeText(this, error, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                })
             sender = next
-            pad = PadView(this, next)
-            setContentView(pad!!)
-            immersive(true)
+            key.text.clear()
+            connect.isEnabled = false
+            legacy.isEnabled = false
+            status.text = if (useLegacy) "Opening legacy controller..." else "Pairing..."
             next.start()
         }
     }
 
     override fun onPause() {
-        pad?.reset()
+        if (pad == null && sender != null) showSetup() else pad?.reset()
         super.onPause()
     }
 
@@ -150,7 +224,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Legacy back handling for this experimental activity")
     override fun onBackPressed() {
-        if (pad != null) showSetup() else super.onBackPressed()
+        if (sender != null) showSetup() else super.onBackPressed()
     }
 
     override fun onDestroy() {
