@@ -85,9 +85,13 @@ The experimental receiver uses a plaintext token. Test only on a trusted local n
 <p align="center">
   <a href="AGENTS.md"><img src="https://img.shields.io/badge/Development-ChatGPT-28685e?style=flat-square&amp;labelColor=44362e" alt="ChatGPT development collaborator" /></a>
   <a href="CODEX.md"><img src="https://img.shields.io/badge/Development-Codex%20CLI-28685e?style=flat-square&amp;labelColor=44362e" alt="Codex CLI development collaborator" /></a>
+  <a href="https://opencode.ai/"><img src="https://img.shields.io/badge/Development-OpenCode-28685e?style=flat-square&amp;labelColor=44362e" alt="OpenCode" /></a>
+  <a href="docs/ai-workflow.md"><img src="https://img.shields.io/badge/Development-SubQ%20Savant%201.4-28685e?style=flat-square&amp;labelColor=44362e" alt="SubQ Savant 1.4" /></a>
+  <a href="docs/ai-workflow.md"><img src="https://img.shields.io/badge/Development-DeepSeek%20V4.1%20Flash-28685e?style=flat-square&amp;labelColor=44362e" alt="DeepSeek V4.1 Flash" /></a>
+  <a href="docs/ai-workflow.md"><img src="https://img.shields.io/badge/Development-Iceman-28685e?style=flat-square&amp;labelColor=44362e" alt="Iceman" /></a>
 </p>
 
-Developed with ChatGPT, Codex CLI and OpenCode, with maintainer-led testing and technical review. See the [AI-assisted development workflow](docs/ai-workflow.md).
+Developed with ChatGPT, Codex CLI and OpenCode (SubQ Savant 1.4, DeepSeek V4.1 Flash and Iceman), with maintainer-led testing and technical review. See the [AI-assisted development workflow](docs/ai-workflow.md).
 
 ## License
 
