@@ -69,7 +69,7 @@ The initial Linux target is linux/amd64. Other platforms, Android versions and U
 ## Safety and protocol rules
 
 - Use least privilege. Check actual uinput access before requesting elevation; never make the device world-writable.
-- The current UDP token is plaintext and is not production authentication. Restrict experimental access effectively to a trusted test peer/network. A narrow allow rule does not override a broad existing allow rule. Do not expose the receiver to the internet.
+- The explicit legacy UDP token is plaintext and is not production authentication. The default experimental PIN mode uses pinned TLS 1.3 and authenticated, unencrypted UDP; see [pairing](docs/pairing.md). Restrict experimental access effectively to a trusted test peer/network. A narrow allow rule does not override a broad existing allow rule. Do not expose the receiver to the internet.
 - Do not alter firewall, udev, Steam, Terraria, system packages or device settings without authorization. Do not initiate real gamepad injection, ADB installation or device integration tests without permission for that task.
 - Preserve neutralization on cancellation, disconnect, focus loss, receiver failure and shutdown. Distinguish transport liveness from UI responsiveness; a held input must not expire simply because the finger remains still.
 - Preserve short digital transitions as well as fresh continuous state. Avoid stale actions, duplicate execution and unbounded queues. Publish related evdev changes in one logical SYN_REPORT. Test failure and partial-write handling.
@@ -88,7 +88,7 @@ Current historical/manual build commands, from repository root:
 
 ```sh
 mkdir -p build
-go build -o build/toc-manual experiments/04-manual-controller/receiver.go
+go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
 cd android
 gradle --no-daemon :app:assembleDebug
 ```
