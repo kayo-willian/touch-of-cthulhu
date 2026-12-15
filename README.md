@@ -60,6 +60,7 @@ Planned protocol work includes a dedicated specification and documentation direc
 - [Manual controller experiment](experiments/04-manual-controller/)
 - [Android source](android/)
 - [Validation results and reproduction](docs/validation.md)
+- [Run the Go and Android tests without a phone or virtual gamepad](experiments/04-manual-controller/README.md#phase-2-input-handling)
 - [Scope and engineering priorities](docs/scope.md)
 - [Mobile controls research](docs/mobile-controls-research.md)
 
