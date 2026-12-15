@@ -1,6 +1,6 @@
 # Experiment 04: manual touchscreen controller
 
-Status: Android debug APK compiled successfully on the Fedora test machine; installation, receiver build and manual gameplay validation pending.
+Status: initial manual gameplay tested over Wi-Fi; movement, attack, inventory opening and touch release reported working. Jump, aiming and inventory usability require debugging.
 
 The Android activity renders two multitouch joysticks and three buttons on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
@@ -45,3 +45,7 @@ This prototype requires elevated access to uinput and uses an unencrypted token.
 ## Initial Android build result
 
 The tester reported `BUILD SUCCESSFUL in 2m 8s` with 34 actionable tasks executed using Gradle 9.3.1. Kotlin compilation emitted a deprecation warning for `onBackPressed()`, not a build failure. APK installation and gameplay have not yet been verified.
+
+## Initial manual gameplay report
+
+The debug APK was installed via wireless ADB. The tester reported good movement, successful use/attack and inventory opening, simultaneous touches, and successful release of controls. The jump button did not work; despite initially marking aim as working, the tester clarified that the AIM stick had no noticeable effect. Inventory navigation was difficult. Treat effective aiming and simultaneous movement/aim as unverified until retested. No end-to-end latency, sustained reliability or full mapping claims are supported. Next: inspect raw Linux input events and in-game/Steam bindings before changing button codes; then improve touch layout and inventory interaction.
