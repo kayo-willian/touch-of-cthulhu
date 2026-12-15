@@ -14,8 +14,8 @@ flowchart TD
         S["SubQ Savant 1.4<br/>Orchestrator"]
         D["DeepSeek V4.1 Flash<br/>Developer"]
         I["Iceman<br/>Independent reviewer"]
-        S --> D
-        S -. When needed .-> I
+        S -->|Standard or critical work| D
+        S -. Critical or requested review .-> I
     end
     R["Touch of Cthulhu<br/>Code and shared documentation"]
     M --> C --> Q
@@ -39,6 +39,10 @@ All agents follow the [Ponytail](https://github.com/DietrichGebert/ponytail) pri
 5. Update CODEX.md before every handoff or interruption: branch/base, owner, work done, exact test results, outstanding risks and next action. Update affected technical documentation when behavior changes.
 
 Switch executors only after reconciling the current work. Do not run overlapping implementations or repeat audits without a reason. Respect Git authorization and obtain approval for real-device tests. Never expose credentials or sensitive local data.
+
+## Execution levels
+
+OpenCode selects the lowest sufficient level for each task according to [the routing policy in AGENTS.md](../AGENTS.md#opencode-execution-levels). Simple work stays with Savant, standard implementation uses DeepSeek, and critical implementation also receives Iceman's focused independent review. Existing permissions, ownership, safety checks and handoff rules remain unchanged.
 
 ## Shared skills
 

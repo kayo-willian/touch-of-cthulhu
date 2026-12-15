@@ -21,6 +21,21 @@ ChatGPT, Codex CLI and OpenCode are development collaborators. OpenCode's experi
 - Report changes, evidence, commands, blockers, pending validation and next steps concisely. Update CODEX.md when a milestone or technical decision changes; maintain public status in README.md. Long reports may be separate artifacts.
 - Do not request a general audit again when existing evidence and a focused inspection suffice.
 
+## OpenCode execution levels
+
+Savant must select the lowest sufficient execution level before delegating. This is a routing decision, not a separate planning phase.
+
+| Level | Team | When to use |
+| --- | --- | --- |
+| 1 - Simple | Savant alone | Small documentation changes, straightforward questions, focused inspection and trivial low-risk edits within its permissions. |
+| 2 - Standard | Savant + DeepSeek | Scoped implementation, ordinary bug fixes, new tests or tasks that need a developer. Savant checks the diff and evidence without commissioning a duplicate audit. |
+| 3 - Critical | Savant + DeepSeek + Iceman | Security, authentication, TOCP wire/session changes, concurrency, input neutralization, risky architectural changes or other high-impact work. Iceman performs a focused independent read-only review before completion. |
+
+- For review-only tasks, use only the reviewer needed; do not summon a developer unless a fix is assigned. If Savant lacks permission to edit at level 1, delegate to DeepSeek at level 2 rather than bypassing permissions.
+- Escalate when scope, uncertainty, failed verification or risk warrants it. Do not downgrade critical work to save time. If an essential reviewer or required check is unavailable, report the remaining validation as pending.
+- Keep one implementation owner, one bounded brief per delegation, and load only relevant skills. Avoid redundant planning, repeated full reviews and agent-to-agent loops. After a fix, recheck the affected findings rather than restarting an audit.
+- Report the selected level and a brief reason with the task result; no separate routing document. The maintainer may request additional review. Codex remains the primary executor and follows the same proportionality and independent-review requirements when applicable.
+
 ## Shared skills
 
 Use the project-scoped [agent skills](docs/ai-workflow.md#shared-skills) in `.agents/skills/`. Their procedures apply to all collaborators, including delegated tasks. Load only what is relevant; for non-trivial planning or delegation use `toc-plan`, for implementation and evidence use `toc-implement`, for failures use `toc-debug`, for independent review use `toc-review`, and for material checkpoints or executor switches use `toc-handoff`. If native skill discovery is unavailable, read the corresponding SKILL.md directly. ChatGPT reads the same procedures from GitHub when coordinating project work. Skills do not change authorization, ownership, safety rules or existing agent permissions.
