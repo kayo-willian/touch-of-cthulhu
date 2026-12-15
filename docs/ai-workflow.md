@@ -1,48 +1,41 @@
 # AI-assisted development
 
-Touch of Cthulhu uses a maintainer-led, multi-agent development workflow. AI tools assist with development and review; they are not runtime dependencies of the controller or receiver.
+Touch of Cthulhu uses a maintainer-led development workflow. AI tools assist development and review; they are not runtime dependencies.
 
 ## Team
 
 ```mermaid
 flowchart TD
-    M["Maintainer<br/>Project direction and gameplay validation"]
-    C["ChatGPT<br/>Architecture, development and coordination"]
-    X["Codex CLI<br/>Implementation, testing and debugging"]
-    subgraph O["OpenCode"]
+    M["Maintainer<br/>Direction and gameplay validation"]
+    C["ChatGPT<br/>Planning, coordination and review"]
+    Q{"Codex available?"}
+    X["Codex CLI<br/>Primary executor"]
+    subgraph O["OpenCode · fallback executor"]
         S["SubQ Savant 1.4<br/>Orchestrator"]
         D["DeepSeek V4.1 Flash<br/>Developer"]
         I["Iceman<br/>Independent reviewer"]
         S --> D
-        S --> I
+        S -. When needed .-> I
     end
-    R["Touch of Cthulhu<br/>Repository and shared context"]
-    P["Ponytail<br/>Shared engineering principles"]
-    M --> C
-    M --> X
-    M --> S
-    C --> R
+    R["Touch of Cthulhu<br/>Code and shared documentation"]
+    M --> C --> Q
+    Q -->|Yes| X
+    Q -->|No| S
     X --> R
     D --> R
-    I -. Review findings .-> S
+    I -. Findings .-> S
     S --> R
-    P -.-> C
-    P -.-> X
-    P -.-> S
-    P -.-> D
-    P -.-> I
+    R -. Handoff .-> C
 ```
 
-The OpenCode team is experimental. Its first read-only trial reported successful delegation to both subagents and consolidation of their findings. Model assignments may change based on demonstrated results. OpenRouter is available as an optional model provider; the initial team uses models offered directly by OpenCode.
+All agents follow the [Ponytail](https://github.com/DietrichGebert/ponytail) principles in [AGENTS.md](../AGENTS.md). OpenRouter is an optional model provider; the initial OpenCode team uses models offered directly by OpenCode.
 
 ## Shared workflow
 
-1. The maintainer defines the task and acceptance criteria.
-2. The assigned agent reads [AGENTS.md](../AGENTS.md), [CODEX.md](../CODEX.md) and the relevant source at the current revision.
-3. Implement the smallest complete change. Delegate only when useful, avoiding overlapping edits.
-4. Run relevant tests and independently review critical changes, especially authentication, networking and input safety.
-5. Record results, limitations and handoff context. Respect task-specific Git permissions; the maintainer approves real-device validation.
+1. The maintainer and ChatGPT define one task and its acceptance criteria.
+2. Codex is the primary local executor. When unavailable, OpenCode takes over the same task, not a duplicate. Savant coordinates DeepSeek and requests Iceman review only where warranted.
+3. Read AGENTS.md, [CODEX.md](../CODEX.md) and the relevant source on the actual branch before editing. Inspect unfinished work and preserve local changes.
+4. Implement the smallest complete change, run focused tests, and review critical changes independently.
+5. Update CODEX.md before every handoff or interruption: branch/base, owner, work done, exact test results, outstanding risks and next action. Update affected technical documentation when behavior changes.
 
-All agents follow the [Ponytail](https://github.com/DietrichGebert/ponytail) principles defined in AGENTS.md: reuse before adding code, avoid speculative complexity, preserve security and test required behavior.
-
-Never expose credentials, private captures or sensitive local data to model providers. AI assistance does not replace maintainer approval or evidence from actual tests.
+Switch executors only after reconciling the current work. Do not run overlapping implementations or repeat audits without a reason. Respect Git authorization and obtain approval for real-device tests. Never expose credentials or sensitive local data.
