@@ -14,6 +14,7 @@ import kotlin.random.Random
 
 internal class MobilePad(resources: Resources) {
     private val base = BitmapFactory.decodeResource(resources, R.drawable.stick_base)
+    private val flight = BitmapFactory.decodeResource(resources, R.drawable.flight)
     private val slots = BitmapFactory.decodeResource(resources, R.drawable.slots)
     private val source = Rect()
     private val aimOnly = BitmapFactory.decodeResource(resources, R.drawable.aim_only)
@@ -55,38 +56,76 @@ internal class MobilePad(resources: Resources) {
         paint.alpha = 255
         canvas.restore()
 
+        if (input.mouseEnabled) {
+            val mode = layout.mode
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = 10f
+            paint.color = 0xff285575.toInt()
+            canvas.drawRoundRect(mode.x - 26, 2f, mode.x + 26, 54f, 9f, 9f, paint)
+            paint.color = 0xffdefaff.toInt()
+            canvas.drawText(if (input.navigation) "FIGHT" else "MOUSE", mode.x, 32f, paint)
+            if (input.navigation) {
+                paint.color = 0xcc142c46.toInt()
+                canvas.drawRoundRect(130f, 66f, 2 * layout.centerX - 12f, 348f, 14f, 14f, paint)
+                paint.color = 0xff87bbd2.toInt()
+                paint.textSize = 14f
+                canvas.drawText("TOUCHPAD", layout.centerX + 59f, 212f, paint)
+                for (click in layout.clicks) {
+                    paint.color = if (click in input.held) 0xff438fa3.toInt() else 0xff414892.toInt()
+                    canvas.drawCircle(click.x, click.y, click.radius, paint)
+                    paint.color = 0xffdefaff.toInt()
+                    val label = if (click.action == Action.LEFT_CLICK) "LEFT" else "RIGHT"
+                    canvas.drawText(label, click.x, click.y + 5f, paint)
+                }
+            }
+        }
         for (control in layout.controls) {
-            val (x, y, radius, action, slot) = control
-            val down = control in input.held
+            if (input.navigation && control.action != Action.BAG) continue
+            val (x, y, _, action, slot) = control
+            val down = control in input.held || (action == Action.JUMP && input.flying)
             canvas.save()
             canvas.translate(x, y)
+            val stick = action == Action.MOVE || action == Action.AIM
+            val size = when (action) {
+                Action.MOVE, Action.AIM -> 20.5f
+                Action.BAG -> 11f
+                Action.ZOOM_IN, Action.ZOOM_OUT -> 10f
+                Action.MAP, Action.MINIMAP -> 13f
+                Action.SLOT -> 15.5f
+                Action.JUMP, Action.INTERACT, Action.HEAL -> 20f
+                else -> 15f
+            }
+            if (stick) {
+                bounds.set(-41.5f, -41.5f, 41.5f, 41.5f)
+                canvas.drawBitmap(base, null, bounds, paint)
+                if (action == Action.MOVE && layout.extended) {
+                    bounds.set(-8f, -39f, 8f, -23f)
+                    if (input.flying) paint.colorFilter = using
+                    canvas.drawBitmap(flight, null, bounds, paint)
+                    paint.colorFilter = null
+                }
+                val i = if (action == Action.MOVE) 0 else 2
+                canvas.translate(input.axes[i] * 21f / 32767f, input.axes[i + 1] * 21f / 32767f)
+            }
+            if (down) {
+                paint.colorFilter = if (action == Action.AIM && input.using) using else pressed
+                if (!stick) canvas.scale(0.92f, 0.92f)
+            }
+            bounds.set(-size, -size, size, size)
             if (slot != 0) {
                 val width = slots.width / 10
                 source.set((slot - 1) * width, 0, slot * width, slots.height)
-                bounds.set(-radius, -radius, radius, radius)
-                if (down) paint.colorFilter = pressed
                 canvas.drawBitmap(slots, source, bounds, paint)
-            } else {
-                val stick = action == Action.MOVE || action == Action.AIM
-                if (stick) {
-                    bounds.set(-66f, -66f, 66f, 66f)
-                    canvas.drawBitmap(base, null, bounds, paint)
-                }
-                if (down) {
-                    val activeUse = action == Action.AIM && input.using
+                if (slot == input.selectedSlot) {
+                    paint.colorFilter = null
                     paint.style = Paint.Style.STROKE
                     paint.strokeWidth = 2f
-                    paint.color = if (activeUse) 0xffffbc66.toInt() else 0xff65f4ea.toInt()
-                    canvas.drawCircle(0f, 0f, radius - 2f, paint)
+                    paint.color = 0xffffdf35.toInt()
+                    bounds.inset(1f, 1f)
+                    canvas.drawRoundRect(bounds, 4f, 4f, paint)
                     paint.style = Paint.Style.FILL
-                    paint.colorFilter = if (activeUse) using else pressed
                 }
-                if (stick) {
-                    val i = if (action == Action.MOVE) 0 else 2
-                    canvas.translate(input.axes[i] * 34f / 32767f, input.axes[i + 1] * 34f / 32767f)
-                }
-                val size = if (stick) 33f else if (down) radius - 4f else radius
-                bounds.set(-size, -size, size, size)
+            } else {
                 val face = if (action == Action.AIM_MODE && input.aimOnly) aimOnly else faces.getValue(action)
                 canvas.drawBitmap(face, null, bounds, paint)
             }

@@ -8,7 +8,7 @@
 
 *Actual Android screenshot supplied by the maintainer during the December 16, 2026 device trial. This records the partially validated layout before the requested revisions, not a final approved interface.*
 
-The following revisions are pending.
+The following requests record that trial. The current candidate below supersedes the horizontal hotbar request.
 
 - Arrange the hotbar in one horizontal row, numbered 1 through 10 from left to right. Keep the direct shortcuts.
 - Reduce the visual size of the controls while keeping comfortable touch targets. Move smaller zoom buttons near the bottom, following the mobile references.
@@ -20,22 +20,25 @@ The following revisions are pending.
 
 ![Two columns of hotbar buttons with action groups around both sticks](previews/phase-3.2.png)
 
-*Desktop rendering using the Android artwork and compiled Kotlin layout at 1170 × 540. This preview assumes zero system insets. The [Phase 3.1 capture](#phase-31-on-android) below is from a real phone.*
+*Earlier desktop rendering using the Android artwork and compiled Kotlin layout at 1170 × 540. This preview assumes zero system insets. The [Phase 3.1 capture](#phase-31-on-android) below is from a real phone.*
 
-The default mobile layout needs PIN pairing with the [matching receiver mode](../pairing.md#phase-32-compatibility). The large sticks, upper-outer jump, satchel, dark field and central hand keep their Phase 3.1 positions on wide screens. In narrow windows the layout scales down as a unit to keep the two groups apart.
+The default mobile layout needs PIN pairing with the [matching receiver mode](../pairing.md#phase-32-compatibility). The current candidate places the sticks near the lower corners and moves the zoom buttons inward from each thumb group. The left cutout counts toward the thumb margin. In narrow windows the layout scales down as a unit to keep the two groups apart.
 
 | Position | Touch action |
 | --- | --- |
-| Upper left, beside BAG | Slots 1–5 down the first column and 6–10 down the second. Each sends its number-row key, with 0 for slot 10. The highlight lasts only while touched. Lift before choosing another slot. |
-| Outside MOVE, top to bottom | Aim mode, Smart Select (pick), Smart Cursor (spark in brackets) |
+| Upper left, beside BAG | Rows from top to bottom are 10/9, 8/7, 6/5, 4/3 and 2/1. Each sends its number-row key, with 0 for slot 10. The yellow outline remembers the last local slot press until reset. The key releases on lift. Lift before choosing another slot. |
+| Outside MOVE, top to bottom | Interact / Secondary Action (hand), Smart Select (pick), Aim mode |
 | Inside MOVE, top to bottom | Quick Heal, Quick Mana, Quick Buff |
 | Inside AIM, top to bottom | Grapple, independent Use Item, Lock-on |
-| Outside AIM, top to bottom | Jump, Mount, Interact / Secondary Action (hand) |
-| Upper right, left to right | View zoom out, view zoom in, cycle minimap style, full map |
+| Outside AIM, top to bottom | Jump, Mount, Smart Cursor |
+| Upper right, left to right | Cycle minimap style, full map |
+| Bottom, inside the thumb groups | Zoom out on the left, zoom in on the right |
+
+Start a touch on the small chevrons above the MOVE center to hold Jump while steering. Keep that finger down and use AIM with the other thumb. Sliding through the chevrons after starting elsewhere does not engage Jump. Lifting the movement finger releases its jump request. The dedicated Jump button works independently.
 
 The gold spark in the crosshair means **Aim + Use**. Tap it to switch to **Aim Only** (teal ring). This changes only how the phone interprets the right stick. In combined mode, USE engages at 20% travel and releases at 15%. The separate use button holds the same trigger in either mode. Releasing one source leaves the other active. A new session starts in combined mode.
 
-The hand sends the profile's gamepad B binding. Terraria decides whether that means interaction, alternate use or grapple. The dedicated hook uses E. Check the [binding conflicts](../validation.md#phase-32-binding-checks) before testing. The pad shows touch feedback and the local aim mode only. It cannot display item contents, availability, cooldowns, active targets or the game's selected slot.
+The hand sends the profile's gamepad B binding. Terraria decides whether that means interaction, alternate use or grapple. The dedicated hook uses E. Check the [binding conflicts](../validation.md#phase-32-binding-checks) before testing. Feedback reflects local presses, the last requested slot and aim mode. It cannot display item contents, availability, cooldowns, active targets or the game's selected slot.
 
 ### Reference observations
 
@@ -59,7 +62,7 @@ Select **Use classic control layout** before connecting to use the previous layo
 
 The following are design requirements for later phases. Gameplay and control design drive any further TOCP changes.
 
-- **Movement and flight.** Offer an opt-in upward swipe and hold on MOVE while preserving horizontal steering and independent right-thumb aim. Keep dedicated jump available. Check sustained flight, platforms, ropes and cancellation.
+- **Movement and flight.** Evaluate the chevron start gesture against an upward swipe and hold. Check sustained flight, platforms, ropes and cancellation.
 - **Multitouch and radials.** Let players enable sliding per control. Define which actions stay held as a finger crosses another target and release all its actions on lift or cancel. Support analog sticks, digital buttons and radial sectors with a neutral center, visible selection and cancel gesture.
 - **Inventory and cursor.** Provide a manual navigation mode with cursor movement, confirm, cancel, item selection and transfer. Suppress accidental attacks and offer an explicit way back to gameplay if the phone and PC diverge. The player must verify the actual item and destination on the PC.
 - **Chests and crafting.** Validate opening and closing a chest, moving between storage and inventory, depositing, withdrawing, choosing a recipe and crafting. Require deliberate confirmation for bulk actions. Keep these separate from the current single interaction binding. Do not guess which panel is open.

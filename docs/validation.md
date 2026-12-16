@@ -188,3 +188,16 @@ Every observed press had a matching release. The last sample had zero axes and n
 2. Verify all ten top-row press/release pairs and visible slot changes. Repeat while moving and aiming. Compare evdev output with the game and check for mode switching.
 3. Check dedicated grapple versus B in context, quick actions, mount, lock-on, both stick clicks, zoom and map styles. Compare Aim Only, combined use and independent use with opposing axes.
 4. Verify short taps, long holds and simultaneous keyboard/gamepad release on Android focus loss, cancellation, disconnect and receiver stop. Recheck the classic layout separately. Inspect cleanup after the session.
+
+## Phase 3.3 local navigation trial
+
+The maintainer approved the Phase 3.2 visual direction on a Galaxy A34. The updated insets and Phase 3.3 mouse path await device and gameplay validation.
+
+1. Check the active Terraria bindings, Steam Input profile and LAN peer isolation first. Use a safe world. The virtual mouse can affect any focused desktop application. Keep Terraria focused and stop the receiver before switching windows.
+2. Pair with **Enable touchpad (-mouse)** and the matching PIN receiver. Check all four edges in immersive landscape, including the camera cutout, transient bars and both rotation directions. Test the ten hotbar slots.
+3. BAG requests the existing Y action. **MOUSE** switches the phone locally without sending an inventory command. Use either order. On an already open chest or NPC panel, use MOUSE alone. **FIGHT** returns locally. Lift contacts before toggling BAG in navigation. The hand still sends gamepad B, whose meaning depends on the current profile and context.
+4. Slide in the touchpad, lift and reposition. One logical unit gives three relative counts before desktop acceleration. Try single-cell corrections, long sweeps and both clicks. Hold LEFT with one thumb and move the cursor with the other. Try pickup, placement, swaps, transfers to the hotbar, equipment and crafting. Try RIGHT taps and holds on stacks, presents and bags. Check right-click on doors, chests, crafting stations and NPCs within reach.
+5. Watch for gamepad prompts, hidden cursor, radial menus or focus changes after Y or B. The touchpad suppresses combat output and idle gamepad reports should stop. Check whether moving the pointer restores mouse interaction. Compare Steam Input profiles only with separate approval. Avoid inferring a network fault from menu behavior alone.
+6. Switch modes while attacking, flying or dragging. Check release on cancellation, focus loss, stop, disconnect and fresh pairing. Check opposite movement and aim, stationary holds, dedicated jump, chevron flight, whip attacks, hook, quick actions and map controls in combat.
+
+No game state is read. Terraria decides what clicks mean. Wheel, modifiers, text entry and directional hook dragging remain outside this revision.

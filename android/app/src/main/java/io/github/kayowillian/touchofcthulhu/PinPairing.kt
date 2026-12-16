@@ -29,7 +29,7 @@ internal const val ACK_TIMEOUT_MS = 2000L
 internal const val INITIAL_ACK_TIMEOUT_MS = 5000L
 private const val TLS13_MESSAGE = "Pairing requires Android 10 (API 29) or newer for TLS 1.3"
 private const val UNTRUSTED_CERTIFICATE = "Receiver certificate or fingerprint not trusted"
-private const val PIN_REJECTED = "PIN rejected. Check the PIN and receiver mode (-mobile for the new layout)."
+private const val PIN_REJECTED = "PIN rejected. Check the PIN and receiver mode (-mouse or -mobile)."
 private const val RECEIVER_UNREACHABLE = "Receiver unreachable"
 
 internal class PairingException(message: String) : IOException(message)
@@ -95,7 +95,7 @@ private fun Throwable.hasCause(type: Class<out Throwable>): Boolean {
     return false
 }
 
-internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: ByteArray, mobile: Boolean): ByteArray {
+internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: ByteArray, mobile: Boolean, mouse: Boolean = false): ByteArray {
     require(validPIN(pin))
     if (Build.VERSION.SDK_INT < 29) throw PairingException(TLS13_MESSAGE)
     val trust = ReceiverTrust(fingerprint)
@@ -138,7 +138,7 @@ internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: By
         }
         try {
             val output = tls.outputStream
-            val prefix = if (mobile) "TCP2" else "TCP1"
+            val prefix = if (mouse) "TCP3" else if (mobile) "TCP2" else "TCP1"
             output.write((prefix + pin).toByteArray(Charsets.US_ASCII))
             output.flush()
             val input = DataInputStream(tls.inputStream)
@@ -156,9 +156,9 @@ internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: By
 }
 
 // Own one encoder per sender thread. Java Mac resets after doFinal.
-internal class PINEncoder(key: ByteArray, private val mobile: Boolean = false) {
-    val packetSize = if (mobile) MOBILE_PACKET_SIZE else PIN_PACKET_SIZE
-    private val magic = (if (mobile) "TOC2" else "TOC1").toByteArray(Charsets.US_ASCII)
+internal class PINEncoder(key: ByteArray, private val mobile: Boolean = false, private val mouse: Boolean = false) {
+    val packetSize = if (mouse) 64 else if (mobile) MOBILE_PACKET_SIZE else PIN_PACKET_SIZE
+    private val magic = (if (mouse) "TOC3" else if (mobile) "TOC2" else "TOC1").toByteArray(Charsets.US_ASCII)
     private val mac = Mac.getInstance("HmacSHA256").apply {
         require(key.size == 32)
         init(SecretKeySpec(key, "HmacSHA256"))
@@ -179,6 +179,12 @@ internal class PINEncoder(key: ByteArray, private val mobile: Boolean = false) {
         buffer.putShort(state.ry.toShort())
         buffer.putShort(state.buttons.toShort())
         if (mobile) buffer.put(state.slot.toByte())
+        if (mouse) {
+            require(mobile && state.mouse in 0..3)
+            require(state.mouse == 0 || (state.buttons == 0 && state.slot == 0 &&
+                state.lx == 0 && state.ly == 0 && state.rx == 0 && state.ry == 0))
+            buffer.putInt(state.mouseX).putInt(state.mouseY).put(state.mouse.toByte())
+        } else require(!state.hasMouse)
         mac.update(buffer.array(), 0, buffer.position())
         buffer.put(mac.doFinal())
     }

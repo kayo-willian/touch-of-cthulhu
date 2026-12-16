@@ -1,3 +1,4 @@
 <resources>
     <string name="classic_layout">Use classic control layout</string>
+    <string name="enable_touchpad">Enable touchpad (-mouse)</string>
 </resources>

@@ -287,3 +287,48 @@ func TestPartialKeyboardPressAfterGamepadWrite(t *testing.T) {
 		}
 	}
 }
+
+func TestMouseDragAndRelease(t *testing.T) {
+	m := new(fakeDevice)
+	g := gamepad{out: new(fakeDevice), keyboard: new(fakeDevice)}
+	if g.apply(state{x: 1}) == nil {
+		t.Fatal("mouse without device")
+	}
+	g.mouse = m
+	for _, s := range []state{{mouse: 1}, {mouse: 1}, {mouse: 3, x: 4, y: -7}, {mouse: 2, x: -1}} {
+		if err := g.apply(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := g.shutdown(); err != nil {
+		t.Fatal(err)
+	}
+	if len(m.writes) != 4 {
+		t.Fatal(m.writes)
+	}
+	checkFrame(t, m.writes[0], event{Type: 1, Code: 0x110, Value: 1})
+	checkFrame(t, m.writes[1], event{Type: 2, Value: 4}, event{Type: 2, Code: 1, Value: -7}, event{Type: 1, Code: 0x111, Value: 1})
+	checkFrame(t, m.writes[2], event{Type: 2, Value: -1}, event{Type: 1, Code: 0x110})
+	checkFrame(t, m.writes[3], event{Type: 1, Code: 0x111})
+}
+
+func TestPartialMouseNeutralizesAll(t *testing.T) {
+	pad, keyboard, m := new(fakeDevice), new(fakeDevice), new(fakeDevice)
+	m.fail = func(call, size int) (int, error) {
+		if call == 1 {
+			return 24, nil
+		}
+		return size, nil
+	}
+	g := gamepad{out: pad, keyboard: keyboard, mouse: m}
+	if err := g.apply(state{mouse: 3}); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatal(err)
+	}
+	if err := g.shutdown(); err != nil {
+		t.Fatal(err)
+	}
+	if len(pad.writes) != 1 || len(keyboard.writes) != 1 || len(m.writes) != 2 {
+		t.Fatal("missing forced release")
+	}
+	checkFrame(t, m.writes[1], event{Type: 1, Code: 0x110}, event{Type: 1, Code: 0x111})
+}

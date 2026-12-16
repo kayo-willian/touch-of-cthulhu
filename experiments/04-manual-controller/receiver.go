@@ -29,6 +29,7 @@ const (
 	uiAbsSetup   = 0x401c5504
 	uiSetEvBit   = 0x40045564
 	uiSetKeyBit  = 0x40045565
+	uiSetRelBit  = 0x40045566
 	uiSetAbsBit  = 0x40045567
 )
 
@@ -67,6 +68,7 @@ func ioctlSetup[T setup | absSetup](f *os.File, req uintptr, arg *T) error {
 
 const (
 	evKey      = 1
+	evRel      = 2
 	evAbs      = 3
 	absX       = 0
 	absY       = 1
@@ -82,7 +84,11 @@ type state struct {
 	axes    [4]int32
 	buttons uint16
 	slot    byte
+	x, y    int32
+	mouse   byte
 }
+
+func (s state) combat() bool { return s.axes != ([4]int32{}) || s.buttons != 0 || s.slot != 0 }
 
 const (
 	udpWatchdog       = 150 * time.Millisecond
@@ -114,6 +120,7 @@ func decode(packet []byte, token [16]byte) (uint32, state, bool) {
 type gamepad struct {
 	out       io.Writer
 	keyboard  io.Writer
+	mouse     io.Writer
 	current   state
 	uncertain bool
 }
@@ -159,8 +166,11 @@ func writeFrame(out io.Writer, frame []event) error {
 }
 
 // A partial write may have applied any prefix. On failure, exit and force
-// both devices neutral even if the other device failed during cleanup.
+// all devices neutral even if the other device failed during cleanup.
 func (g *gamepad) apply(next state) error {
+	if next.mouse > 3 || ((next.mouse != 0 || next.x != 0 || next.y != 0) && (g.mouse == nil || next.combat())) {
+		return errors.New("unsupported mouse state")
+	}
 	if next.slot > 10 || (g.keyboard == nil && (next.buttons&^7 != 0 || next.slot != 0)) {
 		return errors.New("unsupported controls for output mode")
 	}
@@ -200,8 +210,24 @@ func (g *gamepad) apply(next state) error {
 		}
 		err = errors.Join(err, writeFrame(g.keyboard, changes))
 	}
+	if g.mouse != nil && (err == nil || next == (state{})) {
+		var events [5]event
+		changes := events[:0]
+		for i, delta := range [...]int32{next.x, next.y} {
+			if delta != 0 {
+				changes = append(changes, event{Type: evRel, Code: uint16(i), Value: delta})
+			}
+		}
+		for i, code := range mouseButtons {
+			if g.uncertain || (g.current.mouse^next.mouse)&(1<<i) != 0 {
+				changes = append(changes, event{Type: evKey, Code: code, Value: int32(next.mouse >> i & 1)})
+			}
+		}
+		err = errors.Join(err, writeFrame(g.mouse, changes))
+	}
 	g.uncertain = err != nil
 	if err == nil {
+		next.x, next.y = 0, 0 // relative events are never held
 		g.current = next
 	}
 	return err
@@ -218,17 +244,29 @@ func (g *gamepad) shutdown() error {
 	return err
 }
 
-func setupKeyboard(f *os.File) error {
+var mouseButtons = [...]uint16{0x110, 0x111} // BTN_LEFT, BTN_RIGHT
+
+func setupPeripheral(f *os.File, name string, keys []uint16, relative bool) error {
+	if relative {
+		if err := ioctl(f, uiSetEvBit, evRel); err != nil {
+			return err
+		}
+		for _, axis := range []uintptr{0, 1} {
+			if err := ioctl(f, uiSetRelBit, axis); err != nil {
+				return err
+			}
+		}
+	}
 	if err := ioctl(f, uiSetEvBit, evKey); err != nil {
 		return err
 	}
-	for _, code := range keyboardKeys {
+	for _, code := range keys {
 		if err := ioctl(f, uiSetKeyBit, uintptr(code)); err != nil {
 			return err
 		}
 	}
 	s := setup{Bus: 0x06, Version: 1} // BUS_VIRTUAL
-	copy(s.Name[:], "Touch of Cthulhu Keyboard")
+	copy(s.Name[:], "Touch of Cthulhu "+name)
 	if err := ioctlSetup(f, uiDevSetup, &s); err != nil {
 		return err
 	}
@@ -241,12 +279,20 @@ func run() (result error) {
 	}
 	addr := flag.String("listen", "", "local IPv4 address")
 	mobile := flag.Bool("mobile", false, "enable Phase 3.2 PIN controls and restricted virtual keyboard")
+	mouse := flag.Bool("mouse", false, "enable Phase 3.3 PIN controls including virtual mouse and keyboard")
 	legacy := flag.Bool("legacy-token", false, "explicitly enable the insecure historical token mode")
 	certPath := flag.String("cert", "", "trusted receiver TLS certificate (PEM)")
 	keyPath := flag.String("key", "", "receiver TLS private key (PEM)")
 	flag.Parse()
-	if *legacy && *mobile {
-		return errors.New("-mobile requires PIN pairing")
+	mode := pinRequestMagic
+	if *mobile {
+		mode = "TCP2"
+	}
+	if *mouse {
+		mode = "TCP3"
+	}
+	if *legacy && mode != pinRequestMagic || *mouse && *mobile {
+		return errors.New("select only one of -mobile, -mouse, -legacy-token")
 	}
 	if *legacy && (*certPath != "" || *keyPath != "") {
 		return fmt.Errorf("legacy mode cannot be combined with TLS settings")
@@ -328,16 +374,13 @@ func run() (result error) {
 		return err
 	}
 	pad := gamepad{out: f}
-	var keyboard *os.File
+	var devices []*os.File
 	defer func() {
 		neutralErr := pad.shutdown()
 		destroyErr := control(uiDevDestroy, 0)
 		result = errors.Join(result, neutralErr, destroyErr)
-		if keyboard != nil {
-			if pad.keyboard != nil {
-				result = errors.Join(result, ioctl(keyboard, uiDevDestroy, 0))
-			}
-			result = errors.Join(result, keyboard.Close())
+		for _, dev := range devices {
+			result = errors.Join(result, ioctl(dev, uiDevDestroy, 0), dev.Close())
 		}
 	}()
 	var pin *pinReceiver
@@ -346,22 +389,35 @@ func run() (result error) {
 		fmt.Printf("Legacy controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n", ip, hex.EncodeToString(token[:]))
 	} else {
 		fmt.Printf("PIN controller ready at %s:45678 (TCP pairing, UDP input)\n", ip)
-		session, err := awaitPIN(listener, config, stop, *mobile)
+		session, err := awaitPIN(listener, config, stop, mode)
 		listener.Close()
 		if err != nil {
 			return err
 		}
-		if *mobile {
-			keyboard, err = os.OpenFile("/dev/uinput", os.O_WRONLY, 0)
+		openDevice := func(name string, keys []uint16, relative bool) (io.Writer, error) {
+			dev, err := os.OpenFile("/dev/uinput", os.O_WRONLY, 0)
+			if err != nil {
+				return nil, err
+			}
+			if err := setupPeripheral(dev, name, keys, relative); err != nil {
+				return nil, errors.Join(err, dev.Close())
+			}
+			devices = append(devices, dev)
+			return dev, nil
+		}
+		if mode != pinRequestMagic {
+			pad.keyboard, err = openDevice("Keyboard", keyboardKeys[:], false)
 			if err != nil {
 				return err
 			}
-			if err := setupKeyboard(keyboard); err != nil {
+		}
+		if *mouse {
+			pad.mouse, err = openDevice("Mouse", mouseButtons[:], true)
+			if err != nil {
 				return err
 			}
-			pad.keyboard = keyboard
 		}
-		pin = &pinReceiver{mobile: *mobile, session: session, last: time.Now()}
+		pin = &pinReceiver{mode: mode, session: session, last: time.Now()}
 		fmt.Println("PIN accepted; waiting for authenticated UDP input")
 	}
 	var peer *net.UDPAddr

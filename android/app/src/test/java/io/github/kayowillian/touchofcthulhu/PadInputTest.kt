@@ -18,7 +18,7 @@ class PadInputTest {
         val buffer = InputBuffer { 0L }
         val slots = layout.controls.filter { it.slot != 0 }
         assertEquals((1..10).toList(), slots.map { it.slot })
-        assertEquals(2, slots.groupBy { it.x }.size)
+
         for (c in slots) {
             input.down(layout, 7, c.x, c.y)
             input.down(layout, 9, slots.last().x, slots.last().y)
@@ -26,6 +26,7 @@ class PadInputTest {
             assertTrue(buffer.publish(input.state()))
             input.release(7)
             assertTrue(buffer.publish(input.state()))
+            assertEquals(c.slot, input.selectedSlot)
         }
         for (i in 1..10) {
             assertEquals(PadState(slot = i), buffer.next())
@@ -75,6 +76,7 @@ class PadInputTest {
         assertEquals(PadState(), buffer.next())
         assertFalse(buffer.publish(held))
         input.reset()
+        assertEquals(0, input.selectedSlot)
         buffer.reset()
         assertEquals(PadState(), input.state())
         assertEquals(PadState(), buffer.next())
@@ -94,8 +96,11 @@ class PadInputTest {
     }
 
     @Test fun oppositeAxesAndStationaryHoldSurviveOtherPointers() {
-        input.down(layout, 8, 63f, 265f)
-        input.down(layout, 3, aim.x + 70, aim.y)
+        val move = layout.controls.first()
+        press(Action.MOVE, 8)
+        press(Action.AIM, 3)
+        input.move(8, move.x - 70, move.y)
+        input.move(3, aim.x + 70, aim.y)
         press(Action.JUMP, 2)
         press(Action.HEAL, 6)
         press(Action.JUMP, 5)
@@ -104,6 +109,29 @@ class PadInputTest {
         assertEquals(PadState(lx = -32767, rx = 32767, buttons = 3), input.state())
         input.reset()
         input.move(8, 133f, 200f)
+        assertEquals(PadState(), input.state())
+    }
+
+    @Test fun jumpFromChevronsAllowsTwoThumbFlightAndIndependentRelease() {
+        val move = layout.controls.first()
+        input.down(layout, 1, move.x, move.y - 20)
+        assertFalse(input.flying)
+        input.move(1, move.x, move.y - 31)
+        assertFalse(input.flying)
+        input.release(1)
+        input.down(layout, 1, move.x, move.y - 31)
+        input.move(1, move.x - 70, move.y)
+        press(Action.AIM, 2)
+        input.move(2, aim.x + 70, aim.y)
+        assertEquals(PadState(lx = -32767, rx = 32767, buttons = 3), input.state())
+        press(Action.JUMP, 3)
+        input.release(1)
+        assertEquals(PadState(rx = 32767, buttons = 3), input.state())
+        input.release(3)
+        assertEquals(PadState(rx = 32767, buttons = 2), input.state())
+        input.down(layout, 1, move.x, move.y - 31)
+        input.reset()
+        assertFalse(input.flying)
         assertEquals(PadState(), input.state())
     }
 

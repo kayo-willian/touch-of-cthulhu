@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
@@ -36,6 +37,7 @@ private class Sender(
     private val pin: String?,
     private val fingerprint: ByteArray?,
     val mobile: Boolean,
+    val mouse: Boolean,
     private val reportReady: (Sender) -> Unit,
     private val reportError: (Sender, String) -> Unit
 ) {
@@ -86,14 +88,14 @@ private class Sender(
                 pairingSocket = raw
                 try {
                     if (!running) return
-                    pairWithPIN(raw, host, requireNotNull(pin), requireNotNull(fingerprint), mobile)
+                    pairWithPIN(raw, host, requireNotNull(pin), requireNotNull(fingerprint), mobile, mouse)
                 } finally {
                     pairingSocket = null
                     try { raw.close() } catch (_: IOException) {}
                 }
             } else null
             if (!running) return
-            val encoder = key?.let { PINEncoder(it, mobile) }
+            val encoder = key?.let { PINEncoder(it, mobile, mouse) }
             val validator = key?.let { PINACKValidator(it) }
             DatagramSocket().use { socket ->
                 socket.connect(address, 45678)
@@ -132,7 +134,7 @@ private class Sender(
                 }
                 if (!synchronized(stateLock) { running }) return
                 reportReady(this)
-                input.transmitWhile({ running }) { state ->
+                input.transmitWhile({ running }, { seq + 1 }, { lastAckSeq }) { state ->
                     seq++
                     if (encoder != null) encoder.encode(buffer, seq, state)
                     else encode(buffer, requireNotNull(token), seq.toInt(), state)
@@ -189,6 +191,19 @@ class MainActivity : Activity() {
     }
 
     private fun immersive(enabled: Boolean) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(!enabled)
+            window.insetsController?.apply {
+                if (enabled) {
+                    systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    hide(WindowInsets.Type.systemBars())
+                } else {
+                    if (Build.VERSION.SDK_INT >= 31) systemBarsBehavior = WindowInsetsController.BEHAVIOR_DEFAULT
+                    show(WindowInsets.Type.systemBars())
+                }
+            }
+            return
+        }
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = if (enabled) (
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
@@ -202,7 +217,6 @@ class MainActivity : Activity() {
         pad = null
         sender?.stop()
         sender = null
-        immersive(false)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 20, 36, 20)
@@ -242,12 +256,15 @@ class MainActivity : Activity() {
             setSingleLine(true)
         }
         val status = TextView(this).apply {
-            text = message ?: "PIN requires a trusted certificate. Start the receiver with -mobile for the new layout, without it for classic."
+            text = message ?: "PIN requires a trusted certificate. Use -mouse for touchpad, -mobile for combat only, no flag for classic."
         }
         val connect = Button(this).apply { text = "Pair controller" }
         val classic = CheckBox(this).apply { setText(R.string.classic_layout) }
+        val mouse = CheckBox(this).apply { setText(R.string.enable_touchpad) }
         val legacy = CheckBox(this).apply { text = "Legacy token mode (insecure local testing)" }
+        classic.setOnCheckedChangeListener { _, enabled -> mouse.isEnabled = !enabled && !legacy.isChecked }
         legacy.setOnCheckedChangeListener { _, enabled ->
+            mouse.isEnabled = !enabled && !classic.isChecked
             key.text.clear()
             key.hint = if (enabled) "32-character temporary token" else "6-digit pairing PIN"
             key.inputType = if (enabled) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -262,10 +279,12 @@ class MainActivity : Activity() {
         layout.addView(key)
         layout.addView(certificate)
         layout.addView(editIdentity)
+        layout.addView(mouse)
         layout.addView(classic)
         layout.addView(legacy)
         layout.addView(connect)
         setContentView(ScrollView(this).apply { addView(layout) })
+        immersive(false)
         connect.setOnClickListener {
             val host = ip.text.toString().trim()
             val parts = host.split(".")
@@ -285,6 +304,7 @@ class MainActivity : Activity() {
             val token = if (useLegacy) ByteArray(16) { i -> secret.substring(i * 2, i * 2 + 2).toInt(16).toByte() } else null
             val next = Sender(host, token, if (useLegacy) null else secret, fingerprint,
                 mobile = !useLegacy && !classic.isChecked,
+                mouse = mouse.isEnabled && mouse.isChecked,
                 reportReady = { source ->
                     runOnUiThread {
                         if (sender === source) {
@@ -310,6 +330,7 @@ class MainActivity : Activity() {
             key.text.clear()
             connect.isEnabled = false
             classic.isEnabled = false
+            mouse.isEnabled = false
             legacy.isEnabled = false
             status.text = if (useLegacy) "Opening legacy controller..." else "Pairing..."
             next.start()
@@ -345,7 +366,7 @@ private class PadView(
     private val classic: Boolean
 ) : View(activity) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val input = PadInput()
+    private val input = PadInput(sender.mouse)
     private val mobile = if (classic) null else MobilePad(resources)
     private var layout = PadLayout(0, 0, classic)
 
@@ -361,23 +382,25 @@ private class PadView(
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         if (classic) return super.onApplyWindowInsets(insets)
         if (Build.VERSION.SDK_INT >= 30) {
-            val safe = insets.getInsetsIgnoringVisibility(
+            // Hidden immersive bars should not shrink the pad. Keep cutouts
+            // and mandatory edge gestures clear even with the bars hidden.
+            val safe = insets.getInsets(
                 WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
-                    WindowInsets.Type.systemGestures()
+                    WindowInsets.Type.mandatorySystemGestures()
             )
             setPadding(safe.left, safe.top, safe.right, safe.bottom)
         } else {
-            var left = insets.stableInsetLeft
-            var top = insets.stableInsetTop
-            var right = insets.stableInsetRight
-            var bottom = insets.stableInsetBottom
+            var left = insets.systemWindowInsetLeft
+            var top = insets.systemWindowInsetTop
+            var right = insets.systemWindowInsetRight
+            var bottom = insets.systemWindowInsetBottom
             if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.let {
                 left = maxOf(left, it.safeInsetLeft)
                 top = maxOf(top, it.safeInsetTop)
                 right = maxOf(right, it.safeInsetRight)
                 bottom = maxOf(bottom, it.safeInsetBottom)
             }
-            if (Build.VERSION.SDK_INT >= 29) insets.systemGestureInsets.let {
+            if (Build.VERSION.SDK_INT >= 29) insets.mandatorySystemGestureInsets.let {
                 left = maxOf(left, it.left)
                 top = maxOf(top, it.top)
                 right = maxOf(right, it.right)
@@ -490,9 +513,18 @@ private class PadView(
         val index = event.actionIndex
         fun x(i: Int) = (event.getX(i) - layout.offsetX) / layout.scale
         fun y(i: Int) = (event.getY(i) - layout.offsetY) / layout.scale
+        // Android may batch the last cursor position with a pointer edge.
+        if (input.navigation && (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN ||
+                event.actionMasked == MotionEvent.ACTION_POINTER_UP || event.actionMasked == MotionEvent.ACTION_UP)) {
+            for (i in 0 until event.pointerCount) {
+                input.move(event.getPointerId(i), x(i), y(i))
+            }
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                val before = input.navigation
                 input.down(layout, event.getPointerId(index), x(index), y(index))
+                if (before != input.navigation) sender.reset()
             }
             MotionEvent.ACTION_MOVE -> {
                 for (i in 0 until event.pointerCount) {

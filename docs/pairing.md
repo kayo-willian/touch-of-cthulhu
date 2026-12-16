@@ -134,3 +134,18 @@ Executed by OpenCode on `feature/pin-pairing` at `ee2ae67` plus uncommitted chan
 ### Hardware validation and integration
 
 The maintainer subsequently tested the correct PIN, authenticated connection, ordinary Terraria controls, Android Home/background disconnection and receiver shutdown via Ctrl+C on the Galaxy A34. All were reported functional. See [hardware validation](validation.md#experiment-04-pin-pairing-2026-12-15). The tested source was committed as `eeed01a` and integrated at `a93bd0c`; no additional hardware tests were performed during integration. Negative authentication tests, precise neutralization measurement and longer gameplay remain pending.
+
+## Phase 3.3 mouse extension
+
+Explicit PIN mouse pairing uses TCP3 instead of TCP2 with the same pinned TLS exchange. Select `-mouse` on the receiver. Plain `-mobile` remains TCP2. Classic and legacy cannot enable mouse. No downgrade. The existing authenticated ACK is unchanged.
+
+```text
+offset   0      4       12         20       22    23     27     31       32
+         TOC3 | seq64 | LX LY RX RY | mask16 | slot | sumX32 sumY32 | mouse8 | HMAC-SHA256
+```
+
+64 bytes, big endian. Authenticate all first 32 bytes. Sums start at zero and count signed relative motion modulo 2^32 for the session. Difference only successive accepted snapshots. This recovers intermediate losses without multiplying motion on repeated snapshots. Low bits 0 and 1 are left and right held. Other bits reserved zero. Do not combine held mouse buttons with combat fields. No wheel in this revision.
+
+A session starts with a zero snapshot. The receiver binds the PIN peer and UDP source port, checks strictly increasing sequence numbers and rejects jumps above 4096 counts per axis. A combat snapshot advances the baseline without emitting movement. After 150 ms of silence all outputs release and TCP3 requires a neutral snapshot to rebase. Lift all controls before resuming. An established session expires after two seconds without accepted packets. Fresh pairing replaces the key and counters.
+
+The Android sender preserves the cumulative position of the last transmitted snapshot on cancellation. Pending movement is discarded. Each mouse button change carries its own position. Repeat that snapshot with fresh sequence numbers until an authenticated ACK covers its first sequence. The receiver applies only the difference in position and button state, with movement before buttons in one mouse report. ACK indicates receiver processing only. The existing 32-transition limit, 100 ms queue age and 150 ms UI heartbeat deadline take priority over delivery. A missed deadline cancels pending inputs. Repeated loss can therefore cancel clicks. See the [shared synthetic vector](../experiments/04-manual-controller/testdata/mouse-state.hex) with the mobile vector key and sequence, zero combat fields, totals −17 and 42 and both buttons held.

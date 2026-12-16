@@ -2,6 +2,70 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Phase 3.3 startup fix (2026-12-16)
+
+Codex, local feature/mobile-experience at f91cc3f. Android 17 crash history (activity exit-info and Dropbox) confirmed the failure in MainActivity.immersive. Setup now installs its content before requesting the window insets controller. Both controller-mode calls already follow content installation.
+
+The following checks exited 0 with 42 tests passed, no skips, lint 0 errors and 10 warnings. The private APK launched cold in 491 ms on Galaxy A34 SM-A346M. MainActivity remained top resumed with the pairing PIN visible and no new crash in exit-info. This supersedes the installation status below for startup only. Pairing and gameplay remain pending separate validation.
+
+```sh
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon -I ../assets/terraria/theme/local-theme.gradle :app:testDebugUnitTest :app:assembleDebug :app:lintDebug)
+cp android/app/build/outputs/apk/debug/app-debug.apk assets/terraria/theme/toc-private.apk
+apk=assets/terraria/theme/toc-private.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+adb install -r "$apk"
+bash android/test-startup.sh
+git diff --check
+```
+
+## Phase 3.3 local candidate (2026-12-16)
+
+Codex owns the integration on `feature/mobile-experience`, HEAD and remote `f91cc3f`. The Phase 3.2 working tree remains uncommitted and its approved artwork is unchanged. Keep the untracked personal configuration. Visual approval covers the prior design only. New geometry, ergonomics, inventory and world interactions await device and gameplay approval.
+
+- MainActivity uses visible bars, mandatory gestures and physical cutouts. The observed shift is consistent with hidden bar reservations (42 px top, 67 px right on a 1170 × 540 image), inferred without runtime telemetry. PadLayout now lets sticks capture unclaimed points up to 70 units. No desktop preview establishes real insets.
+- MobilePad and PadInput add explicit local MOUSE/FIGHT, a relative pad and independent held clicks. BAG remains Y and the hand remains B. PinPairing and InputBuffer implement the [TCP3/TOC3 extension](docs/pairing.md#phase-33-mouse-extension). Go pairing.go and receiver.go add the matching opt-in mouse path. Neither the old mobile mode nor classic enables a mouse. Use `-mouse` alone with the phone checkbox.
+- Level 3 independent review covered authentication, ordering, ACK replay handling, partial writes and cleanup. The review identified final pointer samples discarded at click and lift boundaries. MainActivity now samples navigation contacts before those edges. No other blocking findings. Real Android lifecycle and uinput behavior remain unverified. Tests use simulated output and loopback only.
+- Local commands below used JDK 25, Android SDK 36, Gradle 9.3.1 and Go 1.27.5. Helpers under build are ignored local artifacts.
+
+```sh
+(cd experiments/04-manual-controller && files="receiver.go pairing.go receiver_test.go pairing_test.go" && gofmt -l $files && go vet $files && go test -count=1 -v $files && go test -race -gcflags=all=-d=checkptr=2 -count=1 $files && go build -o ../../build/toc-mouse receiver.go pairing.go)
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon -I ../assets/terraria/theme/local-theme.gradle :app:testDebugUnitTest :app:assembleDebug)
+cp android/app/build/outputs/apk/debug/app-debug.apk assets/terraria/theme/toc-private.apk
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --continue)
+assets/terraria/.venv/bin/python build/mobile33/check.py both
+for apk in assets/terraria/theme/toc-private.apk android/app/build/outputs/apk/debug/app-debug.apk; do "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"; done
+bash -n build/mobile33/session.sh
+git diff --check
+```
+
+All final commands exited 0. Go passed 21 tests and race/checkptr with clean vet and formatting. Android passed 42 tests (13 buffer, 6 mouse, 7 pad input, 9 layout, 7 pairing), no skips. Initial lint rejected an obsolete system bar constant. After correction lint reported 0 errors and 10 warnings. Both APKs verified and all 23 drawable PNGs matched the respective private or independent RGBA sources. Only the project logo appeared under APK assets. The earlier private APK was retained separately. Session helper syntax was checked only. No install, receiver launch, firewall edits or live injection.
+
+Next, obtain separate authorization for the [device trial](docs/validation.md#phase-33-local-navigation-trial). Check LAN isolation, the game profile and Steam Input before evaluating mouse sensitivity, switching input devices, sustained flight and cancellation.
+
+## Phase 3.2 revised mobile candidate (2026-12-16)
+
+Codex owns the uncommitted revision on `feature/mobile-experience`, local and remote head `f91cc3f`. It builds on four existing working-tree edits. Leave the personal untracked configuration alone. Device approval remains pending. Earlier device results below apply to the previous candidate.
+
+- Android `PadLayout`, `MobilePad`, `PadInput`, the independent flight glyph and two test suites implement the [revised controls](docs/design/README.md#phase-32-preview). The descending two-column request supersedes the horizontal trial. The slot outline remembers a local request only. MOVE can share the existing jump bit with the dedicated button. Stick travel remains 70 logical units. Initial touch radii are 57 to separate adjacent targets. No receiver, pairing or wire changes.
+- Level 3 focused review found that the initial flight target extended into the resting stick center. Reduced its radius to 10 and tested the upper edge and independent release. A separate local art inspection checked 1,573 sprites. Private resources require explicit debug overlay activation. The rendered comparison uses compiled geometry and decoded APK resources with an approximate background, without system insets. Keep the comparison and APK local.
+- Verification from the repository root used JDK 25, Android SDK 36 and Go 1.27.5. The temporary helper scripts below are local evidence only.
+
+```sh
+(cd experiments/04-manual-controller && files="receiver.go pairing.go receiver_test.go pairing_test.go" && gofmt -l $files && go vet $files && go test -count=1 $files && go test -race -gcflags=all=-d=checkptr=2 -count=1 $files)
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon -I ../assets/terraria/theme/local-theme.gradle :app:testDebugUnitTest :app:assembleDebug)
+cp android/app/build/outputs/apk/debug/app-debug.apk assets/terraria/theme/toc-private.apk
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --continue)
+bash build/mobile32/layout.sh
+assets/terraria/.venv/bin/python build/mobile32/check.py both
+assets/terraria/.venv/bin/python build/mobile32/measure.py
+for apk in assets/terraria/theme/toc-private.apk android/app/build/outputs/apk/debug/app-debug.apk; do "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"; done
+git diff --check
+```
+
+Checks passed. Go formatting listed no differences. Android ran 34 tests with zero skips or failures (13 buffer, 7 input, 7 geometry, 7 pairing). The subsequent normal debug build reused the test result. Lint reported 0 errors and 10 warnings. Both signatures verified. Each APK matched all 23 expected drawable PNGs pixel for pixel. The normal build contained the independent set and only the project logo under assets.
+
+Next, with separate device authorization, verify the safe edges, both thumb groups, all ten keys, two-thumb sustained jump plus opposite aim/use, cancellation and reconnect on a safe world. Interaction remains gamepad B. Inventory click equivalents and hook drag remain open. No installation, live receiver session or gameplay test was performed for this revision.
+
 ## Phase 3.2 Mobile Experience (2026-12-16)
 
 Codex owns the local candidate on `feature/mobile-experience` based on approved commit `4cc8644`, also verified as the remote branch head. The maintainer subsequently authorized the Galaxy A34 test with temporary network isolation. The implementation remains uncommitted. Preserve the personal untracked `opencode.json`. The ten private reference JPEGs stayed outside the project.
