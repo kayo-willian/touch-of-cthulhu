@@ -41,13 +41,13 @@ The goal is to recreate the familiar mobile control experience on an Android pho
 
 ### Combat mode
 
-![Phase 3.3 combat layout with ten hotbar slots and two thumbsticks](docs/design/previews/phase-3.3-combat.svg)
+![Phase 3.3 combat layout with ten hotbar slots and two thumbsticks](docs/design/previews/phase-3.3-combat.jpg)
 
 ### Mouse mode
 
-![Phase 3.3 navigation layout with a relative touchpad and independent mouse buttons](docs/design/previews/phase-3.3-mouse.svg)
+![Phase 3.3 navigation layout with a relative touchpad and independent mouse buttons](docs/design/previews/phase-3.3-mouse.jpg)
 
-*Public-artwork layout previews reconstructed from the current Kotlin geometry and the maintainer's observed screen margins. These are not Android screenshots. See [device feedback](docs/design/README.md#phase-33-device-feedback).*
+*Actual Phase 3.3 screenshots captured on the Galaxy A34 by the maintainer, showing the optional local theme. The screenshots are unchanged; the public source build uses independent artwork. See [device feedback and the combat layout without mouse mode](docs/design/README.md#phase-33-device-feedback).*
 
 ## Features
 

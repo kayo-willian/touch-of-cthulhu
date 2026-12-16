@@ -4,11 +4,13 @@
 
 The maintainer exercised both combat and navigation modes on Galaxy A34 on 2026-12-16. The approved visual direction is preserved. MOUSE/FIGHT is independent of BAG; the phone does not know the actual game state.
 
-![Phase 3.3 combat layout with public artwork](previews/phase-3.3-combat.svg)
+![Actual Phase 3.3 combat mode on Galaxy A34](previews/phase-3.3-combat.jpg)
 
-![Phase 3.3 mouse navigation layout with public artwork](previews/phase-3.3-mouse.svg)
+![Actual Phase 3.3 mouse navigation mode on Galaxy A34](previews/phase-3.3-mouse.jpg)
 
-*Public previews reconstructed from tracked independent resources and current layout formulas, using approximate margins inferred from the 1170 × 540 device captures (37 px left, 42 px top, 67 px right). Not screenshots or measured runtime insets. Background rendering is illustrative. Private reference captures are not distributed.*
+![Actual Phase 3.3 combat layout without mouse mode enabled](previews/phase-3.3-classic.jpg)
+
+*Three original 1170 × 540 Android screenshots supplied and published by the maintainer: combat with the MOUSE switch, mouse navigation, and the mobile combat layout without the mouse switch. These show the optional local theme, not the independent artwork shipped with the public source. No APK or extracted theme resources are distributed.*
 
 The maintainer reported that the touchpad works well enough to play, although it requires some adaptation. Its rectangular surface and the mode switch can be refined later. The latest combat capture still shows roughly the previous inward offset: the jump center is near (1035, 375) rather than the mobile reference (1096, 361); the right stick is near (937, 442) rather than (990, 434). The exact cause remains unconfirmed after the inset revision. Inspect actual window bounds and touch transforms before changing coordinates. See [issue #5](https://github.com/kayo-willian/touch-of-cthulhu/issues/5).
 

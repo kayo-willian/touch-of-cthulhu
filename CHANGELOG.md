@@ -10,7 +10,7 @@ This development log records completed work, evidence and pending integration. N
 - Added opt-in uinput mouse and 64-byte authenticated TOC3 snapshots with cumulative motion, bounded acknowledged button transitions and neutralization. Earlier PIN and legacy formats remain explicit.
 - Corrected Android startup ordering after a real-device WindowInsetsController crash and added a startup smoke test. The subsequent Galaxy A34 trial showed both interfaces and the maintainer reported a usable initial experience. Right-side alignment, detailed inventory actions and sustained combat remain open.
 - Reported checks: 42 Android tests, 21 Go tests, race/checkptr, vet, signed public/private builds and lint (0 errors, 10 warnings). The startup fix was separately tested on the A34. No stable release claim.
-- Consolidated the mobile development history, documented the public contribution backlog and added case-insensitive confirmation to the isolated session helper. Public previews use independent artwork; no APK or private theme was published.
+- Consolidated the mobile development history, documented the public contribution backlog and added case-insensitive confirmation to the isolated session helper. Replaced the reconstructed previews with the maintainer's actual Galaxy A34 screenshots from `68bbf0b`. Screenshots show the optional local theme; no APK or extracted theme resources were published.
 
 ### Phase 3.2 revised mobile candidate
 
