@@ -4,7 +4,7 @@
 
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
-The Android activity renders two multitouch joysticks and two buttons (JUMP and BAG) on a black background. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
+The default Android layout has two multitouch sticks (MOVE and AIM + USE), a double chevron for JUMP above and outside the right stick, and a satchel for BAG at the upper left. A turquoise ring indicates contact. An amber ring on AIM indicates local USE input. Select **Use classic control layout** before connecting to restore the previous layout for that session. Both layouts work with the same connection options. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
 ## Wire format
 

@@ -39,6 +39,10 @@ The goal is to recreate the familiar mobile control experience on an Android pho
 
 > **Work in progress.** The project is under active development. A functional prototype has been tested on real hardware, but the application is not ready for a stable release.
 
+![Android controller with two thumbsticks, a bag at the upper left and jump above the right stick](docs/design/previews/terramobile.png)
+
+*Phase 3.1 screenshot captured on a Galaxy A34. The maintainer [approved the Android interface and existing controls](docs/validation.md#phase-31-mobile-experience-2026-12-16) after hands-on testing.*
+
 ## Features
 
 - Native Android touchscreen controls with multitouch support.
@@ -47,7 +51,9 @@ The goal is to recreate the familiar mobile control experience on an Android pho
 - Input release safeguards and experimental connection watchdog.
 - Experimental six-digit PIN pairing over pinned TLS 1.3, authenticated UDP input and connection feedback.
 
-A mobile-inspired layout, comfortable two-thumb combat, advanced gestures, complete inventory navigation and customizable controls are in development.
+The [mobile layout](docs/design/README.md) is the Android default. Select **Use classic control layout** before connecting to use the previous layout for that session.
+
+[Future design work](docs/design/README.md#future-improvements) focuses on customizable controls, inventory navigation and more comfortable two-thumb play.
 
 ## Architecture
 
@@ -63,9 +69,9 @@ A mobile-inspired layout, comfortable two-thumb combat, advanced gestures, compl
 
 **TOCP** is a custom application-layer network protocol designed to transmit controller input between Android and GNU/Linux over UDP.
 
-The current prototype supports analog axes, button states, sequence tracking and timeout-based input neutralization. The PIN mode uses pinned TLS 1.3 for pairing and per-session HMAC-SHA256 for UDP input and acknowledgments. A versioned specification, further reliability work, network benchmarks and a Wireshark dissector are planned.
+The current prototype supports analog axes, button states, sequence tracking and timeout-based input neutralization. The PIN mode uses pinned TLS 1.3 for pairing and per-session HMAC-SHA256 for UDP input and acknowledgments.
 
-TOCP is an independent engineering component of the project, with a focus on computer networking, low-latency communication and measurable reliability.
+Controls, design and gameplay guide development. TOCP will evolve only when the application needs a change.
 
 [Experimental protocol](docs/protocol-poc.md) · [Current wire format](experiments/04-manual-controller/README.md#wire-format)
 

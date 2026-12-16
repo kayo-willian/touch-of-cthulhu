@@ -2,6 +2,15 @@
 
 This development log records completed work, evidence and pending integration. No stable release or normative TOCP version is implied.
 
+## Unreleased (2026-12-16)
+
+### Phase 3.1 Mobile Experience
+
+- Made the mobile layout the Android default. Added original pixel-style controls, touch feedback, safe-area positioning and a classic layout option at connection time.
+- Kept MOVE, AIM + USE, JUMP and BAG, their bindings, pairing, transport and input release behavior unchanged.
+- The maintainer approved the appearance, control placement, initial ergonomics and operation of all four controls on the Galaxy A34. See the [Android screenshot](docs/design/previews/terramobile.png) and [test record](docs/validation.md#phase-31-mobile-experience-2026-12-16).
+- Documented [future improvements](docs/design/README.md#future-improvements) for customization, inventory, chest interaction and contextual controls.
+
 ## Unreleased — 2026-12-15
 
 ### End-of-day checkpoint

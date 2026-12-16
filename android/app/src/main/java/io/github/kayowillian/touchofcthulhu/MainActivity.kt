@@ -2,6 +2,7 @@
 package io.github.kayowillian.touchofcthulhu
 
 import android.app.Activity
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.graphics.Canvas
@@ -9,6 +10,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
@@ -243,6 +245,7 @@ class MainActivity : Activity() {
             text = message ?: "Start the Linux receiver. PIN mode requires a trusted receiver certificate."
         }
         val connect = Button(this).apply { text = "Pair controller" }
+        val classic = CheckBox(this).apply { setText(R.string.classic_layout) }
         val legacy = CheckBox(this).apply { text = "Legacy token mode (insecure local testing)" }
         legacy.setOnCheckedChangeListener { _, enabled ->
             key.text.clear()
@@ -259,6 +262,7 @@ class MainActivity : Activity() {
         layout.addView(key)
         layout.addView(certificate)
         layout.addView(editIdentity)
+        layout.addView(classic)
         layout.addView(legacy)
         layout.addView(connect)
         setContentView(ScrollView(this).apply { addView(layout) })
@@ -287,7 +291,7 @@ class MainActivity : Activity() {
                                 .putString("fingerprint", fingerprintHex)
                                 .putLong("fingerprintSavedAt", System.currentTimeMillis())
                                 .apply()
-                            pad = PadView(this, source)
+                            pad = PadView(this, source, classic.isChecked)
                             setContentView(pad!!)
                             immersive(true)
                         }
@@ -304,6 +308,7 @@ class MainActivity : Activity() {
             sender = next
             key.text.clear()
             connect.isEnabled = false
+            classic.isEnabled = false
             legacy.isEnabled = false
             status.text = if (useLegacy) "Opening legacy controller..." else "Pairing..."
             next.start()
@@ -335,20 +340,15 @@ class MainActivity : Activity() {
 
 private class PadView(
     activity: Activity,
-    private val sender: Sender
+    private val sender: Sender,
+    private val classic: Boolean
 ) : View(activity) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fingers = mutableMapOf<Int, Int>()
     private val axes = IntArray(4)
     private var buttons = 0
-    private var scale = 1f
-    private var offsetX = 0f
-    private var offsetY = 0f
-
-    private val centers = arrayOf(
-        145f to 230f, 655f to 230f,
-        545f to 95f, 755f to 95f
-    )
+    private val mobile = if (classic) null else MobilePad(resources)
+    private var layout = PadLayout(0, 0, classic)
 
     // Wire bits remain compatible with experiment 04: jump, use, bag.
     private val buttonMasks = intArrayOf(1, 4)
@@ -359,9 +359,45 @@ private class PadView(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        scale = minOf(w / 800f, h / 360f)
-        offsetX = (w - 800 * scale) / 2
-        offsetY = (h - 360 * scale) / 2
+        updateLayout(w, h)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        if (classic) return super.onApplyWindowInsets(insets)
+        if (Build.VERSION.SDK_INT >= 30) {
+            val safe = insets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
+                    WindowInsets.Type.systemGestures()
+            )
+            setPadding(safe.left, safe.top, safe.right, safe.bottom)
+        } else {
+            var left = insets.stableInsetLeft
+            var top = insets.stableInsetTop
+            var right = insets.stableInsetRight
+            var bottom = insets.stableInsetBottom
+            if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.let {
+                left = maxOf(left, it.safeInsetLeft)
+                top = maxOf(top, it.safeInsetTop)
+                right = maxOf(right, it.safeInsetRight)
+                bottom = maxOf(bottom, it.safeInsetBottom)
+            }
+            if (Build.VERSION.SDK_INT >= 29) insets.systemGestureInsets.let {
+                left = maxOf(left, it.left)
+                top = maxOf(top, it.top)
+                right = maxOf(right, it.right)
+                bottom = maxOf(bottom, it.bottom)
+            }
+            setPadding(left, top, right, bottom)
+        }
+        updateLayout(width, height)
+        return insets
+    }
+
+    private fun updateLayout(w: Int, h: Int) {
+        val next = PadLayout(w, h, classic, paddingLeft, paddingTop, paddingRight, paddingBottom)
+        if (next == layout) return
+        layout = next
         reset()
     }
 
@@ -413,10 +449,19 @@ private class PadView(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.save()
-        canvas.translate(offsetX, offsetY)
-        canvas.scale(scale, scale)
+        canvas.translate(layout.offsetX, layout.offsetY)
+        canvas.scale(layout.scale, layout.scale)
+        if (mobile != null) {
+            mobile.draw(canvas, layout, axes, fingers.values, buttons and attackMask != 0)
+        } else {
+            drawClassic(canvas)
+        }
+        canvas.restore()
+    }
+
+    private fun drawClassic(canvas: Canvas) {
         for (i in 0..1) {
-            val (x, y) = centers[i]
+            val (x, y) = layout.controls[i]
             circle(canvas, x, y, 100f, 0xff20252c.toInt())
             paint.color = 0xff788495.toInt()
             paint.style = Paint.Style.STROKE
@@ -427,7 +472,7 @@ private class PadView(
         }
         val labels = arrayOf("JUMP", "BAG")
         for (i in labels.indices) {
-            val (x, y) = centers[i + 2]
+            val (x, y) = layout.controls[i + 2]
             circle(canvas, x, y, 41f, if (buttons and buttonMasks[i] != 0) 0xff4d79a5.toInt() else 0xff303640.toInt())
             paint.color = Color.WHITE
             paint.textSize = 15f
@@ -440,15 +485,6 @@ private class PadView(
         canvas.drawText("MOVE", 145f, 349f, paint)
         canvas.drawText("AIM + USE", 655f, 349f, paint)
         canvas.drawText("UDP test • look at the PC", 400f, 24f, paint)
-        canvas.restore()
-    }
-
-    private fun hit(x: Float, y: Float): Int? {
-        for (i in centers.indices) {
-            val (cx, cy) = centers[i]
-            if (i !in fingers.values && hypot(x - cx, y - cy) <= if (i < 2) 105f else 44f) return i
-        }
-        return null
     }
 
     private fun update(role: Int, x: Float, y: Float) {
@@ -456,7 +492,7 @@ private class PadView(
             buttons = buttons or buttonMasks[role - 2]
             return
         }
-        val (cx, cy) = centers[role]
+        val (cx, cy) = layout.controls[role]
         val dx = x - cx
         val dy = y - cy
         val magnitude = hypot(dx, dy)
@@ -480,18 +516,18 @@ private class PadView(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (scale <= 0f) return true
+        if (layout.scale <= 0f) return true
         if (waitingForDown) {
             if (event.actionMasked != MotionEvent.ACTION_DOWN || event.downTime < acceptDownFrom) return true
             waitingForDown = false
         }
         val index = event.actionIndex
-        fun x(i: Int) = (event.getX(i) - offsetX) / scale
-        fun y(i: Int) = (event.getY(i) - offsetY) / scale
+        fun x(i: Int) = (event.getX(i) - layout.offsetX) / layout.scale
+        fun y(i: Int) = (event.getY(i) - layout.offsetY) / layout.scale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val id = event.getPointerId(index)
-                hit(x(index), y(index))?.let { role ->
+                layout.hit(x(index), y(index), fingers.values)?.let { role ->
                     fingers[id] = role
                     update(role, x(index), y(index))
                 }

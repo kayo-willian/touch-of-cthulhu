@@ -120,3 +120,19 @@ A temporary nftables chain restricted TCP and UDP 45678 at the receiver IPv4 to 
 ### Remaining coverage
 
 Wrong/expired PIN, attempt exhaustion, wrong/rotated certificate, initial ACK loss, controlled replay, forced UI stall, measured neutralization, long-duration reliability, simultaneous flight/attack, USB and legacy-mode regression with this exact build remain pending on hardware. Automated coverage is distinct from these checks. The known timestamp-based fingerprint limitation and delayed unseen authenticated datagram limitation remain. Do not publish real PINs, keys, addresses or personal device identifiers. Reestablish effective isolation before every live receiver run.
+
+## Phase 3.1 Mobile Experience (2026-12-16)
+
+**Approved on the Galaxy A34.** The maintainer tested the new Android interface and approved the appearance, placement of the controls, initial ergonomics and operation of MOVE, AIM + USE, JUMP and BAG. The [device screenshot](design/previews/terramobile.png) shows the layout used in this test.
+
+### Build and installation
+
+All 24 Android JVM tests passed, including five geometry tests. Lint reported zero errors and ten warnings. The debug APK passed v2 signature verification. Wireless `adb install -r` preserved the app UID and saved receiver identity. The installed base APK matched the local SHA-256 digest `8030bcac339741e384cfb91c15d5e5d2e180552bc0120dd34154e6b1ae9bc20f`.
+
+### Test session and cleanup
+
+The existing Go receiver ran without elevated privileges. A temporary nftables chain restricted TCP and UDP 45678 at the receiver address to the Galaxy A34 on the intended LAN interface. Local TCP and UDP probes were blocked before startup. The phone paired by PIN and established an authenticated UDP session.
+
+After the session, the cleanup routine deleted the temporary table and verified its absence in the nftables table list. The receiver had exited, both ports were free and the virtual gamepad was gone. The wireless ADB connection was disconnected. Restore peer isolation before the next live test.
+
+Approval covers the current mobile layout and existing controls. Sustained two-thumb flight and combat, long sessions and other screen sizes still need separate evaluation. BAG toggles the inventory. [Navigation and touch selection](design/README.md#future-improvements) remain future work.

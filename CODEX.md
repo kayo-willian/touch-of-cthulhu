@@ -1,8 +1,35 @@
 # Touch of Cthulhu | Development context
 
-Last reviewed: 2026-12-15. Baseline audited: local 666f3ea, remote 95b0fec. This is a checkpoint, not a statement of the live Git state. Read [AGENTS.md](AGENTS.md) first.
+Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
-## Resume here: end of 2026-12-15
+## Phase 3.1 Mobile Experience (2026-12-16)
+
+**Approved by the maintainer on the Galaxy A34.** The [test record](docs/validation.md#phase-31-mobile-experience-2026-12-16) covers visual and functional approval of the existing controls, their placement and initial ergonomics. The [Android screenshot](docs/design/previews/terramobile.png) is an unchanged copy of the maintainer's capture.
+
+Codex prepared Phase 3.1 on `feature/mobile-experience` from `05626d3`. The maintainer authorized installation, an isolated PIN test and publication on this feature branch only. Preserve the untracked personal `opencode.json` and exclude build outputs.
+
+- `MainActivity.kt` defaults to the new landscape pad. **Use classic control layout** selects the previous 800 × 360 preset for one connection, independent of the pairing mode. `PadLayout.kt` shares positions between touch and drawing and fits the new controls inside stable bars, cutouts and gesture margins. The existing reset path runs when geometry changes.
+- `MobilePad.kt` draws the project hand, two sticks, upper-outer JUMP and upper-left BAG. Turquoise shows touch and amber shows local USE. The five original PNGs in `res/drawable-nodpi`, the layout option in `res/values/strings.xml` and the existing branding PNG packaged through `android/app/build.gradle.kts` need no new dependencies. Updated the public and experiment 04 READMEs.
+- The command mappings, 70-unit stick travel, USE thresholds, pointer release and neutralization logic are preserved. No new gestures, commands, transport, PIN, TOCP or Go changes. Desktop previews used the Kotlin geometry and artwork for visual inspection only.
+- `PadLayoutTest.kt` covers safe bounds and separation, circular hit testing and ownership, wide-screen anchoring, the classic preset and zero usable space. During development a nullable logo decode failed compilation and API 28/29 inset reads failed lint. Both were corrected before the full rerun.
+
+Verification ran from the repository root with JDK 25, Gradle 9.3.1 and Android SDK 36.
+
+```sh
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --continue)
+~/Android/Sdk/build-tools/36.0.0/apksigner verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+git diff --check
+```
+
+All three commands exited 0. Gradle ran 49 tasks in 41 seconds. All 24 JVM tests passed (13 InputBuffer, 6 PIN and 5 layout), with no skips. Lint reported 0 errors and 10 warnings. The debug APK passed v2 signature verification. The packaged hand and five controls matched the source PNGs. APK SHA-256 was `8030bcac339741e384cfb91c15d5e5d2e180552bc0120dd34154e6b1ae9bc20f`.
+
+The installed APK matched the tested build. The saved receiver identity was preserved. PIN pairing and authenticated UDP worked with the existing Go receiver. Cleanup verified the temporary firewall table was absent, TCP and UDP 45678 were free and the virtual gamepad was gone. ADB was disconnected.
+
+Next, agree on the next control or gameplay improvement with the maintainer using the [design backlog](docs/design/README.md#future-improvements). Settings, individual control editing, icon customization, additional buttons, inventory navigation, touch selection, chest interaction and ergonomic refinements are proposals only. Evolve TOCP only as application needs arise.
+
+## Historical PIN checkpoint (end of 2026-12-15)
+
+The earlier audit used local `666f3ea` and remote `95b0fec`.
 
 Read the [changelog](CHANGELOG.md#unreleased--2026-12-15) and [PIN hardware record](docs/validation.md#experiment-04-pin-pairing-2026-12-15) first. This checkpoint supersedes earlier task assignments and tentative pairing decisions below. The maintainer validated the correct PIN, authenticated UDP connection, ordinary Terraria controls, Android Home/background disconnection and return to setup on receiver shutdown. OpenCode reported 12 passing Go tests and 19 Kotlin tests, successful builds and lint with zero errors/10 warnings. No negative authentication hardware certification or full mobile gameplay acceptance is claimed.
 
@@ -42,7 +69,7 @@ The temporary nftables chain counted 31,262 phone matches and one discarded loca
 
 Inventory opens but is not comfortably navigable. UI scale was corrected from approximately 0.489 to 1.0 in local game settings.
 
-## Active implementation
+## Historical implementation before PIN pairing
 
 - Kotlin: `android/app/src/main/java/io/github/kayowillian/touchofcthulhu/MainActivity.kt`. Native Canvas, MotionEvent, view heartbeat and dedicated UDP sender. Adjacent `InputBuffer.kt` handles immutable states, ordered button transitions, cancellation and big-endian encoding.
 - Go: `experiments/04-manual-controller/receiver.go`. Single-peer UDP receiver and virtual gamepad.
@@ -144,7 +171,7 @@ ChatGPT implemented the experimental candidate on [feature/pin-pairing](https://
 - Evidence correction (2026-12-15): earlier claims of independently executed ChatGPT Go/Kotlin harness and TLS loopback checks lack a verified execution record and are withdrawn as validation evidence. Use the later OpenCode local test report and maintainer hardware observations instead.
 - Next: on a clean local tree fetch and check out the feature branch, run full Go tests/build and Android test/assemble/lint using the commands in its pairing.md. Review source diff, including lifecycle and bounds. Before any authorized live run restrict BOTH TCP and UDP 45678 to the intended peer, provision identity, install debug APK and validate pairing and Phase 2 regressions. Confirm disconnect behavior and consider initial authenticated UDP ACK prior to merge. No mobile geometry/gesture changes yet. Do not spend Codex quota before the maintainer resumes it.
 
-## Next work package
+## Earlier planning notes (2026-12-15)
 
 1. Prioritize the Terraria Mobile control layout, appearance and gestures with independently drawn artwork; retain the integrated experimental PIN transport. Focus on inventory navigation and two-thumb movement, flight and directional use. Preserve the validated bindings as a baseline.
 2. Keep manual inventory mode recoverable when game and controller diverge. The controller cannot infer live inventory state. Compare intended input, evdev reports and visible gameplay separately for short taps and simultaneous controls.
