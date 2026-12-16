@@ -165,6 +165,8 @@ The Phase 3.2 candidate passed 31 Android JVM tests and 18 Go tests, including T
 
 **Partially validated on 2026-12-16.** The installed APK matched the local build by SHA-256. The app UID and trusted receiver identity were preserved. The phone paired by PIN with the Go receiver running with `-mobile` under temporary peer isolation.
 
+[Actual controller screenshot from this trial](design/previews/phase-3.2-device.webp). This capture documents the interface, not proof of individual game actions.
+
 **Maintainer observations in Terraria.** The maintainer approved the overall design, direct selection of all ten hotbar slots, full map, minimap and inventory opening. The stick navigated the inventory. Picking up and placing items still requires a left-click equivalent. Opening presents and boss bags requires a right-click equivalent in inventory. Pressing grapple worked. Directional drag aiming, pause and settings remain missing. Potion and buff effects remain unverified. See the [layout revisions](design/README.md#phase-32-device-feedback).
 
 **Linux evdev observations.** The monitor counted 4,393 gamepad reports and 88 keyboard reports. Counts below are complete press/release pairs at the virtual devices. They do not measure successful game actions.

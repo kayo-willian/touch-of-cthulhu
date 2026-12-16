@@ -4,7 +4,11 @@
 
 **Partially validated on the Galaxy A34.** The maintainer approved the general design, direct selection of all ten slots, full map, minimap and inventory opening. The [session record](../validation.md#phase-32-galaxy-a34-trial) separates gameplay observations from virtual device events. Potion and buff effects still need in-game validation.
 
-The preview below shows the tested arrangement. The following revisions are pending.
+![Actual Galaxy A34 screenshot of the Phase 3.2 controller, with numbered hotbar, two sticks and additional action buttons](previews/phase-3.2-device.webp)
+
+*Actual Android screenshot supplied by the maintainer during the December 16, 2026 device trial. This records the partially validated layout before the requested revisions, not a final approved interface.*
+
+The following revisions are pending.
 
 - Arrange the hotbar in one horizontal row, numbered 1 through 10 from left to right. Keep the direct shortcuts.
 - Reduce the visual size of the controls while keeping comfortable touch targets. Move smaller zoom buttons near the bottom, following the mobile references.

@@ -51,7 +51,7 @@ The goal is to recreate the familiar mobile control experience on an Android pho
 - Input release safeguards and experimental connection watchdog.
 - Experimental six-digit PIN pairing over pinned TLS 1.3, authenticated UDP input and connection feedback.
 
-The [Phase 3.2 preview](docs/design/README.md#phase-32-preview) adds ten numbered hotbar targets, quick actions, an aim-mode switch and independent item use. These additions have automated coverage and await device testing.
+The [Phase 3.2 preview](docs/design/README.md#phase-32-preview) adds ten numbered hotbar targets, quick actions, an aim-mode switch and independent item use. The [Galaxy A34 device trial](docs/validation.md#phase-32-galaxy-a34-trial) partially validated this version. See the [actual Android screenshot and pending revisions](docs/design/README.md#phase-32-device-feedback).
 
 For the new Android default, pair by PIN with the Go receiver's [`-mobile` option](docs/pairing.md#phase-32-compatibility). This enables a restricted virtual keyboard alongside the gamepad. Keep Terraria focused. For gamepad-only PIN testing, select **Use classic control layout** and omit `-mobile`.
 
