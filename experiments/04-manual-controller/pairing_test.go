@@ -33,7 +33,7 @@ func TestPINPacket(t *testing.T) {
 	for i := range key {
 		key[i] = byte(i)
 	}
-	seq, got, ok := decodePIN(packet, key)
+	seq, got, ok := decodePIN(packet, key, false)
 	want := state{axes: [4]int32{-32768, 32767, -1, 0x1234}, buttons: 7}
 	if !ok || seq != 0x0102030405060708 || got != want {
 		t.Fatalf("decode: %v %x %+v", ok, seq, got)
@@ -41,12 +41,12 @@ func TestPINPacket(t *testing.T) {
 	for i := range packet {
 		bad := bytes.Clone(packet)
 		bad[i] ^= 1
-		if _, _, ok := decodePIN(bad, key); ok {
+		if _, _, ok := decodePIN(bad, key, false); ok {
 			t.Fatalf("accepted mutation at %d", i)
 		}
 	}
 	for _, bad := range [][]byte{nil, packet[:30], packet[:53], append(bytes.Clone(packet), 0)} {
-		if _, _, ok := decodePIN(bad, key); ok {
+		if _, _, ok := decodePIN(bad, key, false); ok {
 			t.Fatal("accepted invalid length")
 		}
 	}
@@ -60,12 +60,12 @@ func TestPINPacket(t *testing.T) {
 		mac := hmac.New(sha256.New, key[:])
 		mac.Write(bad[:pinBodySize])
 		copy(bad[pinBodySize:], mac.Sum(nil))
-		if _, _, ok := decodePIN(bad, key); ok {
+		if _, _, ok := decodePIN(bad, key, false); ok {
 			t.Fatal("accepted authenticated invalid state")
 		}
 	}
 	key[0] ^= 1
-	if _, _, ok := decodePIN(packet, key); ok {
+	if _, _, ok := decodePIN(packet, key, false); ok {
 		t.Fatal("accepted incorrect key")
 	}
 }
@@ -74,7 +74,7 @@ func TestPINExchange(t *testing.T) {
 	expires := time.Now().Add(time.Second)
 	for _, request := range []string{"TCP1000042", "TCP1000043", "BAD1000042", "TCP1"} {
 		buf := bytes.NewBufferString(request)
-		key, ok, err := exchangePIN(buf, "000042", expires)
+		key, ok, err := exchangePIN(buf, "000042", expires, false)
 		if request == "TCP1000042" {
 			if err != nil || !ok || !bytes.Equal(buf.Bytes(), append([]byte{1}, key[:]...)) {
 				t.Fatal("valid PIN failed")
@@ -84,7 +84,7 @@ func TestPINExchange(t *testing.T) {
 		}
 	}
 	buf := bytes.NewBufferString("TCP1000042")
-	if _, ok, err := exchangePIN(buf, "000042", time.Now().Add(-time.Second)); err != nil || ok || !bytes.Equal(buf.Bytes(), []byte{0}) {
+	if _, ok, err := exchangePIN(buf, "000042", time.Now().Add(-time.Second), false); err != nil || ok || !bytes.Equal(buf.Bytes(), []byte{0}) {
 		t.Fatal("expired PIN emitted a session key")
 	}
 }
@@ -231,7 +231,11 @@ func testTLS(t *testing.T) (*tls.Config, *tls.Config) {
 
 func TestPINLoopbackAndAttemptLimit(t *testing.T) {
 	server, client := testTLS(t)
-	for _, success := range []bool{true, false} {
+	for _, tc := range []struct {
+		prefix  string
+		success bool
+	}{{"TCP1", true}, {"TCP1", false}, {"TCP2", true}, {"TCP2", false}} {
+		success := tc.success
 		listener, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
 		if err != nil {
 			t.Fatal(err)
@@ -243,7 +247,7 @@ func TestPINLoopbackAndAttemptLimit(t *testing.T) {
 		}
 		done := make(chan result, 1)
 		go func() {
-			s, err := acceptPIN(listener, server, nil, "000042", time.Now().Add(5*time.Second), 2)
+			s, err := acceptPIN(listener, server, nil, "000042", time.Now().Add(5*time.Second), 2, tc.prefix == "TCP2")
 			done <- result{s, err}
 		}()
 		var received [32]byte
@@ -259,7 +263,7 @@ func TestPINLoopbackAndAttemptLimit(t *testing.T) {
 			if success && i == 1 {
 				pin = "000042"
 			}
-			if _, err := conn.Write([]byte("TCP1" + pin)); err != nil {
+			if _, err := conn.Write([]byte(tc.prefix + pin)); err != nil {
 				t.Fatal(err)
 			}
 			var status [1]byte
@@ -301,18 +305,88 @@ func TestPINExpiryAndCancellation(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer listener.Close()
-	if _, err := acceptPIN(listener, server, nil, "000042", time.Now().Add(20*time.Millisecond), 2); err == nil {
+	if _, err := acceptPIN(listener, server, nil, "000042", time.Now().Add(20*time.Millisecond), 2, false); err == nil {
 		t.Fatal("expired PIN accepted")
 	}
 	stop := make(chan os.Signal)
 	close(stop)
-	if _, err := acceptPIN(listener, server, stop, "000042", time.Now().Add(time.Second), 2); err == nil {
+	if _, err := acceptPIN(listener, server, stop, "000042", time.Now().Add(time.Second), 2, false); err == nil {
 		t.Fatal("cancellation ignored")
 	}
 	for i := 0; i < 32; i++ {
 		pin, err := newPIN()
 		if err != nil || len(pin) != 6 || pin < "000000" || pin > "999999" {
 			t.Fatal("invalid generated PIN")
+		}
+	}
+}
+
+func TestMobilePINModes(t *testing.T) {
+	for _, mobile := range []bool{false, true} {
+		for _, prefix := range []string{"TCP1", "TCP2"} {
+			buf := bytes.NewBufferString(prefix + "123456")
+			_, ok, err := exchangePIN(buf, "123456", time.Now().Add(time.Second), mobile)
+			if err != nil || ok != (mobile == (prefix == "TCP2")) || (!ok && !bytes.Equal(buf.Bytes(), []byte{0})) {
+				t.Fatal("mode mismatch", mobile, prefix)
+			}
+		}
+	}
+}
+
+func TestMobilePacket(t *testing.T) {
+	src, err := os.ReadFile("testdata/mobile-state.hex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := hex.DecodeString(string(bytes.TrimSpace(src)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var key [32]byte
+	for i := range key {
+		key[i] = byte(i)
+	}
+	seq, got, ok := decodePIN(data, key, true)
+	if !ok || seq != 0x0102030405060708 || got != (state{axes: [4]int32{-32768, 32767, -1, 0x1234}, buttons: 0xffff, slot: 10}) {
+		t.Fatal(seq, got, ok)
+	}
+	if _, _, ok := decodePIN(data, key, false); ok {
+		t.Fatal("extended packet in classic mode")
+	}
+	for i := range data {
+		bad := bytes.Clone(data)
+		bad[i] ^= 1
+		if _, _, ok := decodePIN(bad, key, true); ok {
+			t.Fatal("mutation", i)
+		}
+	}
+	for _, bad := range [][]byte{nil, data[:54], append(bytes.Clone(data), 0), buildPINPacket(1, state{}, key)} {
+		if _, _, ok := decodePIN(bad, key, true); ok {
+			t.Fatal("wrong length or format")
+		}
+	}
+	sign := func(seq uint64, slot byte) []byte {
+		packet := make([]byte, 23)
+		copy(packet, "TOC2")
+		binary.BigEndian.PutUint64(packet[4:], seq)
+		packet[22] = slot
+		mac := hmac.New(sha256.New, key[:])
+		mac.Write(packet)
+		return mac.Sum(packet)
+	}
+	peer := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 5), Port: 12345}
+	r := pinReceiver{mobile: true, session: pinSession{key: key, ip: peer.IP}}
+	now := time.Now()
+	for _, test := range []struct {
+		seq  uint64
+		slot byte
+		want bool
+	}{
+		{0, 0, false}, {1, 1, false}, {1, 0, true}, {2, 11, false}, {2, 255, false}, {2, 10, true}, {2, 10, false}, {1, 1, false}, {3, 0, true},
+	} {
+		next, ack, ok := r.accept(peer, sign(test.seq, test.slot), now)
+		if ok != test.want || ok && (next.slot != test.slot || ack != test.seq) {
+			t.Fatal(test, ok)
 		}
 	}
 }

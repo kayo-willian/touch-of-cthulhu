@@ -4,6 +4,12 @@ This development log records completed work, evidence and pending integration. N
 
 ## Unreleased (2026-12-16)
 
+### Phase 3.2 local candidate
+
+- Added a [two-column hotbar and expanded controls](docs/design/README.md#phase-32-preview), Aim Only and independent item use. Numbered slots show local touch feedback.
+- Added an opt-in restricted uinput keyboard alongside the gamepad. Mobile PIN uses the `-mobile` receiver flag and one extra authenticated byte. The classic and legacy paths keep their original formats.
+- Verified simulated output and release, including partial failures. [Real-device mixed input testing](docs/validation.md#phase-32-binding-checks) is pending.
+
 ### Phase 3.1 Mobile Experience
 
 - Made the mobile layout the Android default. Added original pixel-style controls, touch feedback, safe-area positioning and a classic layout option at connection time.

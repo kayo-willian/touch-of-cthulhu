@@ -3,7 +3,7 @@ package io.github.kayowillian.touchofcthulhu
 
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,19 +23,18 @@ class PadLayoutTest {
                 for (other in layout.controls.take(index)) {
                     assertTrue(hypot(x - other.x, y - other.y) > radius + other.radius)
                 }
-                assertEquals(index, layout.hit(x, y, emptyList()))
-                assertNull(layout.hit(x, y, listOf(index)))
+                assertEquals(listOf(control), layout.controls.filter { it.contains(x, y) })
             }
-            assertNull(layout.hit(layout.centerX, 180f, emptyList()))
+            assertFalse(layout.controls.any { it.contains(layout.centerX, 180f) })
         }
     }
 
     @Test fun circularTargetsAcceptTheirEdgeButNotTheCorners() {
         val layout = PadLayout(2340, 1080, false)
-        for ((index, control) in layout.controls.withIndex()) {
+        for (control in layout.controls) {
             val (x, y, radius) = control
-            assertEquals(index, layout.hit(x + radius, y, emptyList()))
-            assertNull(layout.hit(x + radius, y + radius, emptyList()))
+            assertTrue(control.contains(x + radius, y))
+            assertEquals(control.slot != 0, control.contains(x + radius, y + radius))
         }
     }
 
@@ -55,8 +54,8 @@ class PadLayoutTest {
         assertEquals(80f, layout.offsetX)
         assertEquals(0f, layout.offsetY)
         assertEquals(listOf(
-            Control(145f, 230f, 105f), Control(655f, 230f, 105f),
-            Control(545f, 95f, 44f), Control(755f, 95f, 44f)
+            Control(145f, 230f, 105f, Action.MOVE), Control(655f, 230f, 105f, Action.AIM),
+            Control(545f, 95f, 44f, Action.JUMP), Control(755f, 95f, 44f, Action.BAG)
         ), layout.controls)
     }
 

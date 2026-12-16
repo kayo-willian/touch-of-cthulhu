@@ -34,6 +34,27 @@ Tested source: `eeed01a`, merged into main via [PR #1](https://github.com/kayo-w
 
 ### Protocol
 
+#### Phase 3.2 compatibility
+
+Use the matching Phase 3.2 builds. For the default mobile layout, opt in to a second, restricted uinput keyboard with `-mobile` on the Go receiver. Keep Terraria focused and close chat before touching the pad. Keyboard events go to the focused application. For the classic layout, omit `-mobile`. The explicit plaintext legacy experiment cannot enable the keyboard and retains its original controls.
+
+The extended TLS request starts with `TCP2` instead of `TCP1`. Both peers must choose the same mode. A mismatch rejects the request before key delivery. Older receivers reject the new prefix as an invalid PIN. There is no automatic retry with another format. The six digits, TLS authentication, single-use key, attempt limits, initial neutral, increasing sequence, authenticated ACK and watchdogs are unchanged.
+
+Extended input uses `TOC2` and 55 bytes. The sequence and axes keep their offsets. The big-endian mask at offset 20 uses all 16 bits. One byte at offset 22 represents the held hotbar button (0 released, 1 through 10 pressed). Values above 10 are invalid. The final 32 bytes contain HMAC-SHA256 over bytes 0 through 22 inclusive. A slot change is a digital transition. Repeated snapshots of a held button do not generate new presses. A lost tap can still be missed. Never infer the game's selected slot from these samples.
+
+| Bit | Action | Linux output for the tested profile |
+| ---: | --- | --- |
+| 0–2 | Jump, use, bag | LT, RT, Y |
+| 3–5 | Mount, interact / secondary, lock-on | A, B, X |
+| 6–7 | Smart Cursor, Smart Select | Left stick click, right stick click |
+| 8–9 | Full map, minimap style | Start, Back |
+| 10–13 | Grapple, quick heal, quick mana, quick buff | E, H, J, B keys |
+| 14–15 | View zoom in, out | Equals, minus keys |
+
+Aim Only is local to Android. Independent use and automatic stick use share bit 1. Only the listed keys and top-row digits are available. The client cannot supply arbitrary key codes. These are experimental packet tags, not official TOCP versions.
+
+#### Phase 3.1 and classic PIN mode
+
 - TCP 45678: TLS 1.3 with the exact SHA-256 fingerprint of the receiver's certificate checked before sending the PIN. The app checks the certificate validity dates and never accepts an untrusted certificate automatically. The PIN is random, six ASCII decimal digits, single use, valid for at most 120 seconds. Every accepted TCP connection consumes one of five total attempts, including failed TLS handshakes. One connection at a time, with a five-second I/O deadline capped by the window expiry. Successful pairing closes the TCP listener. Restart the receiver to open another window.
 - Inside TLS: client sends four ASCII bytes `TCP1` followed by six ASCII PIN digits. Server replies with one byte (0 rejected, 1 accepted); success is followed by a fresh 32-byte random session key. No key or PIN is sent in the UDP payload. There is no automatic legacy fallback.
 - UDP 45678: 54-byte authenticated input datagrams, network byte order. This is an experimental format, not a frozen TOCP specification.
@@ -50,7 +71,7 @@ The receiver rejects wrong keys, altered data, invalid masks, wrong lengths, non
 
 ### Build and prepare (no device interaction required for compilation)
 
-From the repository root on main:
+From the repository root:
 
 ```sh
 mkdir -p build
@@ -92,7 +113,7 @@ openssl x509 -in "$HOME/.config/touch-of-cthulhu/receiver.pem" -outform DER |
   adb shell -T "run-as io.github.kayowillian.touchofcthulhu sh -c 'cat > files/receiver.sha256'"
 ```
 
-Start the receiver only after authorization and verification that both TCP and UDP 45678 are effectively restricted to the intended phone. Replace the example placeholder with the current local IPv4 address.
+For the default Phase 3.2 layout, add `-mobile` to the command below. The command as shown selects the classic PIN format. Start the receiver only after authorization and verification that both TCP and UDP 45678 are effectively restricted to the intended phone. Replace the example placeholder with the current local IPv4 address.
 
 ```sh
 build/toc-manual -listen LOCAL_IPV4 \

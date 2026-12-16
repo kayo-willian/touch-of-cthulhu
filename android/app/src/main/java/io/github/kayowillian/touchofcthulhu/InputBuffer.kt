@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 internal data class PadState(
     val lx: Int = 0, val ly: Int = 0, val rx: Int = 0, val ry: Int = 0,
-    val buttons: Int = 0
+    val buttons: Int = 0, val slot: Int = 0
 )
 
 // Hysteresis relative to 70 units of nominal right stick travel.
@@ -20,6 +20,7 @@ internal fun useActive(distance: Float, wasActive: Boolean): Boolean =
 internal const val PACKET_SIZE = 30
 
 internal fun encode(buffer: ByteBuffer, token: ByteArray, sequence: Int, state: PadState) {
+    require(state.buttons in 0..7 && state.slot == 0)
     buffer.clear()
     buffer.order(ByteOrder.BIG_ENDIAN)
     buffer.put(token)
@@ -86,7 +87,7 @@ internal class InputBuffer(private val nowMs: () -> Long) {
     fun publish(state: PadState): Boolean {
         val now = nowMs()
         if (!healthy(now)) return false
-        if (state.buttons != latest.buttons) {
+        if (state.buttons != latest.buttons || state.slot != latest.slot) {
             if (pending.size == MAX_TRANSITIONS) {
                 invalidate()
                 return false
@@ -116,7 +117,7 @@ internal class InputBuffer(private val nowMs: () -> Long) {
         }
         val edge = pending.pollFirst() ?: return latest
         // Keep the associated aim for a completed press. For the current
-        // button mask, use the freshest axes instead of replaying motion.
+        // digital state, use the freshest axes instead of replaying motion.
         return if (pending.isEmpty()) latest else edge.state
     }
 

@@ -18,12 +18,13 @@ import (
 )
 
 const (
-	pinPacketSize  = 54
-	pinBodySize    = 22
-	pinACKSize     = 44
-	pinACKBodySize = 12
-	pinWindow      = 120 * time.Second
-	pinAttempts    = 5
+	pinPacketSize    = 54
+	mobilePacketSize = pinPacketSize + 1
+	pinBodySize      = 22
+	pinACKSize       = 44
+	pinACKBodySize   = 12
+	pinWindow        = 120 * time.Second
+	pinAttempts      = 5
 )
 
 const pinRequestMagic = "TCP1"
@@ -46,13 +47,17 @@ func newPIN() (string, error) {
 // The caller must have authenticated the TLS server out of band on the client.
 // This function only authenticates the client's short PIN inside that channel.
 // Expired requests receive a rejection before any session key is generated.
-func exchangePIN(conn io.ReadWriter, pin string, expires time.Time) ([32]byte, bool, error) {
+func exchangePIN(conn io.ReadWriter, pin string, expires time.Time, mobile bool) ([32]byte, bool, error) {
 	var key [32]byte
 	var request [10]byte
 	if _, err := io.ReadFull(conn, request[:]); err != nil {
 		return key, false, err
 	}
-	validPIN := string(request[:4]) == pinRequestMagic &&
+	want := pinRequestMagic
+	if mobile {
+		want = "TCP2"
+	}
+	validPIN := string(request[:4]) == want &&
 		subtle.ConstantTimeCompare(request[4:], []byte(pin)) == 1 &&
 		time.Now().Before(expires)
 	if !validPIN {
@@ -84,17 +89,17 @@ func earlier(a, b time.Time) time.Time {
 	return b
 }
 
-func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Signal) (pinSession, error) {
+func awaitPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Signal, mobile bool) (pinSession, error) {
 	pin, err := newPIN()
 	if err != nil {
 		return pinSession{}, err
 	}
 	expires := time.Now().Add(pinWindow)
 	fmt.Printf("Pairing PIN: %s (valid for 120 seconds, 5 attempts)\n", pin)
-	return acceptPIN(listener, config, stop, pin, expires, pinAttempts)
+	return acceptPIN(listener, config, stop, pin, expires, pinAttempts, mobile)
 }
 
-func acceptPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Signal, pin string, expires time.Time, maxAttempts int) (pinSession, error) {
+func acceptPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Signal, pin string, expires time.Time, maxAttempts int, mobile bool) (pinSession, error) {
 	for attempts := 0; attempts < maxAttempts && time.Now().Before(expires); {
 		select {
 		case <-stop:
@@ -119,7 +124,7 @@ func acceptPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sig
 			return pinSession{}, err
 		}
 		conn := tls.Server(raw, config)
-		key, ok, err := exchangePIN(conn, pin, expires)
+		key, ok, err := exchangePIN(conn, pin, expires, mobile)
 		// Close the underlying socket rather than waiting for TLS close_notify.
 		raw.Close()
 		if err == nil && ok {
@@ -130,16 +135,21 @@ func acceptPIN(listener *net.TCPListener, config *tls.Config, stop <-chan os.Sig
 	return pinSession{}, errors.New("pairing window closed; restart receiver for a fresh PIN")
 }
 
-// TOC1 || uint64 sequence || 4 x int16 axes || uint16 buttons || HMAC-SHA256.
+// TOC2 adds one authenticated slot byte after the TOC1 button mask.
 // Only the session key, not the PIN, authenticates these packets. Input is
 // authenticated, not encrypted. No wrap or zero sequence is accepted.
-func decodePIN(packet []byte, key [32]byte) (uint64, state, bool) {
-	if len(packet) != pinPacketSize || string(packet[:4]) != pinInputMagic {
+func decodePIN(packet []byte, key [32]byte, mobile bool) (uint64, state, bool) {
+	size, magic := pinPacketSize, pinInputMagic
+	if mobile {
+		size, magic = mobilePacketSize, "TOC2"
+	}
+	if len(packet) != size || string(packet[:4]) != magic {
 		return 0, state{}, false
 	}
 	mac := hmac.New(sha256.New, key[:])
-	mac.Write(packet[:pinBodySize])
-	if !hmac.Equal(packet[pinBodySize:], mac.Sum(nil)) {
+	body := size - sha256.Size
+	mac.Write(packet[:body])
+	if !hmac.Equal(packet[body:], mac.Sum(nil)) {
 		return 0, state{}, false
 	}
 	seq := binary.BigEndian.Uint64(packet[4:12])
@@ -148,6 +158,10 @@ func decodePIN(packet []byte, key [32]byte) (uint64, state, bool) {
 		next.axes[i] = int32(int16(binary.BigEndian.Uint16(packet[12+2*i:])))
 	}
 	next.buttons = binary.BigEndian.Uint16(packet[20:22])
+	if mobile {
+		next.slot = packet[22]
+		return seq, next, seq != 0 && next.slot <= 10
+	}
 	return seq, next, seq != 0 && next.buttons&^7 == 0
 }
 
@@ -166,6 +180,7 @@ func encodePINACK(seq uint64, key [32]byte) []byte {
 // neutral and fixes the source port; later packets need a strictly increasing
 // sequence from the same session IP and port.
 type pinReceiver struct {
+	mobile  bool
 	session pinSession
 	peer    *net.UDPAddr
 	seq     uint64
@@ -179,7 +194,7 @@ func (r *pinReceiver) accept(from *net.UDPAddr, packet []byte, now time.Time) (s
 	if r.peer != nil && r.peer.Port != from.Port {
 		return state{}, 0, false
 	}
-	seq, next, ok := decodePIN(packet, r.session.key)
+	seq, next, ok := decodePIN(packet, r.session.key, r.mobile)
 	if !ok || seq <= r.seq {
 		return state{}, 0, false
 	}

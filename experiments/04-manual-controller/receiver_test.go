@@ -164,3 +164,126 @@ func TestFailedShutdownIsBounded(t *testing.T) {
 		checkFullNeutral(t, d.writes[2])
 	}
 }
+
+func TestMobileControlsAndRelease(t *testing.T) {
+	pad, keyboard := new(fakeDevice), new(fakeDevice)
+	g := gamepad{out: pad, keyboard: keyboard}
+	held := state{buttons: 0xffff, slot: 10, axes: [4]int32{1, 2, 3, 4}}
+	for _, next := range []state{held, held, {buttons: 0xffff, slot: 1, axes: held.axes}, {}, {}} {
+		if err := g.apply(next); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(pad.writes) != 2 || len(keyboard.writes) != 3 {
+		t.Fatal("duplicate output")
+	}
+	padEvents := []event{{Type: 3, Code: 0, Value: 1}, {Type: 3, Code: 1, Value: 2}, {Type: 3, Code: 3, Value: 3}, {Type: 3, Code: 4, Value: 4}, {Type: 3, Code: 2, Value: 255}, {Type: 3, Code: 5, Value: 255}}
+	for _, code := range []uint16{0x134, 0x130, 0x131, 0x133, 0x13d, 0x13e, 0x13b, 0x13a} {
+		padEvents = append(padEvents, event{Type: 1, Code: code, Value: 1})
+	}
+	checkFrame(t, pad.writes[0], padEvents...)
+	for i := range padEvents {
+		padEvents[i].Value = 0
+	}
+	checkFrame(t, pad.writes[1], padEvents...)
+	var keyEvents []event
+	for _, code := range []uint16{18, 35, 36, 48, 13, 12, 11} {
+		keyEvents = append(keyEvents, event{Type: 1, Code: code, Value: 1})
+	}
+	checkFrame(t, keyboard.writes[0], keyEvents...)
+	checkFrame(t, keyboard.writes[1], event{Type: 1, Code: 11}, event{Type: 1, Code: 2, Value: 1})
+	for i := range keyEvents {
+		keyEvents[i].Value = 0
+	}
+	keyEvents[6].Code = 2
+	checkFrame(t, keyboard.writes[2], keyEvents...)
+}
+
+func TestTopRowAndLegacyIsolation(t *testing.T) {
+	pad, keyboard := new(fakeDevice), new(fakeDevice)
+	g := gamepad{out: pad}
+	for _, bad := range []state{{slot: 1}, {buttons: 8}, {buttons: 0x400}} {
+		if g.apply(bad) == nil {
+			t.Fatal("extended output without keyboard")
+		}
+	}
+	g.keyboard = keyboard
+	if g.apply(state{slot: 11}) == nil {
+		t.Fatal("unknown slot")
+	}
+	for i := 1; i <= 10; i++ {
+		if err := g.apply(state{slot: byte(i)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := g.shutdown(); err != nil {
+			t.Fatal(err)
+		}
+		checkFrame(t, keyboard.writes[2*i-2], event{Type: 1, Code: uint16(i + 1), Value: 1})
+		checkFrame(t, keyboard.writes[2*i-1], event{Type: 1, Code: uint16(i + 1)})
+	}
+	if len(pad.writes) != 0 {
+		t.Fatal("keyboard-only input changed gamepad")
+	}
+}
+
+func TestMobilePartialFailureNeutralizesBoth(t *testing.T) {
+	for _, padFails := range []bool{false, true} {
+		pad, keyboard := new(fakeDevice), new(fakeDevice)
+		g := gamepad{out: pad, keyboard: keyboard}
+		if err := g.apply(state{slot: 9, buttons: 0xffff}); err != nil {
+			t.Fatal(err)
+		}
+		broken := keyboard
+		if padFails {
+			broken = pad
+		}
+		broken.fail = func(call, size int) (int, error) { return 1, nil }
+		if err := g.shutdown(); !errors.Is(err, io.ErrShortWrite) || !g.uncertain {
+			t.Fatal(err)
+		}
+		for device, size := range map[*fakeDevice]int{pad: 15, keyboard: 17} {
+			if len(device.writes) != 3 {
+				t.Fatal("cleanup attempts", len(device.writes))
+			}
+			last := device.writes[2]
+			if len(last) != size || last[size-1] != (event{}) {
+				t.Fatal("missing full release")
+			}
+			for _, e := range last {
+				if e.Value != 0 {
+					t.Fatal(e)
+				}
+			}
+		}
+	}
+}
+
+func TestPartialKeyboardPressAfterGamepadWrite(t *testing.T) {
+	pad := new(fakeDevice)
+	keyboard := &fakeDevice{fail: func(call, size int) (int, error) {
+		if call == 1 {
+			return 24, nil
+		}
+		return size, nil
+	}}
+	g := gamepad{out: pad, keyboard: keyboard}
+	if err := g.apply(state{buttons: 3, slot: 10}); !errors.Is(err, io.ErrShortWrite) || !g.uncertain || g.current != (state{}) {
+		t.Fatal("partial frame committed", err)
+	}
+	if err := g.shutdown(); err != nil || g.uncertain {
+		t.Fatal(err)
+	}
+	if err := g.shutdown(); err != nil {
+		t.Fatal(err)
+	}
+	for device, size := range map[*fakeDevice]int{pad: 15, keyboard: 17} {
+		if len(device.writes) != 2 || len(device.writes[1]) != size {
+			t.Fatal("expected a single full neutral frame")
+		}
+		for _, e := range device.writes[1] {
+			if e.Value != 0 {
+				t.Fatal(e)
+			}
+		}
+	}
+}

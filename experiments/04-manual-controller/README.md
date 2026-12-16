@@ -1,14 +1,20 @@
 # Experiment 04: manual touchscreen controller
 
-> Default experimental mode: see [PIN pairing](../../docs/pairing.md#implemented-experimental-candidate-pinned-tls--pin) for the new default TLS PIN flow, 54-byte authenticated wire format and authenticated 44-byte UDP ACK with disconnect detection. The 30-byte format and token instructions below describe explicit legacy mode. The PIN mode is integrated into main; positive hardware smoke tests passed. Negative and extended hardware regressions remain pending.
+> Phase 3.2 adds an opt-in keyboard alongside the gamepad for the [expanded mobile layout](../../docs/design/README.md#phase-32-preview). Read the [pairing and compatibility rules](../../docs/pairing.md#phase-32-compatibility) before testing. Only the earlier layout has maintainer approval on hardware.
 
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
-The default Android layout has two multitouch sticks (MOVE and AIM + USE), a double chevron for JUMP above and outside the right stick, and a satchel for BAG at the upper left. A turquoise ring indicates contact. An amber ring on AIM indicates local USE input. Select **Use classic control layout** before connecting to restore the previous layout for that session. Both layouts work with the same connection options. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
+The default Android layout has two multitouch sticks (MOVE and AIM + USE), a double chevron for JUMP above and outside the right stick, and a satchel for BAG at the upper left. A turquoise ring indicates contact. An amber ring on AIM indicates local USE input. Select **Use classic control layout** before connecting to restore the previous layout for that session. The classic layout uses the original gamepad-only receiver. Legacy token mode retains only the Phase 3.1 or classic controls. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 
 ## Wire format
 
-The default PIN mode uses 54-byte authenticated input and 44-byte ACK datagrams; see [the PIN protocol](../../docs/pairing.md#protocol). The following table describes explicit legacy mode only.
+| Android selection | Receiver option | Input | Output |
+| --- | --- | --- | --- |
+| Mobile PIN | `-mobile` | 55-byte TOC2 | Gamepad and restricted keyboard |
+| Classic PIN | No additional flag | 54-byte TOC1 | Gamepad |
+| Explicit legacy token | `-legacy-token` | 30-byte prototype | Gamepad |
+
+Both PIN modes use the same TLS credentials and 44-byte authenticated ACK. See [pairing](../../docs/pairing.md#protocol) for the exact layouts. The following table describes explicit legacy mode only.
 
 UDP port 45678; 30 bytes, network byte order:
 
@@ -48,6 +54,12 @@ Verify that effective firewall policy restricts UDP 45678 to the intended truste
 
 This prototype requires access to uinput. Legacy mode uses an unencrypted token; PIN mode uses authenticated, unencrypted UDP. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
 
+## Phase 3.2 input handling
+
+With `-mobile`, a successful PIN exchange enables a second [uinput device](https://docs.kernel.org/input/uinput.html) with only 16 permitted keys. The Go receiver compares held states and writes changes in one frame per device. There is no atomic commit across two devices. A failed write stops the session and forces a full release attempt on both. The watchdog, shutdown path and Android pointer reset cover the keyboard as well as the gamepad. Key events can reach another application if PC focus changes.
+
+The existing bounded queue now tracks hotbar edges alongside button changes. The [shared mobile vector](testdata/mobile-state.hex) uses a synthetic 32-byte key counting from 0 to 31, sequence `0102030405060708` (hex), axes −32768, 32767, −1 and 4660, all 16 bits set and slot 10.
+
 ## Phase 2 input handling
 
 - The sender queues up to 32 button-mask changes in order. Each completed transition carries its original axes. The current mask uses the latest axes. Pending changes drain without the 8 ms idle wait. A reset discards queued inputs and sends neutral before any new gesture.
@@ -55,7 +67,7 @@ This prototype requires access to uinput. Legacy mode uses an unencrypted token;
 - The Go receiver submits changed axes and buttons in one write ending in one SYN_REPORT. Unchanged snapshots produce no events. A failed or short write terminates the session and triggers a best-effort full neutral frame before device destruction. A persistent output error can prevent delivery of the release.
 - The wire format, trigger mappings and 20% / 15% AIM + USE thresholds are unchanged. Both test suites use [the same synthetic 30-byte vector](testdata/manual-state.hex).
 
-Run the local tests from the repository root. No phone, listener or uinput access is required. JUnit is used only by the Android JVM tests.
+Run the local tests from the repository root. The TLS tests use a temporary loopback listener. No phone or uinput access is required. JUnit is used only by the Android JVM tests.
 
 ```sh
 (cd experiments/04-manual-controller && go test receiver.go pairing.go receiver_test.go pairing_test.go && go vet receiver.go pairing.go receiver_test.go pairing_test.go)

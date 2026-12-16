@@ -2,6 +2,40 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Phase 3.2 Mobile Experience (2026-12-16)
+
+Codex owns the local candidate on `feature/mobile-experience` based on approved commit `4cc8644`, also verified as the remote branch head. The maintainer subsequently authorized the Galaxy A34 test with temporary network isolation. The implementation remains uncommitted. Preserve the personal untracked `opencode.json`. The ten private reference JPEGs stayed outside the project.
+
+- Android `PadLayout`, `PadInput`, `MobilePad`, `MainActivity` and original drawable resources implement the [expanded layout](docs/design/README.md#phase-32-preview). The preview uses compiled geometry and project artwork. The Phase 3.1 approval remains the baseline.
+- `InputBuffer` queues slot transitions alongside button edges. `PinPairing.kt` and Go `pairing.go` distinguish [mobile PIN](docs/pairing.md#phase-32-compatibility) from classic before delivering a session key. The mobile packet adds one byte. The classic PIN and manual token formats remain separate. `receiver.go` creates a restricted keyboard after successful mobile pairing only. No new dependencies.
+- Level 3 independent read-only review covered transport, ownership, mixed output and failure cleanup. The review identified UDP truncation at the ACK receive boundary and a missing partial keyboard press test. Android now receives one extra byte to reject oversized ACKs. A simulated short keyboard write after a successful gamepad write verifies forced neutral frames on both devices. Focused reinspection found no outstanding blocker.
+- Keep the [future requirements](docs/design/README.md#future-improvements) separate from implemented controls. Prioritize gameplay, ergonomics and feedback. Extend TOCP only to meet a concrete application need.
+
+Local verification used Go 1.27.5, JDK 25, Gradle 9.3.1 and SDK 36. Commands ran from the repository root.
+
+```sh
+(
+  cd experiments/04-manual-controller
+  files="receiver.go pairing.go receiver_test.go pairing_test.go"
+  gofmt -l $files
+  go vet $files
+  go test -count=1 -v $files
+  go test -race -gcflags=all=-d=checkptr=2 -count=1 $files
+  go build -o ../../build/toc-manual receiver.go pairing.go
+)
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon --rerun-tasks :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --continue)
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+git diff --check
+```
+
+All checks passed. No gofmt differences. Go passed 18 tests including loopback, simulated output and race/checkptr. Android passed 31 tests with no skips (13 buffer, 6 pointer and action, 5 geometry, 7 pairing). Both suites use `testdata/mobile-state.hex`. Gradle executed 49 tasks in 51 seconds. Lint reported 0 errors and 10 warnings. The signed debug APK SHA-256 was `097c0ae51febc2fd797afe4cc4ca0ba537f5f877926bf570f00d6e8c2c913602`.
+
+**Partially validated on the Galaxy A34. Phase 3.2 remains open.** The maintainer approved the overall design, direct selection of all ten slots, full map, minimap and inventory opening. The stick navigates inventory and pressing grapple works. Potion and buff effects remain unverified.
+
+The [closed session](docs/validation.md#phase-32-galaxy-a34-trial) recorded 4,393 gamepad and 88 keyboard reports. All observed presses had releases, the final state was neutral and no SYN_DROPPED occurred. The slot trace covered only 1, 2, 3, 5, 9 and 10. Simultaneous LT and RT was not observed. The temporary firewall table and virtual devices were removed, both ports were free and ADB was disconnected.
+
+Next, use the [maintainer feedback](docs/design/README.md#phase-32-device-feedback) for a horizontal 1–10 hotbar, smaller controls and smaller zoom buttons near the bottom. Inventory still needs left- and right-click equivalents. Drag aiming for grapple, pause and settings remain pending. This checkpoint records feedback only.
+
 ## Phase 3.1 Mobile Experience (2026-12-16)
 
 **Approved by the maintainer on the Galaxy A34.** The [test record](docs/validation.md#phase-31-mobile-experience-2026-12-16) covers visual and functional approval of the existing controls, their placement and initial ergonomics. The [Android screenshot](docs/design/previews/terramobile.png) is an unchanged copy of the maintainer's capture.

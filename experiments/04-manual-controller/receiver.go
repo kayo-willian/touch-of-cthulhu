@@ -81,6 +81,7 @@ const (
 type state struct {
 	axes    [4]int32
 	buttons uint16
+	slot    byte
 }
 
 const (
@@ -112,57 +113,98 @@ func decode(packet []byte, token [16]byte) (uint32, state, bool) {
 
 type gamepad struct {
 	out       io.Writer
+	keyboard  io.Writer
 	current   state
 	uncertain bool
 }
 
-// A failed write can apply an arbitrary prefix, including presses absent from
-// current. Never continue gameplay from an uncertain device state.
-func (g *gamepad) apply(next state) error {
-	var frame [8]event // four axes, two triggers, Y and SYN_REPORT
-	n := 0
-	for i, code := range [...]uint16{absX, absY, absRX, absRY} {
-		if g.uncertain || g.current.axes[i] != next.axes[i] {
-			frame[n] = event{Type: evAbs, Code: code, Value: next.axes[i]}
-			n++
-		}
+// Bits 0..9 are gamepad actions. Bits 10..15 are the only letter and
+// zoom keys allowed on the separate keyboard. Slot 1..10 uses KEY_1..KEY_0.
+var padButtons = [...]struct {
+	kind, code uint16
+	on         int32
+}{
+	{evAbs, absZ, 255}, {evAbs, absRZ, 255}, {evKey, btnWest, 1},
+	{evKey, 0x130, 1}, {evKey, 0x131, 1}, {evKey, 0x133, 1}, // A, B, X
+	{evKey, 0x13d, 1}, {evKey, 0x13e, 1}, // stick clicks
+	{evKey, 0x13b, 1}, {evKey, 0x13a, 1}, // Start, Back
+}
+var keyboardKeys = [...]uint16{18, 35, 36, 48, 13, 12, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
+
+func (s state) keys() uint16 {
+	mask := s.buttons >> 10
+	if s.slot != 0 {
+		mask |= 1 << (5 + s.slot)
 	}
-	for _, b := range [...]struct {
-		mask, kind, code uint16
-		on               int32
-	}{
-		{1, evAbs, absZ, 255},
-		{2, evAbs, absRZ, 255},
-		{4, evKey, btnWest, 1},
-	} {
-		if g.uncertain || g.current.buttons&b.mask != next.buttons&b.mask {
-			frame[n] = event{Type: b.kind, Code: b.code}
-			if next.buttons&b.mask != 0 {
-				frame[n].Value = b.on
-			}
-			n++
-		}
-	}
-	if n == 0 {
+	return mask
+}
+
+// One write per changed device, including its own SYN_REPORT.
+func writeFrame(out io.Writer, frame []event) error {
+	if len(frame) == 0 {
 		return nil
 	}
-	// The final zero event is EV_SYN / SYN_REPORT. Submit the entire frame
-	// in one write and never retry a suffix at an unknown event boundary.
-	data, err := binary.Append(nil, binary.LittleEndian, frame[:n+1])
+	data, err := binary.Append(nil, binary.LittleEndian, append(frame, event{}))
 	if err != nil {
 		return err
 	}
-	written, err := g.out.Write(data)
+	written, err := out.Write(data)
 	if err == nil && written != len(data) {
 		err = io.ErrShortWrite
 	}
 	if err != nil {
-		g.uncertain = true
-		return fmt.Errorf("gamepad frame (%d/%d bytes): %w", written, len(data), err)
+		return fmt.Errorf("input frame (%d/%d bytes): %w", written, len(data), err)
 	}
-	g.current = next
-	g.uncertain = false
 	return nil
+}
+
+// A partial write may have applied any prefix. On failure, exit and force
+// both devices neutral even if the other device failed during cleanup.
+func (g *gamepad) apply(next state) error {
+	if next.slot > 10 || (g.keyboard == nil && (next.buttons&^7 != 0 || next.slot != 0)) {
+		return errors.New("unsupported controls for output mode")
+	}
+	var pad [4 + len(padButtons) + 1]event
+	frame := pad[:0]
+	for i, code := range [...]uint16{absX, absY, absRX, absRY} {
+		if g.uncertain || g.current.axes[i] != next.axes[i] {
+			frame = append(frame, event{Type: evAbs, Code: code, Value: next.axes[i]})
+		}
+	}
+	for i, b := range padButtons {
+		if g.keyboard == nil && i >= 3 {
+			break
+		}
+		mask := uint16(1 << i)
+		if g.uncertain || (g.current.buttons^next.buttons)&mask != 0 {
+			e := event{Type: b.kind, Code: b.code}
+			if next.buttons&mask != 0 {
+				e.Value = b.on
+			}
+			frame = append(frame, e)
+		}
+	}
+	err := writeFrame(g.out, frame)
+	if g.keyboard != nil && (err == nil || next == (state{})) {
+		before, after := g.current.keys(), next.keys()
+		var keys [len(keyboardKeys) + 1]event
+		changes := keys[:0]
+		// Release the old digit before pressing a new one in either direction.
+		for _, value := range []int32{0, 1} {
+			for i, code := range keyboardKeys {
+				mask := uint16(1 << i)
+				if (g.uncertain || (before^after)&mask != 0) && (after&mask != 0) == (value == 1) {
+					changes = append(changes, event{Type: evKey, Code: code, Value: value})
+				}
+			}
+		}
+		err = errors.Join(err, writeFrame(g.keyboard, changes))
+	}
+	g.uncertain = err != nil
+	if err == nil {
+		g.current = next
+	}
+	return err
 }
 
 // Run before UI_DEV_DESTROY on every exit. If even a normal release fails,
@@ -176,15 +218,36 @@ func (g *gamepad) shutdown() error {
 	return err
 }
 
+func setupKeyboard(f *os.File) error {
+	if err := ioctl(f, uiSetEvBit, evKey); err != nil {
+		return err
+	}
+	for _, code := range keyboardKeys {
+		if err := ioctl(f, uiSetKeyBit, uintptr(code)); err != nil {
+			return err
+		}
+	}
+	s := setup{Bus: 0x06, Version: 1} // BUS_VIRTUAL
+	copy(s.Name[:], "Touch of Cthulhu Keyboard")
+	if err := ioctlSetup(f, uiDevSetup, &s); err != nil {
+		return err
+	}
+	return ioctl(f, uiDevCreate, 0)
+}
+
 func run() (result error) {
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		return fmt.Errorf("this prototype targets Linux amd64")
 	}
 	addr := flag.String("listen", "", "local IPv4 address")
+	mobile := flag.Bool("mobile", false, "enable Phase 3.2 PIN controls and restricted virtual keyboard")
 	legacy := flag.Bool("legacy-token", false, "explicitly enable the insecure historical token mode")
 	certPath := flag.String("cert", "", "trusted receiver TLS certificate (PEM)")
 	keyPath := flag.String("key", "", "receiver TLS private key (PEM)")
 	flag.Parse()
+	if *legacy && *mobile {
+		return errors.New("-mobile requires PIN pairing")
+	}
 	if *legacy && (*certPath != "" || *keyPath != "") {
 		return fmt.Errorf("legacy mode cannot be combined with TLS settings")
 	}
@@ -265,10 +328,17 @@ func run() (result error) {
 		return err
 	}
 	pad := gamepad{out: f}
+	var keyboard *os.File
 	defer func() {
 		neutralErr := pad.shutdown()
 		destroyErr := control(uiDevDestroy, 0)
 		result = errors.Join(result, neutralErr, destroyErr)
+		if keyboard != nil {
+			if pad.keyboard != nil {
+				result = errors.Join(result, ioctl(keyboard, uiDevDestroy, 0))
+			}
+			result = errors.Join(result, keyboard.Close())
+		}
 	}()
 	var pin *pinReceiver
 	var last time.Time
@@ -276,12 +346,22 @@ func run() (result error) {
 		fmt.Printf("Legacy controller ready at %s:45678\nTemporary token: %s\nCtrl+C to stop.\n", ip, hex.EncodeToString(token[:]))
 	} else {
 		fmt.Printf("PIN controller ready at %s:45678 (TCP pairing, UDP input)\n", ip)
-		session, err := awaitPIN(listener, config, stop)
+		session, err := awaitPIN(listener, config, stop, *mobile)
 		listener.Close()
 		if err != nil {
 			return err
 		}
-		pin = &pinReceiver{session: session, last: time.Now()}
+		if *mobile {
+			keyboard, err = os.OpenFile("/dev/uinput", os.O_WRONLY, 0)
+			if err != nil {
+				return err
+			}
+			if err := setupKeyboard(keyboard); err != nil {
+				return err
+			}
+			pad.keyboard = keyboard
+		}
+		pin = &pinReceiver{mobile: *mobile, session: session, last: time.Now()}
 		fmt.Println("PIN accepted; waiting for authenticated UDP input")
 	}
 	var peer *net.UDPAddr

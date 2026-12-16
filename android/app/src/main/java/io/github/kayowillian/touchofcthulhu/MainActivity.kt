@@ -27,8 +27,6 @@ import java.net.SocketTimeoutException
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
-import kotlin.math.hypot
-import kotlin.math.roundToInt
 
 private const val INITIAL_RETRANSMIT_MS = 8L
 
@@ -37,6 +35,7 @@ private class Sender(
     private val token: ByteArray?,
     private val pin: String?,
     private val fingerprint: ByteArray?,
+    val mobile: Boolean,
     private val reportReady: (Sender) -> Unit,
     private val reportError: (Sender, String) -> Unit
 ) {
@@ -87,20 +86,20 @@ private class Sender(
                 pairingSocket = raw
                 try {
                     if (!running) return
-                    pairWithPIN(raw, host, requireNotNull(pin), requireNotNull(fingerprint))
+                    pairWithPIN(raw, host, requireNotNull(pin), requireNotNull(fingerprint), mobile)
                 } finally {
                     pairingSocket = null
                     try { raw.close() } catch (_: IOException) {}
                 }
             } else null
             if (!running) return
-            val encoder = key?.let { PINEncoder(it) }
+            val encoder = key?.let { PINEncoder(it, mobile) }
             val validator = key?.let { PINACKValidator(it) }
             DatagramSocket().use { socket ->
                 socket.connect(address, 45678)
                 if (!running) return
                 socket.soTimeout = 500
-                val bytes = ByteArray(if (token == null) PIN_PACKET_SIZE else PACKET_SIZE)
+                val bytes = ByteArray(encoder?.packetSize ?: PACKET_SIZE)
                 val buffer = ByteBuffer.wrap(bytes)
                 val packet = DatagramPacket(bytes, bytes.size, address, 45678)
                 var seq = 0L
@@ -148,7 +147,8 @@ private class Sender(
     }
 
     private fun receiveLoop(socket: DatagramSocket, validator: PINACKValidator) {
-        val buffer = ByteArray(PIN_ACK_SIZE)
+        // Keep a sentinel byte so UDP truncation cannot hide an oversized ACK.
+        val buffer = ByteArray(PIN_ACK_SIZE + 1)
         val packet = DatagramPacket(buffer, buffer.size)
         try {
             while (running) {
@@ -242,7 +242,7 @@ class MainActivity : Activity() {
             setSingleLine(true)
         }
         val status = TextView(this).apply {
-            text = message ?: "Start the Linux receiver. PIN mode requires a trusted receiver certificate."
+            text = message ?: "PIN requires a trusted certificate. Start the receiver with -mobile for the new layout, without it for classic."
         }
         val connect = Button(this).apply { text = "Pair controller" }
         val classic = CheckBox(this).apply { setText(R.string.classic_layout) }
@@ -284,6 +284,7 @@ class MainActivity : Activity() {
             }
             val token = if (useLegacy) ByteArray(16) { i -> secret.substring(i * 2, i * 2 + 2).toInt(16).toByte() } else null
             val next = Sender(host, token, if (useLegacy) null else secret, fingerprint,
+                mobile = !useLegacy && !classic.isChecked,
                 reportReady = { source ->
                     runOnUiThread {
                         if (sender === source) {
@@ -344,15 +345,9 @@ private class PadView(
     private val classic: Boolean
 ) : View(activity) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val fingers = mutableMapOf<Int, Int>()
-    private val axes = IntArray(4)
-    private var buttons = 0
+    private val input = PadInput()
     private val mobile = if (classic) null else MobilePad(resources)
     private var layout = PadLayout(0, 0, classic)
-
-    // Wire bits remain compatible with experiment 04: jump, use, bag.
-    private val buttonMasks = intArrayOf(1, 4)
-    private val attackMask = 2
 
     init {
         setBackgroundColor(Color.BLACK)
@@ -395,7 +390,7 @@ private class PadView(
     }
 
     private fun updateLayout(w: Int, h: Int) {
-        val next = PadLayout(w, h, classic, paddingLeft, paddingTop, paddingRight, paddingBottom)
+        val next = PadLayout(w, h, classic, paddingLeft, paddingTop, paddingRight, paddingBottom, sender.mobile)
         if (next == layout) return
         layout = next
         reset()
@@ -422,7 +417,7 @@ private class PadView(
     }
 
     private fun emit() {
-        if (!sender.update(PadState(axes[0], axes[1], axes[2], axes[3], buttons))) {
+        if (!sender.update(input.state())) {
             reset()
         } else {
             invalidate()
@@ -430,9 +425,7 @@ private class PadView(
     }
 
     fun reset() {
-        fingers.clear()
-        axes.fill(0)
-        buttons = 0
+        input.reset()
         // MotionEvent times use uptime. Reject events queued before a reset.
         acceptDownFrom = SystemClock.uptimeMillis()
         waitingForDown = true
@@ -452,7 +445,7 @@ private class PadView(
         canvas.translate(layout.offsetX, layout.offsetY)
         canvas.scale(layout.scale, layout.scale)
         if (mobile != null) {
-            mobile.draw(canvas, layout, axes, fingers.values, buttons and attackMask != 0)
+            mobile.draw(canvas, layout, input)
         } else {
             drawClassic(canvas)
         }
@@ -460,6 +453,7 @@ private class PadView(
     }
 
     private fun drawClassic(canvas: Canvas) {
+        val axes = input.axes
         for (i in 0..1) {
             val (x, y) = layout.controls[i]
             circle(canvas, x, y, 100f, 0xff20252c.toInt())
@@ -468,12 +462,12 @@ private class PadView(
             paint.strokeWidth = 2f
             canvas.drawCircle(x, y, 100f, paint)
             circle(canvas, x + axes[i * 2] / 32767f * 70, y + axes[i * 2 + 1] / 32767f * 70, 30f,
-                if (i == 1 && buttons and attackMask != 0) 0xff4d79a5.toInt() else 0xff8996a7.toInt())
+                if (i == 1 && input.using) 0xff4d79a5.toInt() else 0xff8996a7.toInt())
         }
         val labels = arrayOf("JUMP", "BAG")
         for (i in labels.indices) {
             val (x, y) = layout.controls[i + 2]
-            circle(canvas, x, y, 41f, if (buttons and buttonMasks[i] != 0) 0xff4d79a5.toInt() else 0xff303640.toInt())
+            circle(canvas, x, y, 41f, if (layout.controls[i + 2] in input.held) 0xff4d79a5.toInt() else 0xff303640.toInt())
             paint.color = Color.WHITE
             paint.textSize = 15f
             paint.textAlign = Paint.Align.CENTER
@@ -487,34 +481,6 @@ private class PadView(
         canvas.drawText("UDP test • look at the PC", 400f, 24f, paint)
     }
 
-    private fun update(role: Int, x: Float, y: Float) {
-        if (role >= 2) {
-            buttons = buttons or buttonMasks[role - 2]
-            return
-        }
-        val (cx, cy) = layout.controls[role]
-        val dx = x - cx
-        val dy = y - cy
-        val magnitude = hypot(dx, dy)
-        val divisor = maxOf(70f, magnitude)
-        axes[role * 2] = (dx / divisor * 32767f).roundToInt()
-        axes[role * 2 + 1] = (dy / divisor * 32767f).roundToInt()
-        if (role == 1) {
-            val attacking = buttons and attackMask != 0
-            val active = useActive(magnitude, attacking)
-            buttons = if (active) buttons or attackMask else buttons and attackMask.inv()
-        }
-    }
-
-    private fun release(id: Int) {
-        val role = fingers.remove(id) ?: return
-        if (role < 2) {
-            axes[role * 2] = 0
-            axes[role * 2 + 1] = 0
-            if (role == 1) buttons = buttons and attackMask.inv()
-        } else buttons = buttons and buttonMasks[role - 2].inv()
-    }
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (layout.scale <= 0f) return true
         if (waitingForDown) {
@@ -526,18 +492,14 @@ private class PadView(
         fun y(i: Int) = (event.getY(i) - layout.offsetY) / layout.scale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                val id = event.getPointerId(index)
-                layout.hit(x(index), y(index), fingers.values)?.let { role ->
-                    fingers[id] = role
-                    update(role, x(index), y(index))
-                }
+                input.down(layout, event.getPointerId(index), x(index), y(index))
             }
             MotionEvent.ACTION_MOVE -> {
                 for (i in 0 until event.pointerCount) {
-                    fingers[event.getPointerId(i)]?.let { update(it, x(i), y(i)) }
+                    input.move(event.getPointerId(i), x(i), y(i))
                 }
             }
-            MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> release(event.getPointerId(index))
+            MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> input.release(event.getPointerId(index))
             MotionEvent.ACTION_CANCEL -> { reset(); return true }
         }
         emit()

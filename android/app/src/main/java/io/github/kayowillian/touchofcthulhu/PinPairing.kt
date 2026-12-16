@@ -22,14 +22,14 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 internal const val PIN_PACKET_SIZE = 54
-internal const val PIN_BODY_SIZE = 22
+internal const val MOBILE_PACKET_SIZE = 55
 internal const val PIN_ACK_SIZE = 44
 internal const val PIN_ACK_BODY_SIZE = 12
 internal const val ACK_TIMEOUT_MS = 2000L
 internal const val INITIAL_ACK_TIMEOUT_MS = 5000L
 private const val TLS13_MESSAGE = "Pairing requires Android 10 (API 29) or newer for TLS 1.3"
 private const val UNTRUSTED_CERTIFICATE = "Receiver certificate or fingerprint not trusted"
-private const val PIN_REJECTED = "PIN rejected"
+private const val PIN_REJECTED = "PIN rejected. Check the PIN and receiver mode (-mobile for the new layout)."
 private const val RECEIVER_UNREACHABLE = "Receiver unreachable"
 
 internal class PairingException(message: String) : IOException(message)
@@ -95,7 +95,7 @@ private fun Throwable.hasCause(type: Class<out Throwable>): Boolean {
     return false
 }
 
-internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: ByteArray): ByteArray {
+internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: ByteArray, mobile: Boolean): ByteArray {
     require(validPIN(pin))
     if (Build.VERSION.SDK_INT < 29) throw PairingException(TLS13_MESSAGE)
     val trust = ReceiverTrust(fingerprint)
@@ -138,7 +138,8 @@ internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: By
         }
         try {
             val output = tls.outputStream
-            output.write(("TCP1" + pin).toByteArray(Charsets.US_ASCII))
+            val prefix = if (mobile) "TCP2" else "TCP1"
+            output.write((prefix + pin).toByteArray(Charsets.US_ASCII))
             output.flush()
             val input = DataInputStream(tls.inputStream)
             if (input.readUnsignedByte() != 1) throw PairingException(PIN_REJECTED)
@@ -155,7 +156,9 @@ internal fun pairWithPIN(raw: Socket, host: String, pin: String, fingerprint: By
 }
 
 // Own one encoder per sender thread. Java Mac resets after doFinal.
-internal class PINEncoder(key: ByteArray) {
+internal class PINEncoder(key: ByteArray, private val mobile: Boolean = false) {
+    val packetSize = if (mobile) MOBILE_PACKET_SIZE else PIN_PACKET_SIZE
+    private val magic = (if (mobile) "TOC2" else "TOC1").toByteArray(Charsets.US_ASCII)
     private val mac = Mac.getInstance("HmacSHA256").apply {
         require(key.size == 32)
         init(SecretKeySpec(key, "HmacSHA256"))
@@ -163,17 +166,20 @@ internal class PINEncoder(key: ByteArray) {
 
     fun encode(buffer: ByteBuffer, sequence: Long, state: PadState) {
         require(sequence > 0 && buffer.hasArray() && buffer.arrayOffset() == 0 &&
-            buffer.capacity() == PIN_PACKET_SIZE)
+            buffer.capacity() == packetSize)
+        require(state.buttons in 0..0xffff && state.slot in 0..10)
+        require(mobile || (state.buttons <= 7 && state.slot == 0))
         buffer.clear()
         buffer.order(ByteOrder.BIG_ENDIAN)
-        buffer.put(byteArrayOf(84, 79, 67, 49)) // TOC1
+        buffer.put(magic)
         buffer.putLong(sequence)
         buffer.putShort(state.lx.toShort())
         buffer.putShort(state.ly.toShort())
         buffer.putShort(state.rx.toShort())
         buffer.putShort(state.ry.toShort())
         buffer.putShort(state.buttons.toShort())
-        mac.update(buffer.array(), 0, PIN_BODY_SIZE)
+        if (mobile) buffer.put(state.slot.toByte())
+        mac.update(buffer.array(), 0, buffer.position())
         buffer.put(mac.doFinal())
     }
 }

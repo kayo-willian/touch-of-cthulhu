@@ -136,3 +136,53 @@ The existing Go receiver ran without elevated privileges. A temporary nftables c
 After the session, the cleanup routine deleted the temporary table and verified its absence in the nftables table list. The receiver had exited, both ports were free and the virtual gamepad was gone. The wireless ADB connection was disconnected. Restore peer isolation before the next live test.
 
 Approval covers the current mobile layout and existing controls. Sustained two-thumb flight and combat, long sessions and other screen sizes still need separate evaluation. BAG toggles the inventory. [Navigation and touch selection](design/README.md#future-improvements) remain future work.
+
+## Phase 3.2 binding checks
+
+On 2026-12-16 the installed Terraria input profile selected `Custom`. Read-only inspection confirmed these gameplay bindings. The [control guide](design/README.md#phase-32-preview) shows their positions. The bindings establish what to send. Only an authorized game test can confirm the resulting actions.
+
+| Action | Profile binding | Conflict or limit |
+| --- | --- | --- |
+| Hotbar 1 through 10 | D1–D9, D0 | Top-row digits only. The profile has no equivalent direct gamepad selection. |
+| Grapple | E | The gamepad also maps B to Grapple. The dedicated hook avoids the shared binding. |
+| Mount, lock-on | A, X | In gamepad UI these become confirm and grapple. |
+| Interact / secondary | MouseRight on gamepad B | Shared with grapple. Context and item determine the effect. In gamepad UI, B can close inventory. |
+| Quick Heal, Mana, Buff | H, J, B on keyboard | Keyboard B is distinct from gamepad B. No gamepad shortcuts were present for these three. |
+| Smart Cursor, Smart Select | Left, right stick clicks | Smart Cursor toggle is enabled. The right click on the stick maps to mount in gamepad UI. |
+| Zoom in, out | ViewZoomIn / ViewZoomOut on OemPlus / OemMinus | Test the equals and minus positions under the active keyboard layout. Map zoom has separate Add / Subtract bindings. |
+| Full map, minimap style | Start, Back | MapStyle cycles styles. Back maps to Smart Select in gamepad UI. |
+| Jump, use, inventory | LT, RT, Y | Aim Only suppresses automatic RT. In gamepad UI the triggers navigate the hotbar. |
+
+### Mixed input and test limits
+
+Gamepads were enabled, unfocused gamepad input was disabled and the gamepad cursor was set to invisible. The inspected Steam settings did not establish an effective per-game override. [Steam Input can remap gamepad events](https://partner.steamgames.com/doc/features/steam_controller/legacy_mode?language=english). Confirm the active per-game setting before attributing a conflict to transport.
+
+The restricted keyboard can affect any focused application, including chat. The receiver cannot detect PC focus, menu state or the active input mode. A keyboard shortcut while a stick is held could change input mode or cursor behavior. Actual [device discovery by libinput](https://wayland.freedesktop.org/libinput/doc/latest/device-configuration-via-udev.html) and the delay before a newly created keyboard is usable remain unverified. A mobile ACK alone cannot establish desktop input delivery.
+
+The Phase 3.2 candidate passed 31 Android JVM tests and 18 Go tests, including TLS loopback in both PIN modes, a shared authenticated mobile vector, held-slot edges and simulated short writes. Race, strict pointer checking, vet, formatting, APK assembly and v2 signature verification passed. Lint reported zero errors and ten warnings. These automated checks preceded the separately authorized device trial.
+
+### Phase 3.2 Galaxy A34 trial
+
+**Partially validated on 2026-12-16.** The installed APK matched the local build by SHA-256. The app UID and trusted receiver identity were preserved. The phone paired by PIN with the Go receiver running with `-mobile` under temporary peer isolation.
+
+**Maintainer observations in Terraria.** The maintainer approved the overall design, direct selection of all ten hotbar slots, full map, minimap and inventory opening. The stick navigated the inventory. Picking up and placing items still requires a left-click equivalent. Opening presents and boss bags requires a right-click equivalent in inventory. Pressing grapple worked. Directional drag aiming, pause and settings remain missing. Potion and buff effects remain unverified. See the [layout revisions](design/README.md#phase-32-device-feedback).
+
+**Linux evdev observations.** The monitor counted 4,393 gamepad reports and 88 keyboard reports. Counts below are complete press/release pairs at the virtual devices. They do not measure successful game actions.
+
+| Input | Observed pairs |
+| --- | --- |
+| Hotbar | Slot 1 × 12, 2 × 2, 3 × 1, 5 × 1, 9 × 2, 10 × 2 |
+| Keyboard shortcuts | Grapple 6, heal 1, mana 2, buff 0, zoom out 12, zoom in 3 |
+| Triggers and inventory | LT 16, RT 8, BAG 7 |
+| Other gamepad buttons | Map 4, minimap 5, mount 1, interact 1, lock-on 2 |
+
+The ten-slot result comes from the maintainer. The monitor recorded no pairs for slots 4, 6, 7 or 8. It observed movement with aim, movement with LT and movement with RT, plus aim without RT. It did not record LT and RT together or a slot held during movement, aiming or trigger use. Simultaneous movement, flight and attack remain unverified.
+
+Every observed press had a matching release. The last sample had zero axes and no held keys or buttons. No SYN_DROPPED was reported. This does not establish lossless UDP delivery. The receiver and monitor exited, both virtual devices disappeared, TCP and UDP 45678 were free, the cleanup routine verified removal of the temporary firewall table and ADB was disconnected.
+
+### Next authorized device trial
+
+1. Recheck peer isolation, uinput permissions, the active profile and Steam Input. Use a safe world, close chat and keep Terraria focused.
+2. Verify all ten top-row press/release pairs and visible slot changes. Repeat while moving and aiming. Compare evdev output with the game and check for mode switching.
+3. Check dedicated grapple versus B in context, quick actions, mount, lock-on, both stick clicks, zoom and map styles. Compare Aim Only, combined use and independent use with opposing axes.
+4. Verify short taps, long holds and simultaneous keyboard/gamepad release on Android focus loss, cancellation, disconnect and receiver stop. Recheck the classic layout separately. Inspect cleanup after the session.

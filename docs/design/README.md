@@ -1,5 +1,44 @@
 # Mobile design
 
+## Phase 3.2 device feedback
+
+**Partially validated on the Galaxy A34.** The maintainer approved the general design, direct selection of all ten slots, full map, minimap and inventory opening. The [session record](../validation.md#phase-32-galaxy-a34-trial) separates gameplay observations from virtual device events. Potion and buff effects still need in-game validation.
+
+The preview below shows the tested arrangement. The following revisions are pending.
+
+- Arrange the hotbar in one horizontal row, numbered 1 through 10 from left to right. Keep the direct shortcuts.
+- Reduce the visual size of the controls while keeping comfortable touch targets. Move smaller zoom buttons near the bottom, following the mobile references.
+- Keep analog inventory navigation. Add a left-click equivalent to pick up and place items and a right-click equivalent to open presents, boss bags and other usable items. The current gameplay interaction button does not cover these inventory actions.
+- Preserve press-to-grapple and add directional aiming by dragging the hook control in a later iteration.
+- Add pause and settings controls.
+
+## Phase 3.2 preview
+
+![Two columns of hotbar buttons with action groups around both sticks](previews/phase-3.2.png)
+
+*Desktop rendering using the Android artwork and compiled Kotlin layout at 1170 × 540. This preview assumes zero system insets. The [Phase 3.1 capture](#phase-31-on-android) below is from a real phone.*
+
+The default mobile layout needs PIN pairing with the [matching receiver mode](../pairing.md#phase-32-compatibility). The large sticks, upper-outer jump, satchel, dark field and central hand keep their Phase 3.1 positions on wide screens. In narrow windows the layout scales down as a unit to keep the two groups apart.
+
+| Position | Touch action |
+| --- | --- |
+| Upper left, beside BAG | Slots 1–5 down the first column and 6–10 down the second. Each sends its number-row key, with 0 for slot 10. The highlight lasts only while touched. Lift before choosing another slot. |
+| Outside MOVE, top to bottom | Aim mode, Smart Select (pick), Smart Cursor (spark in brackets) |
+| Inside MOVE, top to bottom | Quick Heal, Quick Mana, Quick Buff |
+| Inside AIM, top to bottom | Grapple, independent Use Item, Lock-on |
+| Outside AIM, top to bottom | Jump, Mount, Interact / Secondary Action (hand) |
+| Upper right, left to right | View zoom out, view zoom in, cycle minimap style, full map |
+
+The gold spark in the crosshair means **Aim + Use**. Tap it to switch to **Aim Only** (teal ring). This changes only how the phone interprets the right stick. In combined mode, USE engages at 20% travel and releases at 15%. The separate use button holds the same trigger in either mode. Releasing one source leaves the other active. A new session starts in combined mode.
+
+The hand sends the profile's gamepad B binding. Terraria decides whether that means interaction, alternate use or grapple. The dedicated hook uses E. Check the [binding conflicts](../validation.md#phase-32-binding-checks) before testing. The pad shows touch feedback and the local aim mode only. It cannot display item contents, availability, cooldowns, active targets or the game's selected slot.
+
+### Reference observations
+
+The maintainer supplied ten private mobile screenshots. Four play views show a two-column, five-row belt, smaller buttons flanking the sticks and different aim faces, item choices, zoom levels and map visibility. An inventory view keeps controls below the grid. A layout view places player storage and chest storage side by side. The remaining four show preset selection, an editor overview and individual movement and aim settings. They expose analog, button and radial types, a size slider and a per-control multitouch option.
+
+The two copies of the approved Phase 3.1 capture matched byte for byte. Its sticks occupy more of the screen than the mobile reference. The prototype keeps that reach and replaces the concept's horizontal belt with the vertical layout. The zoom pair sits beside the maps to keep the lower center clear. No game images, fonts or extracted artwork are part of this design.
+
 ## Phase 3.1 on Android
 
 ![Galaxy A34 screenshot showing the movement stick, aim and use stick, jump chevrons and bag](previews/terramobile.png)
@@ -14,19 +53,17 @@ Select **Use classic control layout** before connecting to use the previous layo
 
 ## Future improvements
 
-These proposals are outside Phase 3.1. Prioritize control design and gameplay. Change TOCP only when an application requirement calls for it.
+The following are design requirements for later phases. Gameplay and control design drive any further TOCP changes.
 
-- Add a settings button.
-- Let players move and resize each control independently in a layout editor.
-- Offer customizable icons with original artwork inspired by Terraria and the Moon Lord. Keep game assets out of the project.
-- Expand the available buttons as their actions become supported.
-- Add inventory navigation, including confirmation and cancellation.
-- Let players select items by touch.
-- Add an interaction for opening and closing chests.
-- Refine thumb reach and contextual actions, especially when moving, flying and aiming together.
+- **Movement and flight.** Offer an opt-in upward swipe and hold on MOVE while preserving horizontal steering and independent right-thumb aim. Keep dedicated jump available. Check sustained flight, platforms, ropes and cancellation.
+- **Multitouch and radials.** Let players enable sliding per control. Define which actions stay held as a finger crosses another target and release all its actions on lift or cancel. Support analog sticks, digital buttons and radial sectors with a neutral center, visible selection and cancel gesture.
+- **Inventory and cursor.** Provide a manual navigation mode with cursor movement, confirm, cancel, item selection and transfer. Suppress accidental attacks and offer an explicit way back to gameplay if the phone and PC diverge. The player must verify the actual item and destination on the PC.
+- **Chests and crafting.** Validate opening and closing a chest, moving between storage and inventory, depositing, withdrawing, choosing a recipe and crafting. Require deliberate confirmation for bulk actions. Keep these separate from the current single interaction binding. Do not guess which panel is open.
+- **Settings and layout editor.** Provide a settings button, named profiles and restoration of the default layout. Select a control to edit it, drag to move, adjust its size independently, choose its action and multitouch behavior, or remove it. Preview safe bounds and overlaps. Support apply, discard and undo without sending gameplay input during editing.
+- **Personalization.** Offer independently drawn cosmic icons inspired by Terraria and the Moon Lord. Refine reach and contextual actions in device trials. Add buttons only after confirming the bindings and their behavior in the intended mode.
 
 ## Concept v1
 
-The maintainer selected the [original AI-generated concept](mobile-layout-v1.png) on 2026-12-15 following the mobile controls research. It guided the dark landscape layout, circular controls and upper-outer jump position. The numbered belt and additional buttons remain conceptual.
+The maintainer selected the [original AI-generated concept](mobile-layout-v1.png) on 2026-12-15 following the mobile controls research. It guided the dark landscape layout, circular controls and upper-outer jump position. The concept includes additional controls beyond the implemented set.
 
 See [mobile controls research](../mobile-controls-research.md), [validation](../validation.md) and [development context](../../CODEX.md).

@@ -30,6 +30,25 @@ class PinPairingTest {
         }
     }
 
+    @Test fun mobilePacketMatchesSharedVectorAndRejectsInvalidSlotsAndModes() {
+        val expected = checkNotNull(javaClass.getResource("/mobile-state.hex")).readText().trim()
+        val key = ByteArray(32) { it.toByte() }
+        val encoder = PINEncoder(key, true)
+        val buffer = ByteBuffer.allocate(encoder.packetSize)
+        val state = PadState(-32768, 32767, -1, 0x1234, 0xffff, 10)
+        encoder.encode(buffer, 0x0102030405060708L, state)
+        assertEquals(expected, buffer.array().joinToString("") { "%02x".format(it.toInt() and 255) })
+        for (bad in listOf(state.copy(slot = 11), state.copy(slot = -1), state.copy(buttons = 65536))) {
+            assertThrows(IllegalArgumentException::class.java) { encoder.encode(buffer, 1, bad) }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            PINEncoder(key).encode(ByteBuffer.allocate(PIN_PACKET_SIZE), 1, state)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            encode(ByteBuffer.allocate(PACKET_SIZE), ByteArray(16), 1, state)
+        }
+    }
+
     @Test fun authenticatedACKMatchesSharedVectorAndRejectsInvalidInput() {
         val hex = javaClass.classLoader!!.getResourceAsStream("pin-ack.hex")!!
             .bufferedReader().use { it.readText().trim() }
