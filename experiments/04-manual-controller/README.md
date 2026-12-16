@@ -1,6 +1,6 @@
 # Experiment 04: manual touchscreen controller
 
-> Phase 3.2 adds an opt-in keyboard alongside the gamepad for the [expanded mobile layout](../../docs/design/README.md#phase-32-preview). Read the [pairing and compatibility rules](../../docs/pairing.md#phase-32-compatibility) before testing. Only the earlier layout has maintainer approval on hardware.
+> Phase 3.3 adds an opt-in virtual mouse alongside the gamepad and restricted keyboard. The maintainer tested the FIGHT/MOUSE interfaces on Android; individual gameplay actions and exact alignment remain open. Read the [pairing and compatibility rules](../../docs/pairing.md#phase-33-mouse-extension).
 
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
@@ -10,11 +10,12 @@ The default Android layout has two multitouch sticks (MOVE and AIM + USE), a dou
 
 | Android selection | Receiver option | Input | Output |
 | --- | --- | --- | --- |
+| Mouse PIN | `-mouse` | 64-byte TOC3 | Gamepad, restricted keyboard and mouse |
 | Mobile PIN | `-mobile` | 55-byte TOC2 | Gamepad and restricted keyboard |
 | Classic PIN | No additional flag | 54-byte TOC1 | Gamepad |
 | Explicit legacy token | `-legacy-token` | 30-byte prototype | Gamepad |
 
-Both PIN modes use the same TLS credentials and 44-byte authenticated ACK. See [pairing](../../docs/pairing.md#protocol) for the exact layouts. The following table describes explicit legacy mode only.
+All three PIN modes use the same TLS credentials and 44-byte authenticated ACK. See [pairing](../../docs/pairing.md#protocol) for the exact layouts. The following table describes explicit legacy mode only.
 
 UDP port 45678; 30 bytes, network byte order:
 
@@ -53,6 +54,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. For legacy regression, explicitly select the app's legacy checkbox, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
 This prototype requires access to uinput. Legacy mode uses an unencrypted token; PIN mode uses authenticated, unencrypted UDP. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
+
+## Phase 3.3 mouse navigation
+
+Compile `build/toc-mouse` and use the [isolated session helper](../../docs/pairing.md#phase-33-local-session-helper). Select **Enable touchpad (-mouse)** on Android. Do not combine `-mouse` with `-mobile`. MOUSE/FIGHT switches locally, with BAG remaining independent. The receiver emits relative motion and left/right buttons through uinput. See [TOC3 format and reliability](../../docs/pairing.md#phase-33-mouse-extension), the [shared vector](testdata/mouse-state.hex) and [device trial](../../docs/validation.md#phase-33-local-navigation-trial). Wheel and directional grapple remain deferred.
 
 ## Phase 3.2 input handling
 

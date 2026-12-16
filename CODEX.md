@@ -2,6 +2,16 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Main integration checkpoint (2026-12-16)
+
+The maintainer published the Phase 3.2 revision and Phase 3.3 implementation, including the Android startup fix, in `da7d57f` (22 files). ChatGPT verified the remote commit and tree, reconciled documentation and prepared this main integration. The earlier three mobile commits were already fast-forwarded into main at `f91cc3f`. Application source is unchanged by this documentation and helper update. Local working tree and device state were not independently inspected during integration.
+
+- The maintainer exercised FIGHT and MOUSE on Galaxy A34 and reported a usable initial gameplay experience. Captures show both modes, not individual in-game item actions. Right-side alignment remains unresolved; prior inset changes did not fix the observed geometry. Keep issues #5–#9 open until focused validation.
+- Public README shows reconstructed layouts using independent tracked artwork. Private theme captures and APKs were not published. The verified source tree contained no APK, private artwork directory, personal OpenCode configuration or certificate/key paths.
+- The public [session helper](experiments/04-manual-controller/session.sh) preserves explicit consent and accepts yes in any case. Bash syntax and confirmation matching were checked; live firewall execution of the revised helper was not performed. The receiver remains unprivileged.
+- Previously reported checks: 42 Android tests, 21 Go tests, race/checkptr, vet, signed builds and real-device startup correction. No fresh Android build, Go suite or gameplay test was run during remote integration.
+- The maintainer authorized consolidation on main and deletion of the feature branch after integration. Verify refs before resuming, fast-forward the local main, preserve personal untracked configuration and ignored artifacts. Next task: reproduce real window and touch geometry, then refine mouse navigation and validate inventory/chests/flight. See the [public backlog](https://github.com/kayo-willian/touch-of-cthulhu/issues).
+
 ## Phase 3.3 startup fix (2026-12-16)
 
 Codex, local feature/mobile-experience at f91cc3f. Android 17 crash history (activity exit-info and Dropbox) confirmed the failure in MainActivity.immersive. Setup now installs its content before requesting the window insets controller. Both controller-mode calls already follow content installation.

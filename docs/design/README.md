@@ -1,5 +1,19 @@
 # Mobile design
 
+## Phase 3.3 device feedback
+
+The maintainer exercised both combat and navigation modes on Galaxy A34 on 2026-12-16. The approved visual direction is preserved. MOUSE/FIGHT is independent of BAG; the phone does not know the actual game state.
+
+![Phase 3.3 combat layout with public artwork](previews/phase-3.3-combat.svg)
+
+![Phase 3.3 mouse navigation layout with public artwork](previews/phase-3.3-mouse.svg)
+
+*Public previews reconstructed from tracked independent resources and current layout formulas, using approximate margins inferred from the 1170 × 540 device captures (37 px left, 42 px top, 67 px right). Not screenshots or measured runtime insets. Background rendering is illustrative. Private reference captures are not distributed.*
+
+The maintainer reported that the touchpad works well enough to play, although it requires some adaptation. Its rectangular surface and the mode switch can be refined later. The latest combat capture still shows roughly the previous inward offset: the jump center is near (1035, 375) rather than the mobile reference (1096, 361); the right stick is near (937, 442) rather than (990, 434). The exact cause remains unconfirmed after the inset revision. Inspect actual window bounds and touch transforms before changing coordinates. See [issue #5](https://github.com/kayo-willian/touch-of-cthulhu/issues/5).
+
+Slide on the touchpad with one finger and press LEFT/RIGHT with another. Hold LEFT while moving to drag. Use FIGHT to return to combat. Mouse sensitivity and individual inventory, chest and item actions still need focused tests.
+
 ## Phase 3.2 device feedback
 
 **Partially validated on the Galaxy A34.** The maintainer approved the general design, direct selection of all ten slots, full map, minimap and inventory opening. The [session record](../validation.md#phase-32-galaxy-a34-trial) separates gameplay observations from virtual device events. Potion and buff effects still need in-game validation.
@@ -64,7 +78,7 @@ The following are design requirements for later phases. Gameplay and control des
 
 - **Movement and flight.** Evaluate the chevron start gesture against an upward swipe and hold. Check sustained flight, platforms, ropes and cancellation.
 - **Multitouch and radials.** Let players enable sliding per control. Define which actions stay held as a finger crosses another target and release all its actions on lift or cancel. Support analog sticks, digital buttons and radial sectors with a neutral center, visible selection and cancel gesture.
-- **Inventory and cursor.** Provide a manual navigation mode with cursor movement, confirm, cancel, item selection and transfer. Suppress accidental attacks and offer an explicit way back to gameplay if the phone and PC diverge. The player must verify the actual item and destination on the PC.
+- **Inventory and cursor.** Refine the implemented manual mouse mode, validate precision, pickup, placement, transfer and cancellation. Preserve explicit FIGHT/MOUSE switching and neutralization. The player must verify the actual item and destination on the PC.
 - **Chests and crafting.** Validate opening and closing a chest, moving between storage and inventory, depositing, withdrawing, choosing a recipe and crafting. Require deliberate confirmation for bulk actions. Keep these separate from the current single interaction binding. Do not guess which panel is open.
 - **Settings and layout editor.** Provide a settings button, named profiles and restoration of the default layout. Select a control to edit it, drag to move, adjust its size independently, choose its action and multitouch behavior, or remove it. Preview safe bounds and overlaps. Support apply, discard and undo without sending gameplay input during editing.
 - **Personalization.** Offer independently drawn cosmic icons inspired by Terraria and the Moon Lord. Refine reach and contextual actions in device trials. Add buttons only after confirming the bindings and their behavior in the intended mode.

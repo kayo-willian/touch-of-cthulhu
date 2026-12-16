@@ -191,7 +191,7 @@ Every observed press had a matching release. The last sample had zero axes and n
 
 ## Phase 3.3 local navigation trial
 
-The maintainer approved the Phase 3.2 visual direction on a Galaxy A34. The updated insets and Phase 3.3 mouse path await device and gameplay validation.
+The maintainer approved the Phase 3.2 visual direction on a Galaxy A34. The initial Phase 3.3 APK failed during startup because setup requested WindowInsetsController before installing its content. Codex corrected the ordering and reported a 491 ms cold launch on Galaxy A34 (Android 17), visible pairing UI, stable foreground process, 42 passing Android tests and no new crash observed. The maintainer subsequently paired and exercised both interfaces, reported the touchpad initially usable, and supplied device captures. The right-side position still feels too far inward; see [device feedback](design/README.md#phase-33-device-feedback). No individual inventory or chest action, simultaneous sustained flight, loss recovery or long-duration session has been independently confirmed in this trial. The following checklist remains open.
 
 1. Check the active Terraria bindings, Steam Input profile and LAN peer isolation first. Use a safe world. The virtual mouse can affect any focused desktop application. Keep Terraria focused and stop the receiver before switching windows.
 2. Pair with **Enable touchpad (-mouse)** and the matching PIN receiver. Check all four edges in immersive landscape, including the camera cutout, transient bars and both rotation directions. Test the ten hotbar slots.

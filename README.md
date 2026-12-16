@@ -39,25 +39,33 @@ The goal is to recreate the familiar mobile control experience on an Android pho
 
 > **Work in progress.** The project is under active development. A functional prototype has been tested on real hardware, but the application is not ready for a stable release.
 
-![Android controller with two thumbsticks, a bag at the upper left and jump above the right stick](docs/design/previews/terramobile.png)
+### Combat mode
 
-*Phase 3.1 screenshot captured on a Galaxy A34. The maintainer [approved the Android interface and existing controls](docs/validation.md#phase-31-mobile-experience-2026-12-16) after hands-on testing.*
+![Phase 3.3 combat layout with ten hotbar slots and two thumbsticks](docs/design/previews/phase-3.3-combat.svg)
+
+### Mouse mode
+
+![Phase 3.3 navigation layout with a relative touchpad and independent mouse buttons](docs/design/previews/phase-3.3-mouse.svg)
+
+*Public-artwork layout previews reconstructed from the current Kotlin geometry and the maintainer's observed screen margins. These are not Android screenshots. See [device feedback](docs/design/README.md#phase-33-device-feedback).*
 
 ## Features
 
 - Native Android touchscreen controls with multitouch support.
 - Character movement, combined aiming and item use, jumping and inventory opening.
-- Local Wi-Fi communication with a virtual gamepad on Linux.
+- Local Wi-Fi communication with a virtual gamepad and optional restricted keyboard and mouse on GNU/Linux.
+- Ten hotbar shortcuts, quick actions, local aim mode and experimental two-thumb flight.
+- Opt-in relative touchpad, independent left/right mouse buttons, held clicks and dragging.
 - Input release safeguards and experimental connection watchdog.
 - Experimental six-digit PIN pairing over pinned TLS 1.3, authenticated UDP input and connection feedback.
 
 The [Phase 3.2 preview](docs/design/README.md#phase-32-preview) adds ten numbered hotbar targets, quick actions, an aim-mode switch and independent item use. The [Galaxy A34 device trial](docs/validation.md#phase-32-galaxy-a34-trial) partially validated the earlier version. The maintainer approved the revised visual design. Functional and ergonomic checks remain open. See the [actual Android screenshot and pending revisions](docs/design/README.md#phase-32-device-feedback).
 
-The experimental [Phase 3.3 touchpad](docs/validation.md#phase-33-local-navigation-trial) requires **Enable touchpad (-mouse)** and the [matching PIN receiver](docs/pairing.md#phase-33-mouse-extension) with `-mouse` alone. It adds a virtual mouse with independent left and right buttons. Output has been tested in simulation. The new layout and in-game interactions await device validation.
+The experimental [Phase 3.3 touchpad](docs/validation.md#phase-33-local-navigation-trial) requires **Enable touchpad (-mouse)** and the [matching PIN receiver](docs/pairing.md#phase-33-mouse-extension) with `-mouse` alone. It adds a virtual mouse with independent left and right buttons. Simulated output tests passed. The maintainer exercised both modes on the Galaxy A34 and reported a usable initial experience. Individual item and chest interactions, alignment and long-duration reliability remain open.
 
 For the new Android default, pair by PIN with the Go receiver's [`-mobile` option](docs/pairing.md#phase-32-compatibility). This enables a restricted virtual keyboard alongside the gamepad. Keep Terraria focused. For gamepad-only PIN testing, select **Use classic control layout** and omit `-mobile`.
 
-[Future design work](docs/design/README.md#future-improvements) focuses on customizable controls, inventory navigation and more comfortable two-thumb play.
+[Future design work](docs/design/README.md#future-improvements) focuses on control alignment, mouse ergonomics, customization, directional grapple and comfortable two-thumb play.
 
 ## Architecture
 
@@ -75,7 +83,7 @@ For the new Android default, pair by PIN with the Go receiver's [`-mobile` optio
 
 The current prototype supports analog axes, button states, sequence tracking and timeout-based input neutralization. The PIN mode uses pinned TLS 1.3 for pairing and per-session HMAC-SHA256 for UDP input and acknowledgments.
 
-Controls, design and gameplay guide development. TOCP will evolve only when the application needs a change.
+The opt-in TCP3/TOC3 extension adds cumulative relative mouse movement and acknowledged button transitions in a 64-byte authenticated UDP snapshot. TCP1/TOC1 and TCP2/TOC2 remain explicit compatibility modes. Gameplay guides further protocol development.
 
 [Experimental protocol](docs/protocol-poc.md) · [Current wire format](experiments/04-manual-controller/README.md#wire-format)
 
@@ -84,6 +92,14 @@ Controls, design and gameplay guide development. TOCP will evolve only when the 
 The prototype has been tested with a Galaxy A34, Fedora and vanilla Terraria. Basic multitouch, movement, jumping, combined aim and use, and inventory toggling have been validated through gameplay. Full two-thumb flight and combat, USB networking and long-duration reliability remain to be validated.
 
 The experimental PIN mode has passed a functional hardware smoke test, including ordinary gameplay and disconnect handling. It requires a trusted certificate fingerprint provisioned out of band; UDP input is authenticated, not encrypted. Explicit legacy plaintext-token mode is also retained. Test only on a trusted local network with effective firewall restrictions for TCP and UDP 45678; do not expose the receiver to the internet.
+
+## Try the experimental build
+
+Build from source using the [Android and receiver instructions](experiments/04-manual-controller/README.md#build-and-test). Provision and verify the receiver identity as described in [pairing](docs/pairing.md). For mouse support, use the [isolated session helper](docs/pairing.md#phase-33-local-session-helper) and enable **Enable touchpad (-mouse)** before pairing. No APK is distributed with this checkpoint.
+
+## Contributing
+
+Independent testing on GNU/Linux and Android, Windows receiver feasibility, gameplay feedback, protocol tests and documentation are welcome. See the [open issues](https://github.com/kayo-willian/touch-of-cthulhu/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Comment before starting overlapping work and read [AGENTS.md](AGENTS.md). Windows and USB networking are exploratory, not supported targets.
 
 ## Documentation
 

@@ -149,3 +149,17 @@ offset   0      4       12         20       22    23     27     31       32
 A session starts with a zero snapshot. The receiver binds the PIN peer and UDP source port, checks strictly increasing sequence numbers and rejects jumps above 4096 counts per axis. A combat snapshot advances the baseline without emitting movement. After 150 ms of silence all outputs release and TCP3 requires a neutral snapshot to rebase. Lift all controls before resuming. An established session expires after two seconds without accepted packets. Fresh pairing replaces the key and counters.
 
 The Android sender preserves the cumulative position of the last transmitted snapshot on cancellation. Pending movement is discarded. Each mouse button change carries its own position. Repeat that snapshot with fresh sequence numbers until an authenticated ACK covers its first sequence. The receiver applies only the difference in position and button state, with movement before buttons in one mouse report. ACK indicates receiver processing only. The existing 32-transition limit, 100 ms queue age and 150 ms UI heartbeat deadline take priority over delivery. A missed deadline cancels pending inputs. Repeated loss can therefore cancel clicks. See the [shared synthetic vector](../experiments/04-manual-controller/testdata/mouse-state.hex) with the mobile vector key and sequence, zero combat fields, totals −17 and 42 and both buttons held.
+
+## Phase 3.3 local session helper
+
+After provisioning the pinned receiver identity and verifying normal-user uinput access, run from the repository root:
+
+```sh
+mkdir -p build
+go build -o build/toc-mouse experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
+bash experiments/04-manual-controller/session.sh
+```
+
+Enter the phone's private LAN IPv4 and inspect the selected interface and PC address. The helper accepts `yes`, `YES` or mixed-case yes; all other responses cancel. It installs a temporary IPv4 nftables input guard for TCP/UDP 45678 on the chosen receiver IP, permits the specified phone/interface, drops other matching traffic and attempts cleanup on exit. Existing firewall drops still apply. Verify the rules and connectivity on a trusted network. Never run the receiver as root or expose it to the internet. Stop with Ctrl+C and verify the temporary table is gone. A forced kill or cleanup failure may require removal of that specific table.
+
+Enable **Enable touchpad (-mouse)** in the Android pairing screen and enter the new PIN. The phone's MOUSE/FIGHT switch changes its local input mode only. No game state is synchronized.

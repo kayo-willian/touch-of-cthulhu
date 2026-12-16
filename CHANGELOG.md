@@ -4,7 +4,19 @@ This development log records completed work, evidence and pending integration. N
 
 ## Unreleased (2026-12-16)
 
-### Phase 3.2 local candidate
+### Phase 3.3 Inventory and World Interaction
+
+- Added explicit FIGHT/MOUSE switching, relative touchpad and independent left/right mouse clicks and holds. BAG remains a separate command; the phone does not read game state.
+- Added opt-in uinput mouse and 64-byte authenticated TOC3 snapshots with cumulative motion, bounded acknowledged button transitions and neutralization. Earlier PIN and legacy formats remain explicit.
+- Corrected Android startup ordering after a real-device WindowInsetsController crash and added a startup smoke test. The subsequent Galaxy A34 trial showed both interfaces and the maintainer reported a usable initial experience. Right-side alignment, detailed inventory actions and sustained combat remain open.
+- Reported checks: 42 Android tests, 21 Go tests, race/checkptr, vet, signed public/private builds and lint (0 errors, 10 warnings). The startup fix was separately tested on the A34. No stable release claim.
+- Consolidated the mobile development history, documented the public contribution backlog and added case-insensitive confirmation to the isolated session helper. Public previews use independent artwork; no APK or private theme was published.
+
+### Phase 3.2 revised mobile candidate
+
+- Reworked the hotbar into descending two-column rows (10/9 through 2/1), added local selection feedback, revised stick geometry and experimental chevron-start flight. The maintainer approved the visual direction. Full combat and exact device positioning remain open.
+
+### Phase 3.2 initial candidate
 
 - Added a [two-column hotbar and expanded controls](docs/design/README.md#phase-32-preview), Aim Only and independent item use. Numbered slots show local touch feedback.
 - Added an opt-in restricted uinput keyboard alongside the gamepad. Mobile PIN uses the `-mobile` receiver flag and one extra authenticated byte. The classic and legacy paths keep their original formats.
