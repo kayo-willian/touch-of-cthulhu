@@ -3,6 +3,8 @@ name: toc-debug
 description: "Investigate a Touch of Cthulhu failure or regression systematically before proposing a fix, especially input, UDP, TLS, Android lifecycle or Linux receiver issues."
 ---
 
+**English** | [Português brasileiro](../../../docs/pt-BR/.agents/skills/toc-debug/SKILL.md)
+
 # Debug with evidence
 
 1. Read AGENTS.md, CODEX.md and the current implementation. Establish expected and observed behavior, exact environment, baseline and a safe reproduction. If reproduction is unavailable, state that.

@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](pt-BR/ai-workflow.md)
+
 # AI-assisted development
 
 Touch of Cthulhu uses a maintainer-led development workflow. AI tools assist development and review; they are not runtime dependencies.

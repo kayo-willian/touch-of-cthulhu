@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](pt-BR/validation.md)
+
 # Initial validation (2026-12-14, local time)
 
 ## Environment

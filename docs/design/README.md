@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](../pt-BR/design/README.md)
+
 # Mobile design
 
 For the released controller, follow the [user guide](../usage.md). Sections below preserve the design history; earlier captures are not screenshots of the final signed APK.

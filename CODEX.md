@@ -1,6 +1,12 @@
+**English** | [Português brasileiro](docs/pt-BR/CODEX.md)
+
 # Touch of Cthulhu | Development context
 
 Last reviewed on 2026-12-17. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
+
+## Brazilian Portuguese documentation (2026-12-17)
+
+Codex prepared Brazilian Portuguese counterparts for all 22 Markdown documents under `docs/pt-BR/` on main at `64af69b`. ChatGPT reviewed the structure, code blocks, links and priority technical passages, correcting terminology. English remains the primary language; translations reuse the original shared assets. The documentation clarifies that installation supports Android 8 while PIN pairing requires Android 10. No code, binary or tag changed. A complete line-by-line linguistic review of historical records was not performed.
 
 ## Post-release documentation and repository presentation (2026-12-17)
 

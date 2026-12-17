@@ -3,6 +3,8 @@ name: toc-implement
 description: "Implement an approved Touch of Cthulhu task with minimal changes, focused tests, and evidence-based completion checks."
 ---
 
+**English** | [Português brasileiro](../../../docs/pt-BR/.agents/skills/toc-implement/SKILL.md)
+
 # Implement and verify
 
 1. Read AGENTS.md and CODEX.md; inspect existing changes and the affected source and callers. Confirm task scope, owner and base before modifying anything.

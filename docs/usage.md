@@ -1,10 +1,12 @@
+**English** | [Português brasileiro](pt-BR/usage.md)
+
 # User guide
 
 Touch of Cthulhu is a touchscreen peripheral, not a mobile port or a screen-streaming client. Keep Terraria visible on the PC. The phone sends input over your local network.
 
 ## Requirements
 
-- Android 8.0 or later (API 26); a landscape-capable phone.
+- Android 10 or later (API 29) for PIN pairing with TLS 1.3; a landscape-capable phone. The APK can be installed on Android 8.0 (API 26) or later, but PIN mode does not work below Android 10.
 - GNU/Linux x86-64, Bash, OpenSSL, iproute2, nftables, sudo and coreutils.
 - Normal-user write access to /dev/uinput. Use your distribution's least-privilege device permission mechanism. Do not run the receiver as root or make the device world-writable.
 - Both devices on a trusted local IPv4 network with effective peer isolation. Wi-Fi was exercised; USB networking is not validated.

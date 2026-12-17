@@ -3,6 +3,8 @@ name: toc-handoff
 description: "Preserve project continuity at a task checkpoint, interruption, agent switch or session end; update CODEX.md and relevant documentation without inventing evidence."
 ---
 
+**English** | [Português brasileiro](../../../docs/pt-BR/.agents/skills/toc-handoff/SKILL.md)
+
 # Transfer work
 
 1. Inspect the actual branch, base/head, status and relevant diff with available tools. Explicitly label any remote-only view or inaccessible local state.

@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](../../docs/pt-BR/experiments/04-manual-controller/README.md)
+
 # Experiment 04: manual touchscreen controller
 
 > Historical record. The [official receiver and installation instructions](../../receiver/README.md) now live in receiver/.

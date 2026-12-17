@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](pt-BR/pairing.md)
+
 # Pairing requirements
 
 Status: experimental PIN mode merged into main on 2026-12-15. The maintainer validated correct PIN, ordinary gameplay and disconnect behavior on Galaxy A34/Fedora. Negative hardware testing remains pending. Original requirements below, followed by the implemented design.

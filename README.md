@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](docs/pt-BR/README.md)
+
 <h1 align="center">
   <img src="assets/branding/toc-logo.png" alt="ToC logo" width="104" align="middle" />
   &nbsp;
@@ -94,7 +96,7 @@ TOCP uses pinned TLS 1.3 over TCP for PIN pairing and HMAC-SHA256-authenticated 
 | [toc-linux-amd64.tar.gz](https://github.com/kayo-willian/touch-of-cthulhu/releases/download/v0.0.1/toc-linux-amd64.tar.gz) | Linux x86-64 receiver and installer |
 | [SHA256SUMS](https://github.com/kayo-willian/touch-of-cthulhu/releases/download/v0.0.1/SHA256SUMS) | Integrity verification |
 
-Android 8.0+ (API 26) and GNU/Linux x86-64. Download all three files to the same directory:
+Android 10+ (API 29) for PIN pairing and GNU/Linux x86-64. The APK supports installation from Android 8.0 (API 26), but PIN mode requires TLS 1.3. Download all three files to the same directory:
 
 ```bash
 sha256sum -c SHA256SUMS

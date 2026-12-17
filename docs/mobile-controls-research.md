@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](pt-BR/mobile-controls-research.md)
+
 # Terraria-inspired touch controls: research and design
 
 Research date: 2026-12-15. This is an independent behavioral specification based on public documentation, not a copy of Terraria source code or artwork. The 1.4.5 mobile launch documentation is the design baseline; exact installed PC version and active control profile remain to be verified.

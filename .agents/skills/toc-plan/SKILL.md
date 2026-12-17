@@ -3,6 +3,8 @@ name: toc-plan
 description: "Plan or coordinate a Touch of Cthulhu task, decide whether to delegate, and define acceptance criteria before non-trivial implementation."
 ---
 
+**English** | [Português brasileiro](../../../docs/pt-BR/.agents/skills/toc-plan/SKILL.md)
+
 # Plan and coordinate
 
 1. Read the repository's AGENTS.md, CODEX.md, relevant docs and current code. Confirm branch, working tree and the current task owner; distinguish checkpoint from live evidence.

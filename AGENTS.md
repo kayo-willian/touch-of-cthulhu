@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](docs/pt-BR/AGENTS.md)
+
 # Touch of Cthulhu | Agent guidelines
 
 ## Purpose and scope
@@ -104,7 +106,7 @@ Gameplay tests require a safe test world and maintainer involvement. Validate ei
 ## Repository and publication
 
 - Preserve historical experiments and dated results. Corrections should be explicit rather than rewriting evidence. Do not reorganize the entire project without a clear need.
-- Use English for code, documentation and commit messages; communicate with the maintainer in Brazilian Portuguese. Keep prose clear and concise; avoid emojis and decorative em dashes.
+- Use English for code, commit messages and canonical documentation. Keep Brazilian Portuguese translations under docs/pt-BR/ and synchronize language links. Communicate with the maintainer in Brazilian Portuguese. Keep prose clear and concise; avoid emojis and decorative em dashes.
 - Preserve GPL-3.0 and consistent GPL-3.0-only SPDX identifiers for original code, where applicable. Do not copy or distribute proprietary Terraria artwork, fonts, audio, code or extracted assets. Use independently authored visuals.
 - Check status, remote head and diffs before committing. Never reset, clean, force-push, discard changes or expose secrets without explicit authorization. Keep commits coherent. Direct main commits by ChatGPT have been authorized for this project; Codex and OpenCode must follow the current task's Git authorization and must not assume permission to push. No simultaneous uncoordinated writes.
 - Do not publish untested features as supported or turn roadmap proposals into factual claims. Record implementation, build, device installation and actual gameplay as distinct evidence levels.

@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](../../docs/pt-BR/assets/branding/README.md)
+
 # Branding assets
 
 This directory contains visual identity assets for Touch of Cthulhu.

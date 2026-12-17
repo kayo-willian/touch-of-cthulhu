@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](pt-BR/scope.md)
+
 # Project scope and engineering priorities
 
 Touch of Cthulhu is intended for players who know Terraria Mobile controls but want to play their own desktop copy on GNU/Linux. The phone is a dedicated landscape touchscreen controller with a dark background. The PC displays the game.

@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](docs/pt-BR/CHANGELOG.md)
+
 # Changelog
 
 This development log records completed work, evidence and pending integration. No stable release or normative TOCP version is implied.

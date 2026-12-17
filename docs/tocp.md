@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](pt-BR/tocp.md)
+
 # Touch of Cthulhu Protocol (TOCP)
 
 TOCP is the project's experimental application-layer protocol for transmitting controller input from Android to GNU/Linux over UDP/IP. It separates touch interpretation on the phone from virtual input delivery on the PC. It is not a standardized or production-ready protocol.

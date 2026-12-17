@@ -3,6 +3,8 @@ name: toc-review
 description: "Independently review a Touch of Cthulhu change for correctness, security, input safety, maintainability and test evidence; use read-only review when assigned to Iceman."
 ---
 
+**English** | [Português brasileiro](../../../docs/pt-BR/.agents/skills/toc-review/SKILL.md)
+
 # Focused independent review
 
 1. Read AGENTS.md, CODEX.md, the actual diff against its stated base, relevant callers and the acceptance criteria. Review only the assigned scope; do not repeat a whole-project audit without a reason.

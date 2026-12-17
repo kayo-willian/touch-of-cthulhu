@@ -1,3 +1,5 @@
+**English** | [Português brasileiro](../docs/pt-BR/receiver/README.md)
+
 # Touch of Cthulhu for GNU/Linux
 
 Linux x86_64 requires Bash, OpenSSL, iproute2, nftables, sudo, coreutils and normal-user write access to /dev/uinput. Run the receiver as your desktop user. Never expose it to the Internet.
