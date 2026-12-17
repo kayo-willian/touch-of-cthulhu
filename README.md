@@ -55,7 +55,7 @@ I wanted to play my own PC copy of Terraria while holding my phone, moving, aimi
 
 </details>
 
-*Actual development captures supplied by the maintainer. Combat and mouse images predate the final alignment and editor changes and show locally imported-style artwork from an earlier theme. The distributed app uses its own artwork and supports local texture import.*
+*Actual development captures supplied by the maintainer. Combat and mouse images predate the final alignment and editor changes and show the earlier optional local theme. The distributed app uses its own artwork and supports local texture import.*
 
 ## Features
 

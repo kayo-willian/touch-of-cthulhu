@@ -105,6 +105,8 @@ A turquoise ring marks a held control. The right ring turns amber when the contr
 
 Select **Use classic control layout** before connecting to use the previous layout for one session.
 
+<a id="future-improvements"></a>
+
 ## Deferred design ideas
 
 The following are historical proposals and remaining validation ideas, not scheduled development or launch requirements.
