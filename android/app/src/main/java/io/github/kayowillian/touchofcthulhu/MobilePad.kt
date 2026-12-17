@@ -29,9 +29,8 @@ internal class MobilePad(resources: Resources) {
         Action.ZOOM_IN to R.drawable.zoom_in, Action.ZOOM_OUT to R.drawable.zoom_out,
         Action.MAP to R.drawable.world_map, Action.MINIMAP to R.drawable.minimap
     ).mapValues { BitmapFactory.decodeResource(resources, it.value) }
-    private val logo = resources.assets.open("toc-logo.png").use {
-        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 4 })
-    }
+    private val logo = BitmapFactory.decodeResource(resources, R.drawable.toc_logo,
+        BitmapFactory.Options().apply { inSampleSize = 4 })
     private val pressed = LightingColorFilter(0xffffff, 0x205457)
     private val using = LightingColorFilter(0xffffff, 0x804215)
     private val paint = Paint().apply { isFilterBitmap = false }

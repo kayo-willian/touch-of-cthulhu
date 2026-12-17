@@ -4,7 +4,7 @@ This directory contains visual identity assets for Touch of Cthulhu.
 
 | File | Purpose |
 | --- | --- |
-| `toc-logo.png` | Project and future Android app symbol; add the approved PNG here |
+| `toc-logo.png` | Project symbol and Android setup and launcher artwork |
 | `toc-wordmark.svg` | Original pixel-inspired title lettering for the README |
 
 Keep the symbol and wordmark separate so they can be reused independently. Preserve the logo's original PNG resolution and alpha channel if present.

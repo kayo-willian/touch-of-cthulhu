@@ -2,6 +2,34 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Phase 3.4 setup and app identity (2026-12-16)
+
+Codex owns the local, uncommitted changes on main. `git fetch origin main` and `git merge --ff-only origin/main` advanced 04e1dc0 to 6fa2c28. Personal untracked configuration and the earlier private APK were preserved. No commit, push or publication authorized.
+
+- MainActivity and the manifest keep setup and pairing in portrait. The existing ready callback requests sensor landscape after authenticated UDP acknowledgement in PIN mode. Explicit legacy mode retains its original readiness rules. Rotation keeps the Activity and sender, reapplies insets and leaves focus reset and pause shutdown in place. Content precedes WindowInsetsController access.
+- Native XML setup includes the hand, scrollable fields, touchpad and collapsed advanced options. The adaptive and fallback launcher resources use a relative symlink to the original branding PNG. MobilePad reads the same sampled image from drawable-nodpi to avoid duplicate packaging. No control redesign, TOCP, crypto or receiver change.
+- Level 3 independent review identified early touch acceptance during rotation and a misleading checked touchpad in incompatible modes. The pad now waits for landscape dimensions and focus before accepting touches. Incompatible modes clear the checkbox. A window forced to remain portrait cannot display the pad. The target is a full-screen phone.
+- The initial anydpi fallback was stripped at minSdk 26. The final mdpi fallback and anydpi-v26 adaptive resource are present in both APKs. AAPT2 confirmed the adaptive launcher on the private build.
+
+Local verification used JDK 25, Gradle 9.3.1 and SDK 36. Commands below exited 0. Both builds passed 42 unit tests with no skips. The private run reused the test task, then passed a forced rerun. Both lint reports show 0 errors and 10 warnings, including orientation restrictions, monochrome icon support and existing platform, trust manager and accessibility warnings. Both signatures verified. The ignored local checker matched the original logo byte for byte and all 23 control PNGs per theme by RGBA. The local script harness accepted the expected sequence and rejected simulated recreation, early disconnect and exposed legacy settings.
+
+```sh
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug)
+cp android/app/build/outputs/apk/debug/app-debug.apk build/phase34/public.apk
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon -I ../assets/terraria/theme/local-theme.gradle :app:testDebugUnitTest :app:assembleDebug :app:lintDebug)
+cp android/app/build/outputs/apk/debug/app-debug.apk build/phase34/private.apk
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon -I ../assets/terraria/theme/local-theme.gradle :app:testDebugUnitTest --rerun)
+for apk in build/phase34/{public,private}.apk; do "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"; done
+assets/terraria/.venv/bin/python build/phase34/check.py
+cp -n build/phase34/private.apk assets/terraria/theme/toc-34-private.apk
+cmp build/phase34/private.apk assets/terraria/theme/toc-34-private.apk
+bash -n android/test-startup.sh
+shellcheck android/test-startup.sh
+git diff --check
+```
+
+Private APK SHA-256 `e9e5cc32b14b80f85cb0b4941208172ad112e664736505e0bb27f082a086ce53`. Next, after device authorization, run the [Galaxy A34 trial](docs/validation.md#phase-34-setup-and-rotation-trial-pending). No ADB installation, device startup, screenshots, live pairing, session continuity, focus loss, keyboard, launcher or gameplay validation was performed for this candidate.
+
 ## Maintainer-only backlog (2026-12-16)
 
 The maintainer requested removal of public issue tracking and contribution solicitation. The 18 issues were exported to a private Markdown backlog and closed without public comments. Do not open new issues or seek external contributions unless the maintainer explicitly changes this decision. Continue using CODEX.md and technical documentation for internal continuity. The maintainer subsequently confirmed the personal-project model: the source remains public under GPL-3.0, without a community participation structure. Standalone contribution, conduct, reporting and accessibility-policy files are removed; technical safety and accessibility requirements remain in pairing and design documentation. The connector cannot permanently delete issues or change repository feature settings; those operations require the maintainer's GitHub CLI or settings.

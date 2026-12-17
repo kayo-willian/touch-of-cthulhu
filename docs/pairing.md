@@ -104,7 +104,7 @@ Calculate the fingerprint locally (public certificate digest, not a reusable ses
 openssl x509 -in "$HOME/.config/touch-of-cthulhu/receiver.pem" -outform DER | sha256sum | cut -d' ' -f1
 ```
 
-Copy that exact fingerprint to the app once, or provision it over an already-authorized ADB connection after installing the debug APK. The ADB method avoids typing the 64 characters on the phone:
+Copy that exact fingerprint to **Advanced settings** in the app once, or provision it over an already-authorized ADB connection after installing the debug APK. The ADB method avoids typing the 64 characters on the phone:
 
 ```sh
 adb shell run-as io.github.kayowillian.touchofcthulhu mkdir -p files
@@ -121,7 +121,9 @@ build/toc-manual -listen LOCAL_IPV4 \
   -key "$HOME/.config/touch-of-cthulhu/receiver-key.pem"
 ```
 
-Enter the IPv4 and six-digit PIN. The saved fingerprint is reused after successful TLS pairing; the PIN and session key are not persisted. The most recent valid identity is preferred: a fingerprint provisioned in `files/receiver.sha256` is compared with the saved fingerprint using the file modification time and the time the saved value was validated after pairing. This lets certificate rotation via ADB work without removing manual editing, and an older file cannot overwrite a later validated identity. The rule depends on file and system timestamps: a re-provisioned file that preserves an old modification time could still lose precedence. Android 10 (API 29) or newer is required for TLS 1.3; older versions and unavailable TLS 1.3 providers show a clear message. PIN rejection, an untrusted certificate/fingerprint and an unreachable receiver are shown as distinct errors without exposing the PIN or session key. Legacy regression mode must be selected explicitly on both ends: `-legacy-token` on the receiver and the legacy checkbox in Android.
+Keep setup in portrait. Choose **Enable touchpad (-mouse)** for the mouse receiver or **Advanced settings** → **Use classic control layout** for the unflagged PIN receiver. With both options off, use `-mobile`. Legacy token mode is also under **Advanced settings** and sends a plaintext token.
+
+Enter the Linux PC IPv4 address and six-digit PIN. After the first authenticated UDP acknowledgement, the controls open in landscape. Back or disconnection returns to portrait. The saved fingerprint is reused after successful TLS pairing; the PIN and session key are not persisted. The most recent valid identity is preferred: a fingerprint provisioned in `files/receiver.sha256` is compared with the saved fingerprint using the file modification time and the time the saved value was validated after pairing. This lets certificate rotation via ADB work without removing manual editing, and an older file cannot overwrite a later validated identity. The rule depends on file and system timestamps: a re-provisioned file that preserves an old modification time could still lose precedence. Android 10 (API 29) or newer is required for TLS 1.3; older versions and unavailable TLS 1.3 providers show a clear message. PIN rejection, an untrusted certificate/fingerprint and an unreachable receiver are shown as distinct errors without exposing the PIN or session key. Legacy regression mode must be selected explicitly on both ends: `-legacy-token` on the receiver and the legacy checkbox in Android.
 
 ### Verification on 2026-12-15
 

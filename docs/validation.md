@@ -201,3 +201,11 @@ The maintainer approved the Phase 3.2 visual direction on a Galaxy A34. The init
 6. Switch modes while attacking, flying or dragging. Check release on cancellation, focus loss, stop, disconnect and fresh pairing. Check opposite movement and aim, stationary holds, dedicated jump, chevron flight, whip attacks, hook, quick actions and map controls in combat.
 
 No game state is read. Terraria decides what clicks mean. Wheel, modifiers, text entry and directional hook dragging remain outside this revision.
+
+## Phase 3.4 setup and rotation trial (pending)
+
+On an authorized, unlocked Galaxy A34 with the private build installed and no active session, run `bash android/test-startup.sh` for cold startup. Use `bash android/test-startup.sh --session` for an interactive run with an isolated test receiver. The script checks geometry and process continuity. The session run also requires an Activity instance ID from dumpsys.
+
+1. Inspect launcher cropping and portrait setup. Check keyboard scrolling, cutouts, large text, certificate editing, touchpad exclusion and explicit legacy opt-in. Avoid screenshots with pairing details.
+2. Confirm rejection and a missing initial ACK stay in portrait. With a fresh PIN, verify both landscape directions without reconnecting. Check receiver continuity independently. A stable PID alone cannot establish this.
+3. Check neutral output on focus loss, fresh touches on return and shutdown on backgrounding. Repeat with Back and receiver loss. Verify visible bars and portrait setup each time, then pair again.

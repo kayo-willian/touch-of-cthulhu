@@ -1,4 +1,20 @@
 <resources>
+    <string name="invalid_field">Check %1$s</string>
+    <string name="app_name">Touch of Cthulhu</string>
+    <string name="address">Linux PC IPv4 address</string>
+    <string name="pin">Pairing PIN (6 digits)</string>
+    <string name="token">Temporary token (32 hex digits)</string>
+    <string name="pair">Pair controller</string>
+    <string name="open_legacy">Open legacy controller</string>
+    <string name="advanced">Advanced settings</string>
+    <string name="collapse">Hide advanced settings</string>
+    <string name="certificate">Trusted certificate SHA-256</string>
+    <string name="legacy">Legacy token (insecure, plaintext)</string>
+    <string name="need_certificate">Add the trusted certificate in Advanced settings.</string>
+    <string name="mobile_hint">Start the receiver with -mobile.</string>
+    <string name="mouse_hint">Start the receiver with -mouse.</string>
+    <string name="classic_hint">Start the receiver without mode flags.</string>
+    <string name="legacy_hint">Plaintext token. Use only on an isolated network.</string>
     <string name="classic_layout">Use classic control layout</string>
     <string name="enable_touchpad">Enable touchpad (-mouse)</string>
 </resources>

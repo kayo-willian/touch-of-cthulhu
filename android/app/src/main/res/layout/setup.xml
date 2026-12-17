@@ -1,0 +1,112 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/setup"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:contentDescription="@null"
+            android:src="@drawable/toc_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:textColor="#E6D5AD"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/status"
+            style="@style/Row"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textColor="#B3CDDA"
+            android:textSize="15sp" />
+
+        <EditText
+            android:importantForAutofill="no"
+            android:saveEnabled="false"
+            android:id="@+id/address"
+            style="@style/Row.Field"
+            android:hint="@string/address"
+            android:imeOptions="actionNext"
+            android:inputType="phone" />
+
+        <EditText
+            android:importantForAutofill="no"
+            android:saveEnabled="false"
+            android:id="@+id/secret"
+            style="@style/Row.Field"
+            android:hint="@string/pin"
+            android:imeOptions="actionDone"
+            android:inputType="numberPassword" />
+
+        <CheckBox
+            android:saveEnabled="false"
+            android:id="@+id/mouse"
+            style="@style/Row"
+            android:layout_marginVertical="8dp"
+            android:text="@string/enable_touchpad" />
+
+        <Button
+            android:id="@+id/connect"
+            style="@style/Row"
+            android:background="@drawable/pair_button"
+            android:minHeight="56dp"
+            android:padding="12dp"
+            android:text="@string/pair"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp" />
+
+        <Button
+            android:id="@+id/advanced"
+            style="@android:style/Widget.Material.Button.Borderless"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/advanced"
+            android:textAllCaps="false"
+            android:textColor="@color/accent" />
+
+        <LinearLayout
+            android:id="@+id/options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <EditText
+                android:importantForAutofill="no"
+                android:saveEnabled="false"
+                android:id="@+id/certificate"
+                style="@style/Row.Field"
+                android:hint="@string/certificate"
+                android:inputType="textNoSuggestions" />
+
+            <CheckBox
+                android:saveEnabled="false"
+                android:id="@+id/classic"
+                style="@style/Row"
+                android:text="@string/classic_layout" />
+
+            <CheckBox
+                android:saveEnabled="false"
+                android:id="@+id/legacy"
+                style="@style/Row"
+                android:text="@string/legacy" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

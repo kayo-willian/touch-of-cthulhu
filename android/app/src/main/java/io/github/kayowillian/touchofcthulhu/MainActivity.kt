@@ -2,6 +2,9 @@
 package io.github.kayowillian.touchofcthulhu
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.view.inputmethod.InputMethodManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -192,7 +195,7 @@ class MainActivity : Activity() {
 
     private fun immersive(enabled: Boolean) {
         if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(!enabled)
+            window.setDecorFitsSystemWindows(false)
             window.insetsController?.apply {
                 if (enabled) {
                     systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -217,15 +220,29 @@ class MainActivity : Activity() {
         pad = null
         sender?.stop()
         sender = null
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 20, 36, 20)
+        setContentView(R.layout.setup)
+        val setup = findViewById<ScrollView>(R.id.setup)
+        if (Build.VERSION.SDK_INT >= 30) {
+            setup.setOnApplyWindowInsetsListener { view, insets ->
+                val safe = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()
+                )
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+                insets
+            }
         }
-        val ip = EditText(this).apply {
-            hint = "Fedora IPv4 address"
-            inputType = InputType.TYPE_CLASS_PHONE
-            setSingleLine(true)
-        }
+        immersive(false)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        val ip = findViewById<EditText>(R.id.address)
+        val key = findViewById<EditText>(R.id.secret)
+        val certificate = findViewById<EditText>(R.id.certificate)
+        val classic = findViewById<CheckBox>(R.id.classic)
+        val mouse = findViewById<CheckBox>(R.id.mouse)
+        val legacy = findViewById<CheckBox>(R.id.legacy)
+        val status = findViewById<TextView>(R.id.status)
+        val connect = findViewById<Button>(R.id.connect)
+        val advanced = findViewById<Button>(R.id.advanced)
+        val options = findViewById<LinearLayout>(R.id.options)
         val preferences = getSharedPreferences("receiver_identity", MODE_PRIVATE)
         val provisionedFile = File(filesDir, "receiver.sha256")
         val provisioned = try {
@@ -237,54 +254,40 @@ class MainActivity : Activity() {
         val initialFingerprint = chooseFingerprint(
             provisioned, provisionedModified, trusted, trustedAt
         ) ?: ""
-        val certificate = EditText(this).apply {
-            hint = "Trusted certificate SHA-256 (one-time setup)"
-            inputType = InputType.TYPE_CLASS_TEXT
-            setSingleLine(true)
-            setText(initialFingerprint)
-            visibility = if (parseFingerprint(initialFingerprint) != null) View.GONE else View.VISIBLE
+        certificate.setText(initialFingerprint)
+
+        fun updateMode() {
+            mouse.isEnabled = !classic.isChecked && !legacy.isChecked
+            if (!mouse.isEnabled) mouse.isChecked = false
+            status.setText(when {
+                legacy.isChecked -> R.string.legacy_hint
+                parseFingerprint(certificate.text.toString().trim()) == null -> R.string.need_certificate
+                classic.isChecked -> R.string.classic_hint
+                mouse.isChecked -> R.string.mouse_hint
+                else -> R.string.mobile_hint
+            })
         }
-        val editIdentity = Button(this).apply {
-            text = "Show / edit trusted certificate"
-            setOnClickListener {
-                certificate.visibility = if (certificate.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-            }
+        fun expand(show: Boolean) {
+            options.visibility = if (show) View.VISIBLE else View.GONE
+            advanced.setText(if (show) R.string.collapse else R.string.advanced)
         }
-        val key = EditText(this).apply {
-            hint = "6-digit pairing PIN"
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            setSingleLine(true)
+        updateMode()
+        if (message != null) status.text = message
+        advanced.setOnClickListener {
+            expand(options.visibility != View.VISIBLE)
+            updateMode()
         }
-        val status = TextView(this).apply {
-            text = message ?: "PIN requires a trusted certificate. Use -mouse for touchpad, -mobile for combat only, no flag for classic."
-        }
-        val connect = Button(this).apply { text = "Pair controller" }
-        val classic = CheckBox(this).apply { setText(R.string.classic_layout) }
-        val mouse = CheckBox(this).apply { setText(R.string.enable_touchpad) }
-        val legacy = CheckBox(this).apply { text = "Legacy token mode (insecure local testing)" }
-        classic.setOnCheckedChangeListener { _, enabled -> mouse.isEnabled = !enabled && !legacy.isChecked }
+        classic.setOnCheckedChangeListener { _, _ -> updateMode() }
+        mouse.setOnCheckedChangeListener { _, _ -> updateMode() }
         legacy.setOnCheckedChangeListener { _, enabled ->
-            mouse.isEnabled = !enabled && !classic.isChecked
             key.text.clear()
-            key.hint = if (enabled) "32-character temporary token" else "6-digit pairing PIN"
+            key.setHint(if (enabled) R.string.token else R.string.pin)
             key.inputType = if (enabled) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 else InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            certificate.visibility = if (!enabled && parseFingerprint(certificate.text.toString().trim()) == null)
-                View.VISIBLE else View.GONE
-            editIdentity.visibility = if (enabled) View.GONE else View.VISIBLE
-            connect.text = if (enabled) "Open legacy controller" else "Pair controller"
+            certificate.visibility = if (enabled) View.GONE else View.VISIBLE
+            connect.setText(if (enabled) R.string.open_legacy else R.string.pair)
+            updateMode()
         }
-        layout.addView(status)
-        layout.addView(ip)
-        layout.addView(key)
-        layout.addView(certificate)
-        layout.addView(editIdentity)
-        layout.addView(mouse)
-        layout.addView(classic)
-        layout.addView(legacy)
-        layout.addView(connect)
-        setContentView(ScrollView(this).apply { addView(layout) })
-        immersive(false)
         connect.setOnClickListener {
             val host = ip.text.toString().trim()
             val parts = host.split(".")
@@ -295,12 +298,21 @@ class MainActivity : Activity() {
             val fingerprintHex = certificate.text.toString().trim()
             val fingerprint = parseFingerprint(fingerprintHex)
             val useLegacy = legacy.isChecked
-            if (!validHost || (useLegacy && !secret.matches(Regex("[0-9a-fA-F]{32}"))) ||
-                (!useLegacy && (!validPIN(secret) || fingerprint == null))) {
-                status.text = if (useLegacy) "Enter a valid IPv4 address and temporary token."
-                    else "Enter an IPv4 address, six-digit PIN and trusted certificate fingerprint."
+            when {
+                !validHost -> ip
+                useLegacy && !secret.matches(Regex("[0-9a-fA-F]{32}")) -> key
+                !useLegacy && !validPIN(secret) -> key
+                !useLegacy && fingerprint == null -> {
+                    expand(true)
+                    certificate
+                }
+                else -> null
+            }?.let { field ->
+                field.requestFocus()
+                field.error = getString(R.string.invalid_field, field.hint)
                 return@setOnClickListener
             }
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(key.windowToken, 0)
             val token = if (useLegacy) ByteArray(16) { i -> secret.substring(i * 2, i * 2 + 2).toInt(16).toByte() } else null
             val next = Sender(host, token, if (useLegacy) null else secret, fingerprint,
                 mobile = !useLegacy && !classic.isChecked,
@@ -315,6 +327,7 @@ class MainActivity : Activity() {
                             pad = PadView(this, source, classic.isChecked)
                             setContentView(pad!!)
                             immersive(true)
+                            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                         }
                     }
                 },
@@ -322,12 +335,15 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         if (sender === source) {
                             showSetup(error)
-                            android.widget.Toast.makeText(this, error, android.widget.Toast.LENGTH_LONG).show()
                         }
                     }
                 })
             sender = next
             key.text.clear()
+            ip.isEnabled = false
+            key.isEnabled = false
+            certificate.isEnabled = false
+            advanced.isEnabled = false
             connect.isEnabled = false
             classic.isEnabled = false
             mouse.isEnabled = false
@@ -335,6 +351,12 @@ class MainActivity : Activity() {
             status.text = if (useLegacy) "Opening legacy controller..." else "Pairing..."
             next.start()
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        immersive(pad != null)
+        window.decorView.requestApplyInsets()
     }
 
     override fun onPause() {
@@ -464,6 +486,7 @@ private class PadView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= height) return
         canvas.save()
         canvas.translate(layout.offsetX, layout.offsetY)
         canvas.scale(layout.scale, layout.scale)
@@ -505,7 +528,7 @@ private class PadView(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (layout.scale <= 0f) return true
+        if (!hasWindowFocus() || width <= height || layout.scale <= 0f) return true
         if (waitingForDown) {
             if (event.actionMasked != MotionEvent.ACTION_DOWN || event.downTime < acceptDownFrom) return true
             waitingForDown = false
