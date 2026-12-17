@@ -2,6 +2,10 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Maintainer-only backlog (2026-12-16)
+
+The maintainer requested removal of public issue tracking and contribution solicitation. The 18 issues were exported to a private Markdown backlog and closed without public comments. Do not open new issues or seek external contributions unless the maintainer explicitly changes this decision. Continue using CODEX.md and technical documentation for internal continuity.
+
 ## README and documentation cleanup (2026-12-16)
 
 ChatGPT reorganized the public README on main at the maintainer's request. The protocol now has its own [TOCP overview](docs/tocp.md), with detailed pairing and wire references retained. Architecture, receiver modes and validation details are consolidated in [scope](docs/scope.md). The front page retains the original project motivation, actual Phase 3.3 JPEG captures, a short feature/status summary and essential links. Badges share one palette and include icons; Rust is labeled by language only, with its experimental role stated in the architecture documentation. Public development badges show ChatGPT and Codex CLI only. Historical OpenCode workflow records and agent permissions were not changed. No application code, images, APKs or runtime configuration were changed; no new device or application tests were needed. Verify local state and fast-forward main before resuming the existing gameplay validation backlog.
@@ -10,11 +14,11 @@ ChatGPT reorganized the public README on main at the maintainer's request. The p
 
 The maintainer published the Phase 3.2 revision and Phase 3.3 implementation, including the Android startup fix, in `da7d57f` (22 files). ChatGPT verified the remote commit and tree, reconciled documentation and prepared this main integration. The earlier three mobile commits were already fast-forwarded into main at `f91cc3f`. Application source is unchanged by this documentation and helper update. Local working tree and device state were not independently inspected during integration.
 
-- The maintainer exercised FIGHT and MOUSE on Galaxy A34 and reported a usable initial gameplay experience. Captures show both modes, not individual in-game item actions. Right-side alignment remains unresolved; prior inset changes did not fix the observed geometry. Keep issues #5–#9 open until focused validation.
+- The maintainer exercised FIGHT and MOUSE on Galaxy A34 and reported a usable initial gameplay experience. Captures show both modes, not individual in-game item actions. Right-side alignment remains unresolved; prior inset changes did not fix the observed geometry. Retain these pending checks for focused validation.
 - The maintainer rejected the reconstructed layout previews from `b1897ff` and published three original Galaxy A34 screenshots in `68bbf0b`. The README now uses the actual combat and mouse captures, and the design documentation includes the third capture without the mouse switch. These screenshots show the optional local theme; the public source build uses independent artwork. Do not substitute mockups for real captures without approval. The generated SVG previews were removed from the current tree. No APK or extracted theme resources were published.
 - The public [session helper](experiments/04-manual-controller/session.sh) preserves explicit consent and accepts yes in any case. Bash syntax and confirmation matching were checked; live firewall execution of the revised helper was not performed. The receiver remains unprivileged.
 - Previously reported checks: 42 Android tests, 21 Go tests, race/checkptr, vet, signed builds and real-device startup correction. No fresh Android build, Go suite or gameplay test was run during remote integration.
-- The maintainer authorized consolidation on main and deletion of the feature branch after integration. Verify refs before resuming, fast-forward the local main, preserve personal untracked configuration and ignored artifacts. Next task: reproduce real window and touch geometry, then refine mouse navigation and validate inventory/chests/flight. See the [public backlog](https://github.com/kayo-willian/touch-of-cthulhu/issues).
+- The maintainer authorized consolidation on main and deletion of the feature branch after integration. Verify refs before resuming, fast-forward the local main, preserve personal untracked configuration and ignored artifacts. Next task: reproduce real window and touch geometry, then refine mouse navigation and validate inventory/chests/flight.
 
 ## Phase 3.3 startup fix (2026-12-16)
 

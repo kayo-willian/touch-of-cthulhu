@@ -59,7 +59,7 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 Functional prototype tested on Galaxy A34, Fedora and vanilla Terraria. Combat and mouse modes are implemented; exact alignment, individual inventory interactions, sustained two-thumb play, USB networking and long-duration reliability remain open. No stable release or APK download yet.
 
-[Build and test from source](experiments/04-manual-controller/README.md#build-and-test) · [Pairing and isolated session setup](docs/pairing.md) · [Open issues](https://github.com/kayo-willian/touch-of-cthulhu/issues)
+[Build and test from source](experiments/04-manual-controller/README.md#build-and-test) · [Pairing and isolated session setup](docs/pairing.md)
 
 Use only on a trusted LAN with effective peer isolation. Do not expose the receiver to the internet.
 
@@ -72,7 +72,6 @@ Use only on a trusted LAN with effective peer isolation. Do not expose the recei
 | [Mobile design](docs/design/README.md) | Controls, screenshots and design roadmap |
 | [Validation](docs/validation.md) | Hardware tests and outstanding checks |
 | [Changelog](CHANGELOG.md) | Development history |
-| [Contributing](CONTRIBUTING.md) | Contribution guidelines |
 
 ## Development
 
