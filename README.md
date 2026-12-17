@@ -122,7 +122,7 @@ Initial development is complete. I approved Phase 3.5 on Galaxy A34 and Fedora; 
 | [Mobile design](docs/design/README.md) | Layout evolution and actual device captures |
 | [Validation](docs/validation.md) · [Changelog](CHANGELOG.md) | Evidence, limitations and history |
 
-<p align="center">
+<p align="left">
   <a href="AGENTS.md"><img src="https://img.shields.io/badge/ChatGPT-3f6273?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik01IDRoMTRhMyAzIDAgMCAxIDMgM3Y4YTMgMyAwIDAgMS0zIDNoLTdsLTYgNHYtNEg1YTMgMyAwIDAgMS0zLTNWN2EzIDMgMCAwIDEgMy0zek03IDloMTBNNyAxM2g3Ii8%2BPC9zdmc%2B&amp;logoColor=f3ead5" alt="ChatGPT" /></a>
   <a href="CODEX.md"><img src="https://img.shields.io/badge/Codex%20CLI-554875?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cGF0aCBkPSJtNiA5IDMgMy0zIDNtNiAwaDYiLz48L3N2Zz4%3D&amp;logoColor=f3ead5" alt="Codex CLI" /></a>
 </p>
