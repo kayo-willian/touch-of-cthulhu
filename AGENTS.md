@@ -11,6 +11,8 @@ Touch of Cthulhu (ToC) is an independent Android touchscreen peripheral for vani
 
 ## Collaboration and continuity
 
+The repository is a personal open-source project, not a community development initiative. Do not solicit external contributions, testing, feedback or assistance, create public issues, or establish community workflows unless the maintainer explicitly requests it. Keep technical planning and validation in the existing project documents and local backlog. Preserve the GPL-3.0 license and historical attribution.
+
 ChatGPT, Codex CLI and OpenCode are development collaborators. OpenCode's experimental team uses SubQ Savant as orchestrator, DeepSeek as developer and Iceman as reviewer; roles and models can change. All agents must follow this file, including delegated tasks. The maintainer owns product decisions and real gameplay validation.
 
 - ChatGPT may research, design, review, document and implement changes through GitHub.

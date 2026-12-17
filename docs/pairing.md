@@ -163,3 +163,14 @@ bash experiments/04-manual-controller/session.sh
 Enter the phone's private LAN IPv4 and inspect the selected interface and PC address. The helper accepts `yes`, `YES` or mixed-case yes; all other responses cancel. It installs a temporary IPv4 nftables input guard for TCP/UDP 45678 on the chosen receiver IP, permits the specified phone/interface, drops other matching traffic and attempts cleanup on exit. Existing firewall drops still apply. Verify the rules and connectivity on a trusted network. Never run the receiver as root or expose it to the internet. Stop with Ctrl+C and verify the temporary table is gone. A forced kill or cleanup failure may require removal of that specific table.
 
 Enable **Enable touchpad (-mouse)** in the Android pairing screen and enter the new PIN. The phone's MOUSE/FIGHT switch changes its local input mode only. No game state is synchronized.
+
+## Operational security and limitations
+
+There is no stable release or guaranteed security-support period. Test only systems and devices owned or authorized for testing.
+
+- The experimental PIN mode uses pinned TLS 1.3 and per-session HMAC-SHA256 authentication. Initial certificate trust must be established out of band.
+- UDP input is authenticated, not encrypted. Sequence ordering does not guarantee the freshness of an unseen delayed datagram.
+- Explicit legacy mode uses a plaintext token. There is no automatic downgrade.
+- Restrict TCP and UDP 45678 effectively to the intended peer on a trusted local network. Never expose the receiver to the internet.
+- Use least-privilege uinput access. Do not make device nodes world-writable.
+- Hardware validation is limited; negative authentication and extended reliability tests are pending.

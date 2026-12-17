@@ -4,7 +4,7 @@ Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the li
 
 ## Maintainer-only backlog (2026-12-16)
 
-The maintainer requested removal of public issue tracking and contribution solicitation. The 18 issues were exported to a private Markdown backlog and closed without public comments. Do not open new issues or seek external contributions unless the maintainer explicitly changes this decision. Continue using CODEX.md and technical documentation for internal continuity.
+The maintainer requested removal of public issue tracking and contribution solicitation. The 18 issues were exported to a private Markdown backlog and closed without public comments. Do not open new issues or seek external contributions unless the maintainer explicitly changes this decision. Continue using CODEX.md and technical documentation for internal continuity. The maintainer subsequently confirmed the personal-project model: the source remains public under GPL-3.0, without a community participation structure. Standalone contribution, conduct, reporting and accessibility-policy files are removed; technical safety and accessibility requirements remain in pairing and design documentation. The connector cannot permanently delete issues or change repository feature settings; those operations require the maintainer's GitHub CLI or settings.
 
 ## README and documentation cleanup (2026-12-16)
 

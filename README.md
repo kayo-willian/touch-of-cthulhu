@@ -22,7 +22,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPL--3.0-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAzdjE4TTUgMjFoMTRNMyA3aDE4TTUgN2wtMyA3aDZMNSA3em0xNCAwLTMgN2g2bC0zLTd6Ii8%2BPC9zdmc%2B&amp;logoColor=e6d5ad" alt="GPL-3.0" /></a>
 </p>
 
-**Touch of Cthulhu (ToC)** is an open-source Android touchscreen controller for vanilla Terraria on GNU/Linux. Play the PC version using familiar mobile controls, without game streaming, mandatory mods or Android root.
+**Touch of Cthulhu (ToC)** is a personal open-source project: an Android touchscreen controller for vanilla Terraria on GNU/Linux. Play the PC version using familiar mobile controls, without game streaming, mandatory mods or Android root.
 
 I've always loved Terraria, but as a mobile player I never felt comfortable with keyboard and mouse controls. ToC was born from the desire to bring that familiar touchscreen experience to the PC.
 
@@ -80,7 +80,7 @@ Use only on a trusted LAN with effective peer isolation. Do not expose the recei
   <a href="CODEX.md"><img src="https://img.shields.io/badge/Codex%20CLI-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cGF0aCBkPSJtNiA5IDMgMy0zIDNtNiAwaDYiLz48L3N2Zz4%3D&amp;logoColor=e6d5ad" alt="Codex CLI" /></a>
 </p>
 
-Maintainer-led development and testing, assisted by ChatGPT and Codex CLI. [Development workflow](docs/ai-workflow.md).
+Personal development and testing, assisted by ChatGPT and Codex CLI. [Development workflow](docs/ai-workflow.md).
 
 ## License
 

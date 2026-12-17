@@ -4,6 +4,11 @@ This development log records completed work, evidence and pending integration. N
 
 ## Unreleased (2026-12-16)
 
+### Repository organization
+
+- Retained public GPL-3.0 source and technical documentation as a personal project.
+- Removed community participation documents, public reporting invitations and issue/pull request templates. Consolidated technical security and accessibility requirements into pairing and mobile design documentation.
+
 ### Phase 3.3 Inventory and World Interaction
 
 - Added explicit FIGHT/MOUSE switching, relative touchpad and independent left/right mouse clicks and holds. BAG remains a separate command; the phone does not read game state.
