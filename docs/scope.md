@@ -31,3 +31,24 @@ GPL-3.0 applies to the project's original code, not to third-party game assets. 
 ## Receiver language decision
 
 Go remains the primary Linux receiver language; Kotlin remains the planned Android implementation. The Rust proof of concept is retained for comparison, not as a production dependency. Initial separate Wi-Fi tests measured median observed RTTs of 8.67 ms (Go) and 8.68 ms (Rust), using the same polling-based Python sender. This does not demonstrate a performance advantage for either language. Go is selected for the already validated in-game movement, implementation simplicity and maintainability. Revisit only if profiling and reproducible benchmarks demonstrate a meaningful limitation.
+
+
+## Architecture
+
+| Component | Technology and role |
+| --- | --- |
+| Android controller | Kotlin: native UI, touch ownership and local input modes |
+| GNU/Linux receiver | Go and uinput: session validation and virtual devices |
+| Network communication | [TOCP over UDP/IP](tocp.md), with pinned TLS PIN pairing over TCP |
+| Diagnostics and protocol experiments | Rust: historical receiver comparison; independent diagnostics planned |
+| Auxiliary tooling | Python: historical sender, experiments and automation |
+
+The verified initial desktop target is Linux amd64 (Fedora, Steam and vanilla Terraria). The receiver has been tested with normal-user uinput access; rootless receiver operation depends on correct device permissions. USB networking and Windows receiver feasibility remain exploratory.
+
+## Current prototype and controls
+
+The Galaxy A34 trials confirmed basic multitouch, movement, jumping, combined aim and use, and inventory toggling. The expanded mobile layout adds ten hotbar shortcuts, quick actions, aim-only mode, independent item use and an experimental chevron-start flight gesture. The Phase 3.3 mouse extension adds an explicit local navigation mode, relative touchpad and independent left/right clicks and holds. The maintainer exercised both interfaces and reported a usable initial experience. Individual inventory and chest actions, exact device alignment, full two-thumb combat/flight and long-duration reliability remain open.
+
+See [mobile design and actual device feedback](design/README.md), [validation](validation.md) and [pairing mode compatibility](pairing.md). Keep the game focused because virtual keyboard and mouse events can reach other applications. The phone does not read game state. No APK is distributed with the current checkpoint.
+
+For builds and tests, follow the [receiver and Android instructions](../experiments/04-manual-controller/README.md#build-and-test). Provision the receiver fingerprint before pairing; for the optional mouse mode, use the [isolated session helper](pairing.md#phase-33-local-session-helper). The receiver flags `-mobile` and `-mouse` are separate modes. Select **Use classic control layout** and omit both flags for classic PIN mode.
