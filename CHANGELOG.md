@@ -2,7 +2,11 @@
 
 This development log records completed work, evidence and pending integration. No stable release or normative TOCP version is implied.
 
-## Unreleased (2026-12-17)
+## v0.0.1 — Initial experimental release (2026-12-17)
+
+- Published the signed Android APK, GNU/Linux amd64 archive and SHA256SUMS from source commit `e873ebf` as a [pre-release](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1).
+- Reported 51 Android and 21 Go tests passing, successful isolated builds, signature verification, and loopback authenticated pairing and neutralization checks. The maintainer verified both artifact checksums before uploading.
+- Full gameplay regression and installation of the release-signed APK on a physical phone remain pending. Initial development is concluded without a stable-release claim.
 
 - Phase 3.5 adds local layout editing and texture import and corrects landscape alignment. The maintainer approved gameplay on Galaxy A34 and tested desktop mouse control outside Terraria.
 - Moved the Go receiver, tests and vectors to receiver/. Added per-user installation, the toc command and signed Android and Linux packaging.

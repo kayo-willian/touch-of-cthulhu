@@ -18,13 +18,25 @@
   <a href="docs/tocp.md"><img src="https://img.shields.io/badge/UDP%2FIP-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjUiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNCIgcng9IjIiLz48cGF0aCBkPSJNMyAxMGgxOE04IDV2NW04LTV2NU04IDE0aDgiLz48L3N2Zz4%3D&amp;logoColor=e6d5ad" alt="UDP/IP" /></a>
   <a href="docs/validation.md"><img src="https://img.shields.io/badge/Wi--Fi%20Tested-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDhhMTYgMTYgMCAwIDEgMjAgME01LjUgMTJhMTAuNSAxMC41IDAgMCAxIDEzIDBNOSAxNmE1IDUgMCAwIDEgNiAwIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIyMCIgcj0iMSIgZmlsbD0iI2U2ZDVhZCIvPjwvc3ZnPg%3D%3D&amp;logoColor=e6d5ad" alt="Wi-Fi Tested" /></a>
   <a href="receiver/"><img src="https://img.shields.io/badge/uinput-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjYiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMiIgcng9IjMiLz48cGF0aCBkPSJNNyA5djZNNCAxMmg2bTYtMWguMDFNMTkgMTRoLjAxIiBzdHJva2Utd2lkdGg9IjIuNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=e6d5ad" alt="uinput" /></a>
-  <a href="#current-status"><img src="https://img.shields.io/badge/In%20Development-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDVsLTYgNyA2IDdtOC0xNCA2IDctNiA3TTE0IDNsLTQgMTgiLz48L3N2Zz4%3D&amp;logoColor=e6d5ad" alt="In Development" /></a>
+  <a href="https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1"><img src="https://img.shields.io/badge/v0.0.1%20Pre--release-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDVsLTYgNyA2IDdtOC0xNCA2IDctNiA3TTE0IDNsLTQgMTgiLz48L3N2Zz4%3D&amp;logoColor=e6d5ad" alt="v0.0.1 pre-release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPL--3.0-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAzdjE4TTUgMjFoMTRNMyA3aDE4TTUgN2wtMyA3aDZMNSA3em0xNCAwLTMgN2g2bC0zLTd6Ii8%2BPC9zdmc%2B&amp;logoColor=e6d5ad" alt="GPL-3.0" /></a>
 </p>
 
 **Touch of Cthulhu (ToC)** is a personal open-source project: an Android touchscreen controller for vanilla Terraria on GNU/Linux. Play the PC version using familiar mobile controls, without game streaming, mandatory mods or Android root.
 
 I've always loved Terraria, but as a mobile player I never felt comfortable with keyboard and mouse controls. ToC was born from the desire to bring that familiar touchscreen experience to the PC.
+
+## Download
+
+**[v0.0.1 — Initial experimental release](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1)**
+
+| File | Purpose |
+| --- | --- |
+| [toc-android.apk](https://github.com/kayo-willian/touch-of-cthulhu/releases/download/v0.0.1/toc-android.apk) | Signed Android app |
+| [toc-linux-amd64.tar.gz](https://github.com/kayo-willian/touch-of-cthulhu/releases/download/v0.0.1/toc-linux-amd64.tar.gz) | GNU/Linux x86-64 receiver and installer |
+| [SHA256SUMS](https://github.com/kayo-willian/touch-of-cthulhu/releases/download/v0.0.1/SHA256SUMS) | Download integrity checks |
+
+The official APK contains independent artwork; original Terraria textures are not bundled. Local texture import is optional.
 
 ## Touch of Cthulhu Protocol (TOCP)
 
@@ -68,11 +80,21 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 ## Current status
 
-The maintainer approved Phase 3.5 on Galaxy A34 with vanilla Terraria, including control alignment, customization and [local texture import](docs/design/README.md#local-control-textures). The virtual mouse also controls other GNU/Linux applications. Check the active window before sending input.
+Initial development is complete. v0.0.1 is an experimental pre-release, not a stable release. The maintainer approved Phase 3.5 on Galaxy A34 with vanilla Terraria, including control alignment, customization and [local texture import](docs/design/README.md#local-control-textures). The virtual mouse also controls other GNU/Linux applications. Check the active window before sending input. Full gameplay regression and physical-device installation of the signed release APK remain unverified. See [validation](docs/validation.md#v001-release-validation).
 
 ## Run on Linux amd64
 
-From the source root or extracted Linux package, run `./install.sh` as your desktop user. Save the displayed receiver fingerprint in Android Advanced settings. Start with `toc` or `./start.sh`, approve the temporary network guard and select **Enable touchpad (-mouse)** on Android. Stop with Ctrl+C. No release has been published yet.
+Download all three release files into the same directory, then verify and install:
+
+```bash
+sha256sum -c SHA256SUMS
+tar -xzf toc-linux-amd64.tar.gz
+cd toc-linux-amd64
+./install.sh
+toc
+```
+
+Install the APK on Android, save the displayed receiver fingerprint in Advanced settings, and select **Enable touchpad (-mouse)**. Follow the terminal prompts and approve the temporary network guard. Stop with Ctrl+C. Linux dependencies and source-build instructions are in the receiver documentation. A previously installed debug APK must be removed before installing the differently signed release APK; this may erase local app settings.
 
 [Build and test from source](receiver/README.md) · [Pairing and isolated session setup](docs/pairing.md)
 

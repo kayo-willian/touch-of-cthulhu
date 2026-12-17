@@ -2,6 +2,12 @@
 
 Last reviewed on 2026-12-17. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## v0.0.1 publication and development closure (2026-12-17)
+
+The maintainer committed and pushed the final implementation as `e873ebf` and published [v0.0.1](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1) as an experimental pre-release targeting that commit. The maintainer's SHA256SUMS verification passed immediately before upload. ChatGPT verified the remote release metadata, three uploaded assets and complete source tree. No APK, private key, keystore, extracted theme directory or personal opencode.json was found in the source tree. Release asset digests are reported by GitHub; the binaries were not independently downloaded or executed by ChatGPT.
+
+Initial development is concluded. No new work, general audits, issue creation or external contribution solicitation is planned. Retain the signing identity and offline backup. Full gameplay regression and installation of the release-signed APK on the A34 remain deferred, not passed. The earlier candidate notes below are historical. This final documentation update does not change source code, release assets or the v0.0.1 tag.
+
 ## First release candidate (2026-12-17)
 
 Codex, main and origin/main `ba7315d`. Uncommitted Phase 3.5 and packaging changes. The maintainer approved real Galaxy A34 gameplay, imported textures, layout customization and GNU/Linux mouse use outside Terraria. Scope frozen. No commit, tag, push or publication. Keep personal opencode.json out of Git.
