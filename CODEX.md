@@ -2,6 +2,10 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## README and documentation cleanup (2026-12-16)
+
+ChatGPT reorganized the public README on main at the maintainer's request. The protocol now has its own [TOCP overview](docs/tocp.md), with detailed pairing and wire references retained. Architecture, receiver modes and validation details are consolidated in [scope](docs/scope.md). The front page retains the original project motivation, actual Phase 3.3 JPEG captures, a short feature/status summary and essential links. Badges share one palette and include icons; Rust is labeled by language only, with its experimental role stated in the architecture documentation. Public development badges show ChatGPT and Codex CLI only. Historical OpenCode workflow records and agent permissions were not changed. No application code, images, APKs or runtime configuration were changed; no new device or application tests were needed. Verify local state and fast-forward main before resuming the existing gameplay validation backlog.
+
 ## Main integration checkpoint (2026-12-16)
 
 The maintainer published the Phase 3.2 revision and Phase 3.3 implementation, including the Android startup fix, in `da7d57f` (22 files). ChatGPT verified the remote commit and tree, reconciled documentation and prepared this main integration. The earlier three mobile commits were already fast-forwarded into main at `f91cc3f`. Application source is unchanged by this documentation and helper update. Local working tree and device state were not independently inspected during integration.
