@@ -59,6 +59,8 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 Functional prototype tested on Galaxy A34, Fedora and vanilla Terraria. Combat and mouse modes are implemented; exact alignment, individual inventory interactions, sustained two-thumb play, USB networking and long-duration reliability remain open. No stable release or APK download yet.
 
+The Phase 3.4 Android build adds portrait setup, automatic landscape controls after pairing and a launcher icon using the original hand. Device validation is pending.
+
 [Build and test from source](experiments/04-manual-controller/README.md#build-and-test) · [Pairing and isolated session setup](docs/pairing.md)
 
 Use only on a trusted LAN with effective peer isolation. Do not expose the receiver to the internet.
