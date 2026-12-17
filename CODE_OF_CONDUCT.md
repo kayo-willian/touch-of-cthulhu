@@ -1,6 +1,6 @@
 # Code of conduct
 
-Touch of Cthulhu welcomes contributors of all experience levels and backgrounds. Treat people with respect, including when disagreeing about code, design or technical decisions.
+Treat people with respect, including when disagreeing about code, design or technical decisions.
 
 ## Expected behavior
 
