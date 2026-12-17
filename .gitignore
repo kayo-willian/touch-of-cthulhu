@@ -187,7 +187,8 @@ Desktop.ini
 .directory
 .Trash-*
 
-# Local AI tooling (keep shared skills, agent definitions and project config)
+# Local AI tooling (keep shared skills, agent definitions and shared project config)
+/opencode.json
 node_modules/
 /.opencode/package.json
 /.opencode/package-lock.json

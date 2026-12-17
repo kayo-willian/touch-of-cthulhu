@@ -1,5 +1,7 @@
 # Mobile design
 
+For the released controller, follow the [user guide](../usage.md). Sections below preserve the design history; earlier captures are not screenshots of the final signed APK.
+
 ## Local control textures
 
 Before pairing, open **Advanced settings → Import control textures (.zip)** and select a local ZIP containing exactly the 23 mapped control PNGs at its root. Use the names in [drawable-nodpi](../../android/app/src/main/res/drawable-nodpi), excluding the logo. The earlier local mapping uses 52 × 52 px except for `bag.png` (32 × 32), `flight.png` (28 × 28) and `slots.png` (520 × 52). The ZIP limit is 512 KiB and each PNG must fit in 64 KiB.
@@ -39,9 +41,9 @@ The maintainer exercised both combat and navigation modes on Galaxy A34 on 2026-
 
 ![Actual Phase 3.3 combat layout without mouse mode enabled](previews/phase-3.3-classic.jpg)
 
-*Three original 1170 × 540 Android screenshots supplied and published by the maintainer: combat with the MOUSE switch, mouse navigation, and the mobile combat layout without the mouse switch. These show a retired local theme. The official build ships independent artwork. No APK or extracted theme resources are distributed.*
+*Three original 1170 × 540 Android screenshots supplied and published by the maintainer: combat with the MOUSE switch, mouse navigation, and the mobile combat layout without the mouse switch. These show an earlier local theme. The official build ships independent artwork and supports local import; the signed APK is distributed through Releases, without extracted game resources.*
 
-The maintainer reported that the touchpad works well enough to play, although it requires some adaptation. Its rectangular surface and the mode switch can be refined later. The latest combat capture still shows roughly the previous inward offset: the jump center is near (1035, 375) rather than the mobile reference (1096, 361); the right stick is near (937, 442) rather than (990, 434). The exact cause remains unconfirmed after the inset revision. Inspect actual window bounds and touch transforms before changing coordinates.
+The maintainer reported that the touchpad works well enough to play, although it requires some adaptation. Its rectangular surface and the mode switch can be refined later. The Phase 3.3 combat capture shows the historical inward offset (corrected in Phase 3.5): the jump center is near (1035, 375) rather than the mobile reference (1096, 361); the right stick is near (937, 442) rather than (990, 434). Phase 3.5 identified mandatory gesture insets as the cause and corrected the default geometry; see [measured results](../validation.md#phase-35-galaxy-a34-geometry-and-editor).
 
 Slide on the touchpad with one finger and press LEFT/RIGHT with another. Hold LEFT while moving to drag. Use FIGHT to return to combat. Mouse sensitivity and individual inventory, chest and item actions still need focused tests.
 
@@ -103,9 +105,9 @@ A turquoise ring marks a held control. The right ring turns amber when the contr
 
 Select **Use classic control layout** before connecting to use the previous layout for one session.
 
-## Future improvements
+## Deferred design ideas
 
-The following are design requirements for later phases. Gameplay and control design drive any further TOCP changes.
+The following are historical proposals and remaining validation ideas, not scheduled development or launch requirements.
 
 - **Movement and flight.** Evaluate the chevron start gesture against an upward swipe and hold. Check sustained flight, platforms, ropes and cancellation.
 - **Multitouch and radials.** Let players enable sliding per control. Define which actions stay held as a finger crosses another target and release all its actions on lift or cancel. Support analog sticks, digital buttons and radial sectors with a neutral center, visible selection and cancel gesture.
@@ -126,7 +128,7 @@ Touch of Cthulhu aims to make PC Terraria playable through a comfortable Android
 
 ### Current environment and limitations
 
-The prototype has been exercised on a Galaxy A34 with Fedora and vanilla Terraria. Its landscape Canvas controls use touch and multitouch. Screen-reader support, alternative input devices, large-text behavior, color-vision accessibility and use by players with motor impairments have not been systematically evaluated. Full inventory navigation and two-thumb flight/combat remain incomplete.
+The prototype has been exercised on a Galaxy A34 with Fedora and vanilla Terraria. Its landscape Canvas controls use touch and multitouch. Screen-reader support, alternative input devices, large-text behavior, color-vision accessibility and use by players with motor impairments have not been systematically evaluated. Full inventory navigation and sustained two-thumb flight/combat regression remain unverified.
 
 ### Design priorities
 

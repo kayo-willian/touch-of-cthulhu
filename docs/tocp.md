@@ -2,6 +2,24 @@
 
 TOCP is the project's experimental application-layer protocol for transmitting controller input from Android to GNU/Linux over UDP/IP. It separates touch interpretation on the phone from virtual input delivery on the PC. It is not a standardized or production-ready protocol.
 
+## Why a dedicated protocol?
+
+The project began with a practical input problem: mobile Terraria players can move, aim and attack with two thumbs, but the desktop game expects keyboard, mouse or gamepad events. The phone should send **control intent**, not video frames or game-specific memory data. The receiver must translate that intent into Linux virtual devices without a Terraria mod.
+
+A compact application-layer protocol was created to express this exact input model on a local network:
+
+| Requirement | TOCP design |
+| --- | --- |
+| Responsive analog input | UDP snapshots carry the latest stick positions without requiring ordered retransmission of every old sample |
+| Brief taps and held actions | Digital masks, bounded transition queues and authenticated acknowledgments preserve useful transitions within time limits |
+| Mouse navigation | Cumulative relative motion lets later accepted snapshots recover intermediate movement; held buttons remain explicit |
+| Session trust | A separately provisioned certificate fingerprint, pinned TLS PIN exchange and per-session HMAC keys authenticate communication |
+| Input safety | Sequence checks, neutralization, bounded queues and expiry limit stale or stuck input |
+
+TCP is still used for the reliable pairing exchange. UDP is chosen for the evolving input stream because fresh analog state is generally more useful than delayed state, not because UDP itself guarantees low latency, delivery or security. TOCP adds only the application behavior needed by the controller. It runs on existing TCP/IP and does not replace UDP, TCP or IP.
+
+This is an engineering choice for this project, not a claim that a new general-purpose protocol is required for every controller. Alternatives such as streaming systems or existing remote-input protocols could work with different tradeoffs. The experiments and the evolving controller requirements led to the current narrow wire format.
+
 ## Transport and session
 
 ```mermaid
@@ -42,10 +60,10 @@ Offset  0      4       12          20       22    23      27      31      32
 ## Implementation and evidence
 
 - [Kotlin Android client](../android/)
-- [Go receiver and wire-format compatibility](../experiments/04-manual-controller/README.md#wire-format)
+- [Go receiver](../receiver/) and [historical controller experiment](../experiments/04-manual-controller/README.md)
 - [PIN pairing, trust, exact formats and setup](pairing.md)
 - [Shared synthetic input vectors](../receiver/testdata/)
 - [Historical UDP experiment (23-byte prototype)](protocol-poc.md)
 - [Hardware validation and remaining tests](validation.md)
 
-Future work includes a normative specification, independent Rust diagnostics, protocol conformance, reproducible latency/loss benchmarks and a Wireshark dissector. These are planned deliverables, not supported features. The format remains experimental and evolves with actual controller requirements.
+A normative specification, independent Rust diagnostics, broader conformance testing, reproducible latency/loss benchmarks and a Wireshark dissector are deferred ideas, not supported features or scheduled work. The initial release remains experimental. Earlier RTT observations and their limitations are recorded in [scope](scope.md) and [validation](validation.md).

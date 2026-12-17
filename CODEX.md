@@ -2,6 +2,12 @@
 
 Last reviewed on 2026-12-17. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Post-release documentation and repository presentation (2026-12-17)
+
+At the maintainer's request, ChatGPT reorganized the README around the personal mobile-to-PC input problem, actual device captures, features, TOCP motivation and release download. Badge colors use a Moon Lord-inspired palette of teal, blue, purple and muted bone/bronze accents. A dedicated user guide covers pairing, controls, customization and the exact local texture ZIP requirements. The protocol and architecture documents now distinguish design rationale, implemented behavior, historical experiments and deferred work. Historical design notes were corrected where superseded, and the personal root opencode.json was added to .gitignore.
+
+Documentation and ignore rules only; no application or receiver code, assets, release binaries or tag changed. No build or runtime tests were repeated. Initial development remains concluded. No outside contribution or maintenance commitment.
+
 ## v0.0.1 publication and development closure (2026-12-17)
 
 The maintainer committed and pushed the final implementation as `e873ebf` and published [v0.0.1](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1) as an experimental pre-release targeting that commit. The maintainer's SHA256SUMS verification passed immediately before upload. ChatGPT verified the remote release metadata, three uploaded assets and complete source tree. No APK, private key, keystore, extracted theme directory or personal opencode.json was found in the source tree. Release asset digests are reported by GitHub; the binaries were not independently downloaded or executed by ChatGPT.
