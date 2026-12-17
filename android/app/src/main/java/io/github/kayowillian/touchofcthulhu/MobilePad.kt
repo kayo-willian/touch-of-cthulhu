@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package io.github.kayowillian.touchofcthulhu
 
+import android.content.Context
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LightingColorFilter
@@ -10,25 +12,50 @@ import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import java.io.File
 import kotlin.random.Random
 
-internal class MobilePad(resources: Resources) {
-    private val base = BitmapFactory.decodeResource(resources, R.drawable.stick_base)
-    private val flight = BitmapFactory.decodeResource(resources, R.drawable.flight)
-    private val slots = BitmapFactory.decodeResource(resources, R.drawable.slots)
+internal class MobilePad(context: Context) {
+    companion object {
+        private val faceIds = mapOf(
+            Action.MOVE to R.drawable.move, Action.AIM to R.drawable.aim,
+            Action.JUMP to R.drawable.jump, Action.BAG to R.drawable.bag,
+            Action.USE to R.drawable.use_item, Action.AIM_MODE to R.drawable.aim_use,
+            Action.SELECT to R.drawable.select_tool, Action.CURSOR to R.drawable.cursor,
+            Action.HEAL to R.drawable.heal, Action.MANA to R.drawable.mana, Action.BUFF to R.drawable.buff,
+            Action.GRAPPLE to R.drawable.grapple, Action.MOUNT to R.drawable.mount,
+            Action.LOCK to R.drawable.lock_on, Action.INTERACT to R.drawable.interact,
+            Action.ZOOM_IN to R.drawable.zoom_in, Action.ZOOM_OUT to R.drawable.zoom_out,
+            Action.MAP to R.drawable.world_map, Action.MINIMAP to R.drawable.minimap
+        )
+
+        fun load(resources: Resources, file: File): Map<Int, Bitmap> {
+            val ids = faceIds.values + listOf(R.drawable.stick_base, R.drawable.flight,
+                R.drawable.slots, R.drawable.aim_only)
+            return readTextures(file, ids.associateWith(resources::getResourceEntryName)) { bytes, w, h ->
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                require(bounds.outMimeType == "image/png" && bounds.outWidth == w && bounds.outHeight == h)
+                requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+            }
+        }
+    }
+
+    private val resources = context.resources
+    private val imported = if (context.getSharedPreferences("textures", Context.MODE_PRIVATE)
+            .getBoolean("enabled", false)) {
+        try {
+            load(resources, File(context.filesDir, "controls.zip"))
+        } catch (_: Exception) { null }
+    } else null
+
+    private fun texture(id: Int) = imported?.get(id) ?: BitmapFactory.decodeResource(resources, id)
+    private val base = texture(R.drawable.stick_base)
+    private val flight = texture(R.drawable.flight)
+    private val slots = texture(R.drawable.slots)
     private val source = Rect()
-    private val aimOnly = BitmapFactory.decodeResource(resources, R.drawable.aim_only)
-    private val faces = mapOf(
-        Action.MOVE to R.drawable.move, Action.AIM to R.drawable.aim,
-        Action.JUMP to R.drawable.jump, Action.BAG to R.drawable.bag,
-        Action.USE to R.drawable.use_item, Action.AIM_MODE to R.drawable.aim_use,
-        Action.SELECT to R.drawable.select_tool, Action.CURSOR to R.drawable.cursor,
-        Action.HEAL to R.drawable.heal, Action.MANA to R.drawable.mana, Action.BUFF to R.drawable.buff,
-        Action.GRAPPLE to R.drawable.grapple, Action.MOUNT to R.drawable.mount,
-        Action.LOCK to R.drawable.lock_on, Action.INTERACT to R.drawable.interact,
-        Action.ZOOM_IN to R.drawable.zoom_in, Action.ZOOM_OUT to R.drawable.zoom_out,
-        Action.MAP to R.drawable.world_map, Action.MINIMAP to R.drawable.minimap
-    ).mapValues { BitmapFactory.decodeResource(resources, it.value) }
+    private val aimOnly = texture(R.drawable.aim_only)
+    private val faces = faceIds.mapValues { texture(it.value) }
     private val logo = BitmapFactory.decodeResource(resources, R.drawable.toc_logo,
         BitmapFactory.Options().apply { inSampleSize = 4 })
     private val pressed = LightingColorFilter(0xffffff, 0x205457)
@@ -56,20 +83,28 @@ internal class MobilePad(resources: Resources) {
         canvas.restore()
 
         if (input.mouseEnabled) {
-            val mode = layout.mode
+            val mode = if (input.navigation) layout.navigationControls.last() else layout.mode
+            canvas.save()
+            canvas.translate(mode.x, mode.y)
+            canvas.scale(mode.size, mode.size)
             paint.textAlign = Paint.Align.CENTER
             paint.textSize = 10f
             paint.color = 0xff285575.toInt()
-            canvas.drawRoundRect(mode.x - 26, 2f, mode.x + 26, 54f, 9f, 9f, paint)
+            canvas.drawRoundRect(-26f, -26f, 26f, 26f, 9f, 9f, paint)
             paint.color = 0xffdefaff.toInt()
-            canvas.drawText(if (input.navigation) "FIGHT" else "MOUSE", mode.x, 32f, paint)
+            canvas.drawText(if (input.navigation) "FIGHT" else "MOUSE", 0f, 4f, paint)
+            canvas.restore()
             if (input.navigation) {
                 paint.color = 0xcc142c46.toInt()
-                canvas.drawRoundRect(130f, 66f, 2 * layout.centerX - 12f, 348f, 14f, 14f, paint)
+                val pad = layout.navigationControls.first()
+                canvas.drawRoundRect(pad.x - pad.halfWidth, pad.y - pad.radius,
+                    pad.x + pad.halfWidth, pad.y + pad.radius, 14f, 14f, paint)
                 paint.color = 0xff87bbd2.toInt()
                 paint.textSize = 14f
-                canvas.drawText("TOUCHPAD", layout.centerX + 59f, 212f, paint)
-                for (click in layout.clicks) {
+                canvas.drawText("TOUCHPAD", pad.x, pad.y + 5f, paint)
+                for (click in layout.navigationControls) {
+                    if (click.action != Action.LEFT_CLICK && click.action != Action.RIGHT_CLICK) continue
+                    paint.textSize = 14f * click.size
                     paint.color = if (click in input.held) 0xff438fa3.toInt() else 0xff414892.toInt()
                     canvas.drawCircle(click.x, click.y, click.radius, paint)
                     paint.color = 0xffdefaff.toInt()
@@ -78,12 +113,13 @@ internal class MobilePad(resources: Resources) {
                 }
             }
         }
-        for (control in layout.controls) {
+        for (control in if (input.navigation) layout.navigationControls else layout.controls) {
             if (input.navigation && control.action != Action.BAG) continue
             val (x, y, _, action, slot) = control
             val down = control in input.held || (action == Action.JUMP && input.flying)
             canvas.save()
             canvas.translate(x, y)
+            canvas.scale(control.size, control.size)
             val stick = action == Action.MOVE || action == Action.AIM
             val size = when (action) {
                 Action.MOVE, Action.AIM -> 20.5f

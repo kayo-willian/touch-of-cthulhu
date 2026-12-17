@@ -5,6 +5,16 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 internal class PadInput(val mouseEnabled: Boolean = false) {
+    enum class Screen { PLAY, MENU, EDIT }
+
+    var screen = Screen.PLAY
+        private set
+
+    fun switchTo(next: Screen) {
+        reset()
+        screen = next
+    }
+
     var navigation = false
         private set
     private var padX = 0f
@@ -24,20 +34,18 @@ internal class PadInput(val mouseEnabled: Boolean = false) {
     val using: Boolean get() = (!aimOnly && stickUse) || held.any { it.action == Action.USE }
 
     fun down(layout: PadLayout, id: Int, x: Float, y: Float) {
-        if (mouseEnabled && layout.mode.contains(x, y)) {
+        if (screen != Screen.PLAY) return
+        val mode = if (navigation) layout.navigationControls.last() else layout.mode
+        if (mouseEnabled && mode.contains(x, y)) {
             reset()
             navigation = !navigation
             return
         }
         val control = if (navigation) {
-            val bag = layout.controls.single { it.action == Action.BAG }
-            if (bag in held) return
-            when {
-                bag.contains(x, y) && held.isEmpty() -> bag
-                x >= 130f && x <= 2 * layout.centerX - 12f && y in 66f..348f ->
-                    Control(x, y, 0f, Action.TOUCHPAD)
-                else -> layout.clicks.firstOrNull { it.contains(x, y) } ?: return
-            }
+            if (held.any { it.action == Action.BAG }) return
+            val target = layout.navigationControls.firstOrNull { it.contains(x, y) } ?: return
+            if (target.action == Action.BAG && held.isNotEmpty()) return
+            target
         } else layout.hit(x, y) ?: return
         // All ten slots share one owner. Releasing a second finger cannot
         // restore a stale slot or release the first finger's command.
@@ -50,7 +58,7 @@ internal class PadInput(val mouseEnabled: Boolean = false) {
         if (control.slot != 0) selectedSlot = control.slot
         // Start on the chevrons to hold jump while steering with the same finger.
         if (layout.extended && control.action == Action.MOVE) {
-            flying = hypot(x - control.x, y - (control.y - 31f)) <= 10f
+            flying = hypot(x - control.x, y - (control.y - 31f * control.size)) <= 10f * control.size
         }
         if (control.action == Action.AIM_MODE) aimOnly = !aimOnly
         move(id, x, y)
@@ -73,8 +81,8 @@ internal class PadInput(val mouseEnabled: Boolean = false) {
             Action.AIM -> 2
             else -> return
         }
-        val dx = x - control.x
-        val dy = y - control.y
+        val dx = (x - control.x) / control.size
+        val dy = (y - control.y) / control.size
         val magnitude = hypot(dx, dy)
         val divisor = maxOf(70f, magnitude)
         axes[index] = (dx / divisor * 32767f).roundToInt()

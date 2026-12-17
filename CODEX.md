@@ -1,6 +1,67 @@
 # Touch of Cthulhu | Development context
 
-Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
+Last reviewed on 2026-12-17. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
+
+## First release candidate (2026-12-17)
+
+Codex, main and origin/main `ba7315d`. Uncommitted Phase 3.5 and packaging changes. The maintainer approved real Galaxy A34 gameplay, imported textures, layout customization and GNU/Linux mouse use outside Terraria. Scope frozen. No commit, tag, push or publication. Keep personal opencode.json out of Git.
+
+Go sources and vectors moved byte-for-byte to receiver/. Experiment 04 retains its historical record. No workflow files existed. The root build.sh, install.sh and start.sh support source use and user installation. The installed toc command uses mouse PIN mode. Release version 0.0.1, code 1, chosen for the first candidate. Increment versionCode for every update. The release script pins the public signing digest. Keep the original toc.p12 and password under ~/.config/touch-of-cthulhu/release/ outside Git and back them up securely offline. Never regenerate them for updates.
+
+A fresh local clone with the pending source diff and new source files applied, excluding personal files and private assets, passed the following from its root. Android used cached SDK 36, Gradle 9.3.1 and JDK 25. Both lint variants reported 0 errors and 11 warnings. 51 Android tests and 21 Go tests passed, plus vet and race/checkptr. ShellCheck and git diff --check passed.
+
+```sh
+export GRADLE="$HOME/.local/opt/gradle-9.3.1/bin/gradle"
+(cd android && "$GRADLE" --no-daemon --offline :app:testDebugUnitTest :app:lintDebug :app:assembleRelease :app:lintRelease)
+(cd receiver && files="receiver.go pairing.go receiver_test.go pairing_test.go" && gofmt -l $files && go vet $files && go test -v -count=1 $files && go test -race -gcflags=all=-d=checkptr=2 -count=1 $files)
+shellcheck start.sh build.sh install.sh scripts/release.sh
+./scripts/release.sh --offline
+(cd dist && sha256sum -c SHA256SUMS)
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose dist/toc-android.apk
+```
+
+Copied the verified APK, toc-linux-amd64.tar.gz and SHA256SUMS to the workspace dist/. The APK uses release signatures v2/v3. All 24 PNG names and visible pixels matched the official sources. AAPT changed RGB values only in 376 fully transparent logo pixels. No private texture pack. The approved debug install on A34 was preserved. Android cannot update that install in place with a different signer. The release APK itself has not been device-installed.
+
+The local harness `(cd build/final && bash trial.sh toc-linux-amd64)` installed the extracted tarball twice in a disposable home and preserved the TLS identity. It tested cancellation and Ctrl+C with real nftables in an isolated network namespace, substituting namespace capabilities for sudo. No tables remained. A separate loopback TLS 1.3 PIN session on the packaged binary verified authenticated neutral UDP, ACK, loss expiry and shutdown. Non-neutral input and partial output failures used simulated writers. No host firewall edits, live LAN trial or new gameplay. The packaged installer also installed ~/.local/bin/toc for the maintainer. Port 45678 was free at completion.
+
+Next, secure an offline signing backup and await maintainer approval for publication of the matching sources and artifacts.
+
+## Phase 3.5 local texture import (2026-12-17)
+
+The maintainer approved alignment and customization and requested restoration of the earlier local artwork. Codex, uncommitted main `ba7315d`. MainActivity, setup resources, TexturePack and MobilePad add [local ZIP import](docs/design/README.md#local-control-textures) before pairing. One standard debug APK, no Gradle overlay. No geometry, input, editor or protocol changes in this follow-up.
+
+The Android command below passed 51 tests with no skips, lint 0 errors and 11 warnings. Two new tests cover mapping, limits and failed replacement. Signature, installation, startup and diff checks passed. Installed APK SHA-256 `c940eb0141d175a64d86075560e79af75a814b67db51f94aa912ca02a23870a5`.
+
+```sh
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug)
+apk=android/app/build/outputs/apk/debug/app-debug.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+adb install -r "$apk"
+bash android/test-startup.sh
+git diff --check
+```
+
+Imported the existing 23 mapped PNGs through the A34 document picker from `Download/ToC-controls-35.zip`. The private copy matched the ZIP by hash. The preference survived cold startup. Local checks verified all APK drawables against repository sources and all 23 imported files against the earlier local set. A real legacy loopback capture matched 7,168 opaque sprite samples across MOVE, AIM, JUMP and BAG. Other actions were validated at import only. Left disconnected in portrait with imported textures enabled. Keep ZIPs and captures local. Next, evaluate the extended controls with the maintainer.
+
+## Phase 3.5 official Android test build (2026-12-17)
+
+Codex, local main `ba7315d`, unchanged after `git fetch origin main && git merge --ff-only origin/main`. Uncommitted. Preserve personal configuration and historical APKs. Use only the normal Android build with checked-in art. No private overlay or init script. No TOCP, receiver, cryptography, setup or launcher changes.
+
+MainActivity, PadInput, PadLayout, MobilePad and controller resources implement cutout-aware scaling, settings, neutral editing and per-panel local placement. Level 3 review caught a missing mouse canvas restore, cross-panel persistence loss and targets hidden under the gear. Corrected all three. LayoutEditorTest adds seven cases. One initial half-axis assertion missed by one count after relative-coordinate rounding. Final tolerance is one axis count.
+
+Commands below passed. The Android command also passed in a fresh local clone of the base with only the pending Android source changes copied in, using cached dependencies. Both runs passed 49 tests, no skips, lint 0 errors and 11 warnings including a button-order warning suggesting the existing order. Both APKs had identical uncompressed entries. All 24 PNGs matched the project sources. Go vet, build and 21 tests passed.
+
+```sh
+(cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug)
+(cd experiments/04-manual-controller && files="receiver.go pairing.go receiver_test.go pairing_test.go" && go vet $files && go test -count=1 -v $files && go build -o ../../build/phase35/toc-receiver receiver.go pairing.go)
+apk=android/app/build/outputs/apk/debug/app-debug.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+adb install -r "$apk"
+bash android/test-startup.sh
+git diff --check
+```
+
+Installed SHA-256 `44bcf09010c0914c0036d3ae8dc099392f4b47951b89c6b664aad39e9e291fea`, v2 debug signature. A34 cold launch 415 ms. [Measured geometry and editor trial](docs/validation.md#phase-35-galaxy-a34-geometry-and-editor) used real captures and a synthetic phone-only UDP sink. Default layout restored, disconnected in portrait. No PC injection or firewall changes. Next, obtain maintainer approval in the full PIN combat/mouse trial. Use a persistent release signing key for distribution. No release, commit or push.
 
 ## Phase 3.4 maintainer approval and publication
 
@@ -50,7 +111,7 @@ The maintainer published the Phase 3.2 revision and Phase 3.3 implementation, in
 
 - The maintainer exercised FIGHT and MOUSE on Galaxy A34 and reported a usable initial gameplay experience. Captures show both modes, not individual in-game item actions. Right-side alignment remains unresolved; prior inset changes did not fix the observed geometry. Retain these pending checks for focused validation.
 - The maintainer rejected the reconstructed layout previews from `b1897ff` and published three original Galaxy A34 screenshots in `68bbf0b`. The README now uses the actual combat and mouse captures, and the design documentation includes the third capture without the mouse switch. These screenshots show the optional local theme; the public source build uses independent artwork. Do not substitute mockups for real captures without approval. The generated SVG previews were removed from the current tree. No APK or extracted theme resources were published.
-- The public [session helper](experiments/04-manual-controller/session.sh) preserves explicit consent and accepts yes in any case. Bash syntax and confirmation matching were checked; live firewall execution of the revised helper was not performed. The receiver remains unprivileged.
+- The public [session helper](start.sh) preserves explicit consent and accepts yes in any case. Bash syntax and confirmation matching were checked; live firewall execution of the revised helper was not performed. The receiver remains unprivileged.
 - Previously reported checks: 42 Android tests, 21 Go tests, race/checkptr, vet, signed builds and real-device startup correction. No fresh Android build, Go suite or gameplay test was run during remote integration.
 - The maintainer authorized consolidation on main and deletion of the feature branch after integration. Verify refs before resuming, fast-forward the local main, preserve personal untracked configuration and ignored artifacts. Next task: reproduce real window and touch geometry, then refine mouse navigation and validate inventory/chests/flight.
 

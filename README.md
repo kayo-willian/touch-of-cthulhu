@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="android/"><img src="https://img.shields.io/badge/Kotlin-28685e?style=flat-square&amp;logo=kotlin&amp;logoColor=e6d5ad" alt="Kotlin" /></a>
-  <a href="experiments/04-manual-controller/"><img src="https://img.shields.io/badge/Go-28685e?style=flat-square&amp;logo=go&amp;logoColor=e6d5ad" alt="Go" /></a>
+  <a href="receiver/"><img src="https://img.shields.io/badge/Go-28685e?style=flat-square&amp;logo=go&amp;logoColor=e6d5ad" alt="Go" /></a>
   <a href="experiments/03-rust-receiver/"><img src="https://img.shields.io/badge/Rust-28685e?style=flat-square&amp;logo=rust&amp;logoColor=e6d5ad" alt="Rust" /></a>
   <a href="experiments/02-udp-control/"><img src="https://img.shields.io/badge/Python-28685e?style=flat-square&amp;logo=python&amp;logoColor=e6d5ad" alt="Python" /></a>
   <a href="android/"><img src="https://img.shields.io/badge/Android-28685e?style=flat-square&amp;logo=android&amp;logoColor=e6d5ad" alt="Android" /></a>
@@ -17,7 +17,7 @@
   <a href="docs/tocp.md"><img src="https://img.shields.io/badge/TOCP%20Experimental-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjQiIGN5PSIxMiIgcj0iMi4zIi8%2BPGNpcmNsZSBjeD0iMjAiIGN5PSI1IiByPSIyLjMiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE5IiByPSIyLjMiLz48cGF0aCBkPSJNNi4zIDEyaDUuNUwxNy43IDVNMTEuOCAxMmw1LjkgNyIvPjwvc3ZnPg%3D%3D&amp;logoColor=e6d5ad" alt="TOCP Experimental" /></a>
   <a href="docs/tocp.md"><img src="https://img.shields.io/badge/UDP%2FIP-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjUiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxNCIgcng9IjIiLz48cGF0aCBkPSJNMyAxMGgxOE04IDV2NW04LTV2NU04IDE0aDgiLz48L3N2Zz4%3D&amp;logoColor=e6d5ad" alt="UDP/IP" /></a>
   <a href="docs/validation.md"><img src="https://img.shields.io/badge/Wi--Fi%20Tested-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDhhMTYgMTYgMCAwIDEgMjAgME01LjUgMTJhMTAuNSAxMC41IDAgMCAxIDEzIDBNOSAxNmE1IDUgMCAwIDEgNiAwIi8%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIyMCIgcj0iMSIgZmlsbD0iI2U2ZDVhZCIvPjwvc3ZnPg%3D%3D&amp;logoColor=e6d5ad" alt="Wi-Fi Tested" /></a>
-  <a href="experiments/04-manual-controller/"><img src="https://img.shields.io/badge/uinput-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjYiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMiIgcng9IjMiLz48cGF0aCBkPSJNNyA5djZNNCAxMmg2bTYtMWguMDFNMTkgMTRoLjAxIiBzdHJva2Utd2lkdGg9IjIuNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=e6d5ad" alt="uinput" /></a>
+  <a href="receiver/"><img src="https://img.shields.io/badge/uinput-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjYiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMiIgcng9IjMiLz48cGF0aCBkPSJNNyA5djZNNCAxMmg2bTYtMWguMDFNMTkgMTRoLjAxIiBzdHJva2Utd2lkdGg9IjIuNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=e6d5ad" alt="uinput" /></a>
   <a href="#current-status"><img src="https://img.shields.io/badge/In%20Development-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDVsLTYgNyA2IDdtOC0xNCA2IDctNiA3TTE0IDNsLTQgMTgiLz48L3N2Zz4%3D&amp;logoColor=e6d5ad" alt="In Development" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPL--3.0-28685e?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNmQ1YWQiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAzdjE4TTUgMjFoMTRNMyA3aDE4TTUgN2wtMyA3aDZMNSA3em0xNCAwLTMgN2g2bC0zLTd6Ii8%2BPC9zdmc%2B&amp;logoColor=e6d5ad" alt="GPL-3.0" /></a>
 </p>
@@ -56,22 +56,25 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 ![Phase 3.3 navigation layout with a relative touchpad and independent mouse buttons](docs/design/previews/phase-3.3-mouse.jpg)
 
-*Actual Galaxy A34 screenshots supplied by the maintainer. The combat and mouse captures show the optional local theme; the public source build uses independent artwork. [Mobile design and device feedback](docs/design/README.md).*
+*Actual Galaxy A34 screenshots supplied by the maintainer. The historical combat and mouse captures show an earlier local theme. The single official Android build uses the independent artwork in this repository. [Mobile design and device feedback](docs/design/README.md).*
 
 ## Features
 
 - Native multitouch movement, aiming, item use and jumping.
+- On-device control positioning, resizing and reset from the settings gear.
 - Ten hotbar shortcuts, inventory toggling and quick actions.
 - Optional mouse navigation with independent left/right clicks and dragging.
 - Local PIN pairing and virtual gamepad, keyboard and mouse on GNU/Linux.
 
 ## Current status
 
-Functional prototype tested on Galaxy A34, Fedora and vanilla Terraria. Combat and mouse modes are implemented; exact alignment, individual inventory interactions, sustained two-thumb play, USB networking and long-duration reliability remain open. No stable release or APK download yet.
+The maintainer approved Phase 3.5 on Galaxy A34 with vanilla Terraria, including control alignment, customization and [local texture import](docs/design/README.md#local-control-textures). The virtual mouse also controls other GNU/Linux applications. Check the active window before sending input.
 
-Phase 3.4 adds portrait setup, automatic landscape controls after pairing and the original hand as launcher icon. The maintainer approved the interface and reported normal operation on the Galaxy A34.
+## Run on Linux amd64
 
-[Build and test from source](experiments/04-manual-controller/README.md#build-and-test) · [Pairing and isolated session setup](docs/pairing.md)
+From the source root or extracted Linux package, run `./install.sh` as your desktop user. Save the displayed receiver fingerprint in Android Advanced settings. Start with `toc` or `./start.sh`, approve the temporary network guard and select **Enable touchpad (-mouse)** on Android. Stop with Ctrl+C. No release has been published yet.
+
+[Build and test from source](receiver/README.md) · [Pairing and isolated session setup](docs/pairing.md)
 
 Use only on a trusted LAN with effective peer isolation. Do not expose the receiver to the internet.
 

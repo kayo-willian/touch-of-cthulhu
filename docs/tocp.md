@@ -44,7 +44,7 @@ Offset  0      4       12          20       22    23      27      31      32
 - [Kotlin Android client](../android/)
 - [Go receiver and wire-format compatibility](../experiments/04-manual-controller/README.md#wire-format)
 - [PIN pairing, trust, exact formats and setup](pairing.md)
-- [Shared synthetic input vectors](../experiments/04-manual-controller/testdata/)
+- [Shared synthetic input vectors](../receiver/testdata/)
 - [Historical UDP experiment (23-byte prototype)](protocol-poc.md)
 - [Hardware validation and remaining tests](validation.md)
 

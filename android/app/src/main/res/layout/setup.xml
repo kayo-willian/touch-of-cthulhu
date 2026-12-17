@@ -107,6 +107,18 @@
                 android:id="@+id/legacy"
                 style="@style/Row"
                 android:text="@string/legacy" />
+
+            <Button
+                android:id="@+id/import_textures"
+                style="@style/Row.Option"
+                android:text="@string/import_textures" />
+
+            <CheckBox
+                android:id="@+id/use_textures"
+                style="@style/Row"
+                android:saveEnabled="false"
+                android:text="@string/use_textures"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

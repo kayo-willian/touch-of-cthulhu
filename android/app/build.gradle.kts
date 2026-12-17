@@ -2,13 +2,13 @@ plugins { id("com.android.application") }
 android {
     namespace = "io.github.kayowillian.touchofcthulhu"
     compileSdk = 36
-    sourceSets.getByName("test").resources.directories.add("../../experiments/04-manual-controller/testdata")
+    sourceSets.getByName("test").resources.directories.add("../../receiver/testdata")
     defaultConfig {
         applicationId = "io.github.kayowillian.touchofcthulhu"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.0.1-experimental"
+        versionName = "0.0.1"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

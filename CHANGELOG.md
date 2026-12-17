@@ -2,6 +2,11 @@
 
 This development log records completed work, evidence and pending integration. No stable release or normative TOCP version is implied.
 
+## Unreleased (2026-12-17)
+
+- Phase 3.5 adds local layout editing and texture import and corrects landscape alignment. The maintainer approved gameplay on Galaxy A34 and tested desktop mouse control outside Terraria.
+- Moved the Go receiver, tests and vectors to receiver/. Added per-user installation, the toc command and signed Android and Linux packaging.
+
 ## Unreleased (2026-12-16)
 
 ### Phase 3.4 Setup Interface and App Identity

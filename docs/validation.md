@@ -211,3 +211,20 @@ On an authorized, unlocked Galaxy A34 with the private build installed and no ac
 1. Inspect launcher cropping and portrait setup. Check keyboard scrolling, cutouts, large text, certificate editing, touchpad exclusion and explicit legacy opt-in. Avoid screenshots with pairing details.
 2. Confirm rejection and a missing initial ACK stay in portrait. With a fresh PIN, verify both landscape directions without reconnecting. Check receiver continuity independently. A stable PID alone cannot establish this.
 3. Check neutral output on focus loss, fresh touches on return and shutdown on backgrounding. Repeat with Back and receiver loss. Verify visible bars and portrait setup each time, then pair again.
+
+## Phase 3.5 Galaxy A34 geometry and editor
+
+On 2026-12-17 the Galaxy A34 reported a 2340 × 1080 PadView, a 75 px left cutout and hidden status/navigation bars. Mandatory gesture sources still reported 84 px at the top and 135 px at the right. Subtracting these gesture strips from the playable surface caused the recorded offset. The immersive canvas now reserves visible bars and the cutout. Drawing and touch use the same origin and scale.
+
+The following centers come from visible sprite bounds in a real full-resolution screenshot of the official debug APK, divided by two for comparison. Pixel thresholds, sprite asymmetry and rounding limit precision to about one reference pixel.
+
+| Control | Reference (1170 × 540) | A34 measurement |
+| --- | --- | --- |
+| MOVE | 221, 434 | 220.5, 433.5 |
+| AIM | 990, 434 | 990, 433.5 |
+| JUMP | 1096, 361 | 1096.5, 361.5 |
+| BAG | 63, 25 | 63, 24.25 |
+
+The device test used synthetic legacy input and a UDP sink bound to phone loopback. Both sticks produced axis changes. JUMP and BAG produced the expected button bits. Menu and editing traffic stayed neutral. Moving JUMP, resizing to 105%, saving, cancelling a later change, backgrounding during a draft, cold restart, reset, resume and disconnect were exercised. The saved target survived restart. The default was restored and the same Activity returned to portrait on disconnect.
+
+The four-control trial excludes authenticated pairing and extended gameplay. Unit tests exercise the extended layout, mouse mode, scaling, conflicts, cancellation and shared wire vectors. Next, validate the official build with the isolated PIN receiver in both mobile and mouse modes. Check sustained two-thumb flight, hotbar selection, clicks, focus loss, receiver loss during editing and both landscape directions in a safe world.

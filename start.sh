@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
-# Run from the repository root on a trusted LAN. Only nft needs elevation.
+# Only nft needs elevation.
 set -euo pipefail
-if [[ $EUID == 0 || ! -w /dev/uinput || ! -x build/toc-mouse ]]; then
-  echo 'Run as a normal user with writable /dev/uinput and build/toc-mouse compiled.' >&2
+cd "$(dirname "$(realpath "$0")")"
+if [[ $EUID == 0 || ! -w /dev/uinput ]]; then
+  echo 'Run as a normal user with writable /dev/uinput.' >&2
   exit 1
 fi
+if [[ -x ./build.sh ]]; then ./build.sh; fi
 identity="$HOME/.config/touch-of-cthulhu"
 if [[ ! -r $identity/receiver.pem || ! -r $identity/receiver-key.pem ]]; then
-  echo 'Provision the receiver identity first; see docs/pairing.md.' >&2
+  echo 'Run ./install.sh to provision the receiver identity.' >&2
   exit 1
 fi
 read -rp 'Phone LAN IPv4: ' phone
@@ -26,17 +28,18 @@ if [[ ${answer,,} != yes ]]; then
   echo 'Cancelled; no firewall changes made.'
   exit 0
 fi
-table=toc33_$$
+table=toc_$(openssl rand -hex 12)
+# Arm cleanup before installation so termination during nft cannot leak the table.
+trap 'sudo nft delete table ip "$table" || echo "Check temporary nft table $table" >&2' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 sudo nft -f - <<RULES
 create table ip $table
 add chain ip $table guard { type filter hook input priority -100; policy accept; }
 add rule ip $table guard ip daddr $pc meta l4proto { tcp, udp } th dport 45678 iifname "$iface" ip saddr $phone accept
 add rule ip $table guard ip daddr $pc meta l4proto { tcp, udp } th dport 45678 counter drop
 RULES
-trap 'sudo nft delete table ip "$table"' EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 sudo nft list table ip "$table"
-build/toc-mouse -mouse -listen "$pc" \
+./build/toc-receiver -mouse -listen "$pc" \
   -cert "$identity/receiver.pem" \
   -key "$identity/receiver-key.pem"

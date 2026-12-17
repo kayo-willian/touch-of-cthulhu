@@ -17,4 +17,24 @@
     <string name="legacy_hint">Plaintext token. Use only on an isolated network.</string>
     <string name="classic_layout">Use classic control layout</string>
     <string name="enable_touchpad">Enable touchpad (-mouse)</string>
+    <string name="gear" translatable="false">⚙︎</string>
+    <string name="settings">Controller settings</string>
+    <string name="resume">Resume</string>
+    <string name="customize">Customize layout</string>
+    <string name="reset_layout">Reset layout</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="smaller">Decrease size</string>
+    <string name="larger">Increase size</string>
+    <string name="minus" translatable="false">−</string>
+    <string name="plus" translatable="false">+</string>
+    <string name="select_control">Drag a control · Gear hides tools</string>
+    <string name="overlap">Separate red targets</string>
+    <string name="size_percent">%1$d%%</string>
+    <string name="import_textures">Import control textures (.zip)</string>
+    <string name="use_textures">Use imported textures</string>
+    <string name="importing">Checking textures…</string>
+    <string name="imported">Control textures imported</string>
+    <string name="import_failed">Import failed. Choose a ZIP with the 23 mapped PNGs.</string>
 </resources>

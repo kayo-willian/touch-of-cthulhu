@@ -1,5 +1,7 @@
 # Experiment 04: manual touchscreen controller
 
+> Historical record. The [official receiver and installation instructions](../../receiver/README.md) now live in receiver/.
+
 > Phase 3.3 adds an opt-in virtual mouse alongside the gamepad and restricted keyboard. The maintainer tested the FIGHT/MOUSE interfaces on Android; individual gameplay actions and exact alignment remain open. Read the [pairing and compatibility rules](../../docs/pairing.md#phase-33-mouse-extension).
 
 The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
@@ -37,13 +39,13 @@ From the repository root:
 
 ```sh
 mkdir -p build
-go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
+go build -o build/toc-receiver receiver/receiver.go receiver/pairing.go
 # Default PIN mode: follow ../../docs/pairing.md for certificate provisioning and launch.
 # Legacy mode only, after verifying effective network restrictions and uinput access:
-./build/toc-manual -listen LOCAL_IPV4 -legacy-token
+./build/toc-receiver -listen LOCAL_IPV4 -legacy-token
 ```
 
-Build the Android debug APK using Android SDK 36 and Gradle 9.3.1 (AGP 9.1.1, built-in Kotlin). If Gradle is not on PATH, use the installation described in [CODEX.md](../../CODEX.md):
+Build the single official Android test APK from the repository checkout. The standard build uses only the checked-in artwork and needs no local theme or init script. Use Android SDK 36 and Gradle 9.3.1 (AGP 9.1.1, built-in Kotlin). If Gradle is not on PATH, use the installation described in [CODEX.md](../../CODEX.md):
 
 ```sh
 cd android
@@ -53,29 +55,29 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Verify that effective firewall policy restricts UDP 45678 to the intended trusted phone before starting the receiver. A narrow allow rule alone does not override existing broad permissions. For legacy regression, explicitly select the app's legacy checkbox, enter the receiver's local IPv4 and temporary token, and focus Terraria in a safe test world. Test both sticks, simultaneous touches and each button. JUMP maps to LT; the right stick combines analog aiming and RT use; BAG maps to Y. Actual Terraria behavior must be verified. Stop the receiver after testing.
 
-This prototype requires access to uinput. Legacy mode uses an unencrypted token; PIN mode uses authenticated, unencrypted UDP. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, custom layouts, measured latency and USB validation are deferred.
+This prototype requires access to uinput. Legacy mode uses an unencrypted token; PIN mode uses authenticated, unencrypted UDP. The 2026-12-15 session confirmed gamepad creation without sudo on the test machine. Do not default to sudo or make the device world-writable. Never expose it outside a trusted local test network. Inventory mirroring, precision modes, measured latency and USB validation are deferred.
 
 ## Phase 3.3 mouse navigation
 
-Compile `build/toc-mouse` and use the [isolated session helper](../../docs/pairing.md#phase-33-local-session-helper). Select **Enable touchpad (-mouse)** on Android. Do not combine `-mouse` with `-mobile`. MOUSE/FIGHT switches locally, with BAG remaining independent. The receiver emits relative motion and left/right buttons through uinput. See [TOC3 format and reliability](../../docs/pairing.md#phase-33-mouse-extension), the [shared vector](testdata/mouse-state.hex) and [device trial](../../docs/validation.md#phase-33-local-navigation-trial). Wheel and directional grapple remain deferred.
+Compile `build/toc-receiver` and use the [isolated session helper](../../docs/pairing.md#phase-33-local-session-helper). Select **Enable touchpad (-mouse)** on Android. Do not combine `-mouse` with `-mobile`. MOUSE/FIGHT switches locally, with BAG remaining independent. The receiver emits relative motion and left/right buttons through uinput. See [TOC3 format and reliability](../../docs/pairing.md#phase-33-mouse-extension), the [shared vector](../../receiver/testdata/mouse-state.hex) and [device trial](../../docs/validation.md#phase-33-local-navigation-trial). Wheel and directional grapple remain deferred.
 
 ## Phase 3.2 input handling
 
 With `-mobile`, a successful PIN exchange enables a second [uinput device](https://docs.kernel.org/input/uinput.html) with only 16 permitted keys. The Go receiver compares held states and writes changes in one frame per device. There is no atomic commit across two devices. A failed write stops the session and forces a full release attempt on both. The watchdog, shutdown path and Android pointer reset cover the keyboard as well as the gamepad. Key events can reach another application if PC focus changes.
 
-The existing bounded queue now tracks hotbar edges alongside button changes. The [shared mobile vector](testdata/mobile-state.hex) uses a synthetic 32-byte key counting from 0 to 31, sequence `0102030405060708` (hex), axes −32768, 32767, −1 and 4660, all 16 bits set and slot 10.
+The existing bounded queue now tracks hotbar edges alongside button changes. The [shared mobile vector](../../receiver/testdata/mobile-state.hex) uses a synthetic 32-byte key counting from 0 to 31, sequence `0102030405060708` (hex), axes −32768, 32767, −1 and 4660, all 16 bits set and slot 10.
 
 ## Phase 2 input handling
 
 - The sender queues up to 32 button-mask changes in order. Each completed transition carries its original axes. The current mask uses the latest axes. Pending changes drain without the 8 ms idle wait. A reset discards queued inputs and sends neutral before any new gesture.
 - While the pad is attached, the main thread schedules a heartbeat every 32 ms. A gap of 150 ms, a queued change aged 100 ms or queue overflow invalidates the gesture. The worker sends neutral until the view clears pointer ownership. A fresh touch is required. Stationary holds remain valid while the UI responds. These are provisional limits, subject to thread scheduling.
 - The Go receiver submits changed axes and buttons in one write ending in one SYN_REPORT. Unchanged snapshots produce no events. A failed or short write terminates the session and triggers a best-effort full neutral frame before device destruction. A persistent output error can prevent delivery of the release.
-- The wire format, trigger mappings and 20% / 15% AIM + USE thresholds are unchanged. Both test suites use [the same synthetic 30-byte vector](testdata/manual-state.hex).
+- The wire format, trigger mappings and 20% / 15% AIM + USE thresholds are unchanged. Both test suites use [the same synthetic 30-byte vector](../../receiver/testdata/manual-state.hex).
 
 Run the local tests from the repository root. The TLS tests use a temporary loopback listener. No phone or uinput access is required. JUnit is used only by the Android JVM tests.
 
 ```sh
-(cd experiments/04-manual-controller && go test receiver.go pairing.go receiver_test.go pairing_test.go && go vet receiver.go pairing.go receiver_test.go pairing_test.go)
+(cd receiver && go test receiver.go pairing.go receiver_test.go pairing_test.go && go vet receiver.go pairing.go receiver_test.go pairing_test.go)
 (cd android && gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug)
 ```
 

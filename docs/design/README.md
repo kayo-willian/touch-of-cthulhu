@@ -1,5 +1,20 @@
 # Mobile design
 
+## Local control textures
+
+Before pairing, open **Advanced settings → Import control textures (.zip)** and select a local ZIP containing exactly the 23 mapped control PNGs at its root. Use the names in [drawable-nodpi](../../android/app/src/main/res/drawable-nodpi), excluding the logo. The earlier local mapping uses 52 × 52 px except for `bag.png` (32 × 32), `flight.png` (28 × 28) and `slots.png` (520 × 52). The ZIP limit is 512 KiB and each PNG must fit in 64 KiB.
+
+The app checks the complete set before replacing its local copy. **Use imported textures** switches between this copy and the bundled artwork. The choice persists across launches. Keep proprietary files out of repository commits and APKs.
+
+## Phase 3.5 control settings
+
+Tap the gear to release all inputs and open the controller menu. **Resume** returns to the same mode. **Disconnect** ends the session. The PC game keeps running.
+
+- **Customize layout** edits the current panel. Tap a target or drag it, then use minus or plus to change its size (65% to 160%, subject to available space). The gear hides or reveals the toolbar. The highlight follows the touch area. Separate red targets before saving.
+- **Save** keeps the changes locally. **Cancel** or Back discards the draft. **Reset layout** previews the current panel's defaults. Save to confirm.
+- Positions are relative to the usable canvas. The app limits movement at its edges and keeps the gear reachable. If a window change causes targets to overlap, the affected panel uses defaults until the saved positions fit again or the player saves a new layout. Combat and mouse edits remain independent.
+- The receiver continues to receive neutral state during configuration. Returning to play requires fresh touches. [Device measurements](../validation.md#phase-35-galaxy-a34-geometry-and-editor) supersede the Phase 3.3 offset investigation below.
+
 ## Phase 3.4 setup and app identity
 
 The maintainer approved the new portrait setup, advanced settings and launcher icon on Galaxy A34, and reported normal operation. The controller rotates to landscape after successful pairing. The original hand is shared between branding, setup and launcher resources.
@@ -24,7 +39,7 @@ The maintainer exercised both combat and navigation modes on Galaxy A34 on 2026-
 
 ![Actual Phase 3.3 combat layout without mouse mode enabled](previews/phase-3.3-classic.jpg)
 
-*Three original 1170 × 540 Android screenshots supplied and published by the maintainer: combat with the MOUSE switch, mouse navigation, and the mobile combat layout without the mouse switch. These show the optional local theme, not the independent artwork shipped with the public source. No APK or extracted theme resources are distributed.*
+*Three original 1170 × 540 Android screenshots supplied and published by the maintainer: combat with the MOUSE switch, mouse navigation, and the mobile combat layout without the mouse switch. These show a retired local theme. The official build ships independent artwork. No APK or extracted theme resources are distributed.*
 
 The maintainer reported that the touchpad works well enough to play, although it requires some adaptation. Its rectangular surface and the mode switch can be refined later. The latest combat capture still shows roughly the previous inward offset: the jump center is near (1035, 375) rather than the mobile reference (1096, 361); the right stick is near (937, 442) rather than (990, 434). The exact cause remains unconfirmed after the inset revision. Inspect actual window bounds and touch transforms before changing coordinates.
 
@@ -96,7 +111,7 @@ The following are design requirements for later phases. Gameplay and control des
 - **Multitouch and radials.** Let players enable sliding per control. Define which actions stay held as a finger crosses another target and release all its actions on lift or cancel. Support analog sticks, digital buttons and radial sectors with a neutral center, visible selection and cancel gesture.
 - **Inventory and cursor.** Refine the implemented manual mouse mode, validate precision, pickup, placement, transfer and cancellation. Preserve explicit FIGHT/MOUSE switching and neutralization. The player must verify the actual item and destination on the PC.
 - **Chests and crafting.** Validate opening and closing a chest, moving between storage and inventory, depositing, withdrawing, choosing a recipe and crafting. Require deliberate confirmation for bulk actions. Keep these separate from the current single interaction binding. Do not guess which panel is open.
-- **Settings and layout editor.** Provide a settings button, named profiles and restoration of the default layout. Select a control to edit it, drag to move, adjust its size independently, choose its action and multitouch behavior, or remove it. Preview safe bounds and overlaps. Support apply, discard and undo without sending gameplay input during editing.
+- **Settings and layout editor.** Phase 3.5 implements individual positioning, sizing and reset. Earlier proposals for profiles, remapping, removal and undo are outside the initial release.
 - **Personalization.** Offer independently drawn cosmic icons inspired by Terraria and the Moon Lord. Refine reach and contextual actions in device trials. Add buttons only after confirming the bindings and their behavior in the intended mode.
 
 ## Concept v1

@@ -75,9 +75,9 @@ From the repository root:
 
 ```sh
 mkdir -p build
-(cd experiments/04-manual-controller && go test -count=1 receiver.go pairing.go receiver_test.go pairing_test.go)
-(cd experiments/04-manual-controller && go vet receiver.go pairing.go receiver_test.go pairing_test.go)
-go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
+(cd receiver && go test -count=1 receiver.go pairing.go receiver_test.go pairing_test.go)
+(cd receiver && go vet receiver.go pairing.go receiver_test.go pairing_test.go)
+go build -o build/toc-receiver receiver/receiver.go receiver/pairing.go
 (cd android && ~/.local/opt/gradle-9.3.1/bin/gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug)
 ```
 
@@ -116,7 +116,7 @@ openssl x509 -in "$HOME/.config/touch-of-cthulhu/receiver.pem" -outform DER |
 For the default Phase 3.2 layout, add `-mobile` to the command below. The command as shown selects the classic PIN format. Start the receiver only after authorization and verification that both TCP and UDP 45678 are effectively restricted to the intended phone. Replace the example placeholder with the current local IPv4 address.
 
 ```sh
-build/toc-manual -listen LOCAL_IPV4 \
+build/toc-receiver -listen LOCAL_IPV4 \
   -cert "$HOME/.config/touch-of-cthulhu/receiver.pem" \
   -key "$HOME/.config/touch-of-cthulhu/receiver-key.pem"
 ```
@@ -150,16 +150,15 @@ offset   0      4       12         20       22    23     27     31       32
 
 A session starts with a zero snapshot. The receiver binds the PIN peer and UDP source port, checks strictly increasing sequence numbers and rejects jumps above 4096 counts per axis. A combat snapshot advances the baseline without emitting movement. After 150 ms of silence all outputs release and TCP3 requires a neutral snapshot to rebase. Lift all controls before resuming. An established session expires after two seconds without accepted packets. Fresh pairing replaces the key and counters.
 
-The Android sender preserves the cumulative position of the last transmitted snapshot on cancellation. Pending movement is discarded. Each mouse button change carries its own position. Repeat that snapshot with fresh sequence numbers until an authenticated ACK covers its first sequence. The receiver applies only the difference in position and button state, with movement before buttons in one mouse report. ACK indicates receiver processing only. The existing 32-transition limit, 100 ms queue age and 150 ms UI heartbeat deadline take priority over delivery. A missed deadline cancels pending inputs. Repeated loss can therefore cancel clicks. See the [shared synthetic vector](../experiments/04-manual-controller/testdata/mouse-state.hex) with the mobile vector key and sequence, zero combat fields, totals −17 and 42 and both buttons held.
+The Android sender preserves the cumulative position of the last transmitted snapshot on cancellation. Pending movement is discarded. Each mouse button change carries its own position. Repeat that snapshot with fresh sequence numbers until an authenticated ACK covers its first sequence. The receiver applies only the difference in position and button state, with movement before buttons in one mouse report. ACK indicates receiver processing only. The existing 32-transition limit, 100 ms queue age and 150 ms UI heartbeat deadline take priority over delivery. A missed deadline cancels pending inputs. Repeated loss can therefore cancel clicks. See the [shared synthetic vector](../receiver/testdata/mouse-state.hex) with the mobile vector key and sequence, zero combat fields, totals −17 and 42 and both buttons held.
 
 ## Phase 3.3 local session helper
 
 After provisioning the pinned receiver identity and verifying normal-user uinput access, run from the repository root:
 
 ```sh
-mkdir -p build
-go build -o build/toc-mouse experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
-bash experiments/04-manual-controller/session.sh
+./install.sh
+./start.sh
 ```
 
 Enter the phone's private LAN IPv4 and inspect the selected interface and PC address. The helper accepts `yes`, `YES` or mixed-case yes; all other responses cancel. It installs a temporary IPv4 nftables input guard for TCP/UDP 45678 on the chosen receiver IP, permits the specified phone/interface, drops other matching traffic and attempts cleanup on exit. Existing firewall drops still apply. Verify the rules and connectivity on a trusted network. Never run the receiver as root or expose it to the internet. Stop with Ctrl+C and verify the temporary table is gone. A forced kill or cleanup failure may require removal of that specific table.

@@ -86,11 +86,11 @@ The planned Rust tool, tentatively toc-diagnostics, should be independently usef
 
 ## Build and testing
 
-Current historical/manual build commands, from repository root:
+Current source build commands, from repository root:
 
 ```sh
 mkdir -p build
-go build -o build/toc-manual experiments/04-manual-controller/receiver.go experiments/04-manual-controller/pairing.go
+./build.sh
 cd android
 gradle --no-daemon :app:assembleDebug
 ```

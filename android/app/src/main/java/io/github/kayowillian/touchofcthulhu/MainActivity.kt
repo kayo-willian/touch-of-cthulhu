@@ -2,6 +2,7 @@
 package io.github.kayowillian.touchofcthulhu
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.view.inputmethod.InputMethodManager
@@ -16,7 +17,10 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.Button
+import kotlin.math.roundToInt
+import io.github.kayowillian.touchofcthulhu.PadInput.Screen
 import android.widget.CheckBox
 import android.widget.ScrollView
 import android.widget.EditText
@@ -32,6 +36,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 
+private const val IMPORT_TEXTURES = 1
 private const val INITIAL_RETRANSMIT_MS = 8L
 
 private class Sender(
@@ -215,6 +220,45 @@ class MainActivity : Activity() {
         ) else 0
     }
 
+    private val textureFile by lazy { File(filesDir, "controls.zip") }
+    private val textures by lazy { getSharedPreferences("textures", MODE_PRIVATE) }
+
+    @Deprecated("Platform document picker callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != IMPORT_TEXTURES || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        if (uri.scheme != "content") return
+        val button = findViewById<Button>(R.id.import_textures)
+        val toggle = findViewById<CheckBox>(R.id.use_textures)
+        val connect = findViewById<Button>(R.id.connect)
+        button.isEnabled = false
+        toggle.isEnabled = false
+        connect.isEnabled = false
+        button.setText(R.string.importing)
+        Thread {
+            val success = try {
+                requireNotNull(contentResolver.openInputStream(uri)).use { input ->
+                    importTextures(input, textureFile) { MobilePad.load(resources, it) }
+                }
+                textures.edit().putBoolean("enabled", true).apply()
+                true
+            } catch (_: Exception) { false }
+            runOnUiThread {
+                if (!button.isAttachedToWindow) return@runOnUiThread
+                button.setText(R.string.import_textures)
+                button.isEnabled = true
+                connect.isEnabled = true
+                toggle.visibility = if (textureFile.isFile) View.VISIBLE else View.GONE
+                toggle.isEnabled = true
+                if (success) toggle.isChecked = true
+                android.widget.Toast.makeText(this,
+                    if (success) R.string.imported else R.string.import_failed,
+                    android.widget.Toast.LENGTH_LONG).show()
+            }
+        }.start()
+    }
+
     private fun showSetup(message: String? = null) {
         pad?.reset()
         pad = null
@@ -243,6 +287,21 @@ class MainActivity : Activity() {
         val connect = findViewById<Button>(R.id.connect)
         val advanced = findViewById<Button>(R.id.advanced)
         val options = findViewById<LinearLayout>(R.id.options)
+        val importButton = findViewById<Button>(R.id.import_textures)
+        val useTextures = findViewById<CheckBox>(R.id.use_textures)
+        useTextures.visibility = if (textureFile.isFile) View.VISIBLE else View.GONE
+        useTextures.isChecked = textures.getBoolean("enabled", false)
+        useTextures.setOnCheckedChangeListener { _, checked ->
+            textures.edit().putBoolean("enabled", checked).apply()
+        }
+        importButton.setOnClickListener {
+            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/zip"
+                putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+            }
+            startActivityForResult(picker, IMPORT_TEXTURES)
+        }
         val preferences = getSharedPreferences("receiver_identity", MODE_PRIVATE)
         val provisionedFile = File(filesDir, "receiver.sha256")
         val provisioned = try {
@@ -324,7 +383,7 @@ class MainActivity : Activity() {
                                 .putString("fingerprint", fingerprintHex)
                                 .putLong("fingerprintSavedAt", System.currentTimeMillis())
                                 .apply()
-                            pad = PadView(this, source, classic.isChecked)
+                            pad = PadView(this, source, classic.isChecked) { if (sender === source) showSetup() }
                             setContentView(pad!!)
                             immersive(true)
                             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -344,6 +403,8 @@ class MainActivity : Activity() {
             key.isEnabled = false
             certificate.isEnabled = false
             advanced.isEnabled = false
+            importButton.isEnabled = false
+            useTextures.isEnabled = false
             connect.isEnabled = false
             classic.isEnabled = false
             mouse.isEnabled = false
@@ -371,6 +432,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Legacy back handling for this experimental activity")
     override fun onBackPressed() {
+        if (pad?.closeOptions() == true) return
         if (sender != null) showSetup() else super.onBackPressed()
     }
 
@@ -385,15 +447,127 @@ class MainActivity : Activity() {
 private class PadView(
     activity: Activity,
     private val sender: Sender,
-    private val classic: Boolean
-) : View(activity) {
+    private val classic: Boolean,
+    disconnect: () -> Unit
+) : FrameLayout(activity) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val input = PadInput(sender.mouse)
-    private val mobile = if (classic) null else MobilePad(resources)
+    private val mobile = if (classic) null else MobilePad(activity)
     private var layout = PadLayout(0, 0, classic)
+
+    private val preferences = activity.getSharedPreferences(
+        if (classic) "classic_layout" else "controller_layout", Activity.MODE_PRIVATE
+    )
+    private var saved = preferences.all.mapNotNull { (key, value) ->
+        Placement.decode(value as? String ?: return@mapNotNull null)?.let { key to it }
+    }.toMap()
+    private val gear: Button
+    private val menu: View
+    private val tools: View
+    private var selected: Control? = null
+    private var dragX = 0f
+    private var dragY = 0f
+    private var dragging = false
 
     init {
         setBackgroundColor(Color.BLACK)
+        setWillNotDraw(false)
+        isMotionEventSplittingEnabled = false
+        inflate(context, R.layout.controller_options, this)
+        gear = findViewById(R.id.settings)
+        menu = findViewById(R.id.menu)
+        tools = findViewById(R.id.tools)
+        gear.setOnClickListener {
+            if (input.screen == Screen.EDIT) {
+                tools.visibility = if (tools.visibility == VISIBLE) GONE else VISIBLE
+            } else switchTo(Screen.MENU)
+        }
+        findViewById<Button>(R.id.resume).setOnClickListener { switchTo(Screen.PLAY) }
+        findViewById<Button>(R.id.customize).setOnClickListener { switchTo(Screen.EDIT) }
+        findViewById<Button>(R.id.reset).setOnClickListener {
+            layout = layout.resetPanel(input.navigation)
+            switchTo(Screen.EDIT)
+        }
+        findViewById<Button>(R.id.disconnect).setOnClickListener { disconnect() }
+        findViewById<Button>(R.id.cancel).setOnClickListener { switchTo(Screen.PLAY) }
+        findViewById<Button>(R.id.save).setOnClickListener {
+            if (layout.conflicts(input.navigation).isNotEmpty()) return@setOnClickListener
+            saved = layout.mergePanel(saved, input.navigation)
+            val editor = preferences.edit().clear()
+            for ((key, value) in saved) editor.putString(key, value.encode())
+            editor.apply()
+            switchTo(Screen.PLAY)
+        }
+        findViewById<Button>(R.id.smaller).setOnClickListener { resize(-0.05f) }
+        findViewById<Button>(R.id.larger).setOnClickListener { resize(0.05f) }
+    }
+
+    fun closeOptions(): Boolean {
+        if (input.screen == Screen.PLAY) return false
+        switchTo(Screen.PLAY)
+        return true
+    }
+
+    private fun switchTo(screen: Screen) {
+        input.switchTo(screen)
+        releaseTouches()
+        selected = null
+        menu.visibility = if (screen == Screen.MENU) VISIBLE else GONE
+        tools.visibility = if (screen == Screen.EDIT) VISIBLE else GONE
+        gear.visibility = if (screen == Screen.MENU) GONE else VISIBLE
+        if (screen == Screen.EDIT) refreshTools() else layout = layout.restored(saved)
+    }
+
+    private fun refreshTools() {
+        val valid = layout.conflicts(input.navigation).isEmpty()
+        findViewById<Button>(R.id.save).isEnabled = valid
+        findViewById<Button>(R.id.smaller).isEnabled = selected != null
+        findViewById<Button>(R.id.larger).isEnabled = selected != null
+        findViewById<TextView>(R.id.selection).text = when {
+            !valid -> context.getString(R.string.overlap)
+            selected == null -> context.getString(R.string.select_control)
+            else -> context.getString(R.string.size_percent, (selected!!.size * 100).roundToInt())
+        }
+        invalidate()
+    }
+
+    private fun resize(delta: Float) {
+        selected?.let { change(it, it.x, it.y, it.size + delta) }
+    }
+
+    private fun change(control: Control, x: Float, y: Float, size: Float) {
+        layout = layout.change(control, input.navigation, x, y, size)
+        selected = layout.visible(input.navigation).first { it.key == control.key }
+        refreshTools()
+    }
+
+    private fun edit(event: MotionEvent, x: Float, y: Float) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val hits = layout.visible(input.navigation).filter { it.contains(x, y) }
+                selected = hits.minByOrNull { kotlin.math.hypot(x - it.x, y - it.y) }
+                dragging = selected != null
+                selected?.let {
+                    dragX = x - it.x
+                    dragY = y - it.y
+                }
+                refreshTools()
+            }
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (dragging) {
+                selected?.let { change(it, x - dragX, y - dragY, it.size) }
+                if (event.actionMasked == MotionEvent.ACTION_UP) dragging = false
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> dragging = false
+        }
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        val target = layout.gear
+        val x = (layout.offsetX + (target.x - target.radius) * layout.scale).roundToInt()
+        val y = (layout.offsetY + (target.y - target.radius) * layout.scale).roundToInt()
+        val size = (target.radius * 2 * layout.scale).roundToInt()
+        gear.layout(x, y, x + size, y + size)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -402,13 +576,11 @@ private class PadView(
 
     @Suppress("DEPRECATION")
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        if (classic) return super.onApplyWindowInsets(insets)
         if (Build.VERSION.SDK_INT >= 30) {
-            // Hidden immersive bars should not shrink the pad. Keep cutouts
-            // and mandatory edge gestures clear even with the bars hidden.
+            // The A34 reports gesture strips even with both bars hidden.
+            // They accept taps. Only visible bars and physical cutouts reserve space.
             val safe = insets.getInsets(
-                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
-                    WindowInsets.Type.mandatorySystemGestures()
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
             )
             setPadding(safe.left, safe.top, safe.right, safe.bottom)
         } else {
@@ -422,12 +594,6 @@ private class PadView(
                 right = maxOf(right, it.safeInsetRight)
                 bottom = maxOf(bottom, it.safeInsetBottom)
             }
-            if (Build.VERSION.SDK_INT >= 29) insets.mandatorySystemGestureInsets.let {
-                left = maxOf(left, it.left)
-                top = maxOf(top, it.top)
-                right = maxOf(right, it.right)
-                bottom = maxOf(bottom, it.bottom)
-            }
             setPadding(left, top, right, bottom)
         }
         updateLayout(width, height)
@@ -435,9 +601,14 @@ private class PadView(
     }
 
     private fun updateLayout(w: Int, h: Int) {
-        val next = PadLayout(w, h, classic, paddingLeft, paddingTop, paddingRight, paddingBottom, sender.mobile)
+        val next = PadLayout(w, h, classic, paddingLeft, paddingTop, paddingRight, paddingBottom,
+            sender.mobile, layout.positions, sender.mouse)
         if (next == layout) return
         layout = next
+        if (input.screen == Screen.EDIT) {
+            selected = null
+            refreshTools()
+        } else layout = layout.restored(saved)
         reset()
     }
 
@@ -471,6 +642,11 @@ private class PadView(
 
     fun reset() {
         input.reset()
+        releaseTouches()
+    }
+
+    private fun releaseTouches() {
+        dragging = false
         // MotionEvent times use uptime. Reject events queued before a reset.
         acceptDownFrom = SystemClock.uptimeMillis()
         waitingForDown = true
@@ -495,6 +671,21 @@ private class PadView(
         } else {
             drawClassic(canvas)
         }
+        if (input.screen == Screen.EDIT) {
+            val conflicts = layout.conflicts(input.navigation)
+            paint.style = Paint.Style.STROKE
+            for (c in layout.visible(input.navigation)) {
+                paint.strokeWidth = if (c == selected) 3f else 1f
+                paint.color = when {
+                    c in conflicts -> 0xffff746f.toInt()
+                    c == selected -> 0xff68d6c6.toInt()
+                    else -> 0x999fc8df.toInt()
+                }
+                if (c.square) canvas.drawRect(c.x - c.halfWidth, c.y - c.radius,
+                    c.x + c.halfWidth, c.y + c.radius, paint)
+                else canvas.drawCircle(c.x, c.y, c.radius, paint)
+            }
+        }
         canvas.restore()
     }
 
@@ -502,6 +693,8 @@ private class PadView(
         val axes = input.axes
         for (i in 0..1) {
             val (x, y) = layout.controls[i]
+            canvas.save()
+            canvas.scale(layout.controls[i].size, layout.controls[i].size, x, y)
             circle(canvas, x, y, 100f, 0xff20252c.toInt())
             paint.color = 0xff788495.toInt()
             paint.style = Paint.Style.STROKE
@@ -509,33 +702,46 @@ private class PadView(
             canvas.drawCircle(x, y, 100f, paint)
             circle(canvas, x + axes[i * 2] / 32767f * 70, y + axes[i * 2 + 1] / 32767f * 70, 30f,
                 if (i == 1 && input.using) 0xff4d79a5.toInt() else 0xff8996a7.toInt())
+            canvas.restore()
         }
         val labels = arrayOf("JUMP", "BAG")
         for (i in labels.indices) {
             val (x, y) = layout.controls[i + 2]
+            canvas.save()
+            canvas.scale(layout.controls[i + 2].size, layout.controls[i + 2].size, x, y)
             circle(canvas, x, y, 41f, if (layout.controls[i + 2] in input.held) 0xff4d79a5.toInt() else 0xff303640.toInt())
             paint.color = Color.WHITE
             paint.textSize = 15f
             paint.textAlign = Paint.Align.CENTER
             canvas.drawText(labels[i], x, y + 5f, paint)
+            canvas.restore()
         }
+        if (layout.positions.isNotEmpty()) return
         paint.color = Color.LTGRAY
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = 14f
         canvas.drawText("MOVE", 145f, 349f, paint)
         canvas.drawText("AIM + USE", 655f, 349f, paint)
-        canvas.drawText("UDP test • look at the PC", 400f, 24f, paint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!hasWindowFocus() || width <= height || layout.scale <= 0f) return true
+        val index = event.actionIndex
+        fun x(i: Int) = layout.logicalX(event.getX(i))
+        fun y(i: Int) = layout.logicalY(event.getY(i))
+        if (input.screen == Screen.MENU) return true
+        if (input.screen == Screen.EDIT) {
+            edit(event, x(0), y(0))
+            return true
+        }
         if (waitingForDown) {
             if (event.actionMasked != MotionEvent.ACTION_DOWN || event.downTime < acceptDownFrom) return true
             waitingForDown = false
         }
-        val index = event.actionIndex
-        fun x(i: Int) = (event.getX(i) - layout.offsetX) / layout.scale
-        fun y(i: Int) = (event.getY(i) - layout.offsetY) / layout.scale
+        if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && layout.gear.contains(x(index), y(index))) {
+            switchTo(Screen.MENU)
+            return true
+        }
         // Android may batch the last cursor position with a pointer edge.
         if (input.navigation && (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN ||
                 event.actionMasked == MotionEvent.ACTION_POINTER_UP || event.actionMasked == MotionEvent.ACTION_UP)) {
