@@ -4,6 +4,14 @@ This development log records completed work, evidence and pending integration. N
 
 ## Unreleased (2026-12-16)
 
+### Phase 3.4 Setup Interface and App Identity
+
+- Added portrait connection setup, automatic landscape controls after successful pairing, and return to portrait setup on disconnect.
+- Redesigned the native connection UI with the original hand logo, a dark palette, Linux PC IPv4 wording and collapsed advanced settings.
+- Added adaptive and fallback launcher icons using the original branding asset. Existing combat/mouse design, TOCP, Go receiver and cryptography remain unchanged.
+- Codex reported 42/42 Android tests for both public and private builds, valid APK signatures and lint with 0 errors and 10 warnings. The maintainer subsequently approved the appearance and reported normal operation on Galaxy A34.
+- Published the implementation in `692b7fc` and three original device captures in `2b8e9a1`. No APK distributed. Final instrumented lifecycle and gameplay regression remains outstanding.
+
 ### Repository organization
 
 - Retained public GPL-3.0 source and technical documentation as a personal project.

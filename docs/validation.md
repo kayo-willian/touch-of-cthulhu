@@ -204,6 +204,8 @@ No game state is read. Terraria decides what clicks mean. Wheel, modifiers, text
 
 ## Phase 3.4 setup and rotation trial (pending)
 
+**Maintainer approval:** the private Phase 3.4 build was exercised on the Galaxy A34. The maintainer approved the portrait setup and launcher icon, supplied three [actual captures](design/README.md#phase-34-setup-and-app-identity), and reported normal operation. Codex's earlier automated results were 42/42 Android tests on both build configurations, successful builds, valid signatures and 0 lint errors / 10 warnings. The implementation and captures are published on main. This is user-reported functional validation, not an independently recorded run of the instrumented startup/session script below. Retain the remaining formal checks for final regression.
+
 On an authorized, unlocked Galaxy A34 with the private build installed and no active session, run `bash android/test-startup.sh` for cold startup. Use `bash android/test-startup.sh --session` for an interactive run with an isolated test receiver. The script checks geometry and process continuity. The session run also requires an Activity instance ID from dumpsys.
 
 1. Inspect launcher cropping and portrait setup. Check keyboard scrolling, cutouts, large text, certificate editing, touchpad exclusion and explicit legacy opt-in. Avoid screenshots with pairing details.

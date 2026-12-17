@@ -38,6 +38,16 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 ## Interface
 
+### Connection and app identity
+
+<p align="center">
+  <img src="docs/design/previews/phase-3.4-pairing.jpg" alt="Portrait connection screen" width="180" />
+  &nbsp;
+  <img src="docs/design/previews/phase-3.4-advanced.jpg" alt="Advanced connection settings" width="180" />
+  &nbsp;
+  <img src="docs/design/previews/phase-3.4-app-icon.jpg" alt="Touch of Cthulhu Android launcher icon" width="180" />
+</p>
+
 ### Combat mode
 
 ![Phase 3.3 combat layout with ten hotbar slots and two thumbsticks](docs/design/previews/phase-3.3-combat.jpg)
@@ -46,7 +56,7 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 ![Phase 3.3 navigation layout with a relative touchpad and independent mouse buttons](docs/design/previews/phase-3.3-mouse.jpg)
 
-*Actual Galaxy A34 screenshots supplied by the maintainer. They show the optional local theme; the public source build uses independent artwork. [Mobile design and device feedback](docs/design/README.md).*
+*Actual Galaxy A34 screenshots supplied by the maintainer. The combat and mouse captures show the optional local theme; the public source build uses independent artwork. [Mobile design and device feedback](docs/design/README.md).*
 
 ## Features
 
@@ -59,7 +69,7 @@ The latest experimental format, **TOC3**, uses 64-byte input datagrams. Earlier 
 
 Functional prototype tested on Galaxy A34, Fedora and vanilla Terraria. Combat and mouse modes are implemented; exact alignment, individual inventory interactions, sustained two-thumb play, USB networking and long-duration reliability remain open. No stable release or APK download yet.
 
-The Phase 3.4 Android build adds portrait setup, automatic landscape controls after pairing and a launcher icon using the original hand. Device validation is pending.
+Phase 3.4 adds portrait setup, automatic landscape controls after pairing and the original hand as launcher icon. The maintainer approved the interface and reported normal operation on the Galaxy A34.
 
 [Build and test from source](experiments/04-manual-controller/README.md#build-and-test) · [Pairing and isolated session setup](docs/pairing.md)
 

@@ -2,6 +2,12 @@
 
 Last reviewed on 2026-12-16. Read [AGENTS.md](AGENTS.md) first and verify the live branch and working tree before resuming.
 
+## Phase 3.4 maintainer approval and publication
+
+The maintainer approved the new setup and launcher appearance on the Galaxy A34, reported that everything worked normally, and supplied three actual device screenshots (portrait pairing, advanced settings and launcher icon). The implementation was committed as `692b7fc` and the images as `2b8e9a1`, both on remote main. The previous local checkpoint below records pre-device automated verification, not the current publication state. The images are original supplied JPEGs and must not be replaced by mockups. No APK, extracted theme resource directory, certificate/key file or personal OpenCode configuration was found in the verified remote tree.
+
+ChatGPT updated public documentation only. No new build, automated or instrumented device test was executed during publication. The maintainer's functional approval closes the Phase 3.4 visual work; formal rotation, focus/neutralization and failure-mode checks remain part of the final regression. Preserve the approved setup and icon. Next: Phase 3.5, measure real landscape bounds/insets and correct only the remaining combat alignment and touch ergonomics, then Phase 3.6 final gameplay validation. No scope expansion, public issues or external contribution requests.
+
 ## Phase 3.4 setup and app identity (2026-12-16)
 
 Codex owns the local, uncommitted changes on main. `git fetch origin main` and `git merge --ff-only origin/main` advanced 04e1dc0 to 6fa2c28. Personal untracked configuration and the earlier private APK were preserved. No commit, push or publication authorized.

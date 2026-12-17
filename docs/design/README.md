@@ -1,5 +1,19 @@
 # Mobile design
 
+## Phase 3.4 setup and app identity
+
+The maintainer approved the new portrait setup, advanced settings and launcher icon on Galaxy A34, and reported normal operation. The controller rotates to landscape after successful pairing. The original hand is shared between branding, setup and launcher resources.
+
+<p align="center">
+  <img src="previews/phase-3.4-pairing.jpg" alt="Portrait connection screen" width="230" />
+  <img src="previews/phase-3.4-advanced.jpg" alt="Advanced settings expanded" width="230" />
+  <img src="previews/phase-3.4-app-icon.jpg" alt="Actual Android launcher icon" width="230" />
+</p>
+
+*Original maintainer-supplied Galaxy A34 captures from the Phase 3.4 trial. The appearance is approved; no further redesign is planned for this setup screen.*
+
+See the [validation record](../validation.md#phase-34-setup-and-rotation-trial-pending) for reported results and remaining formal lifecycle checks.
+
 ## Phase 3.3 device feedback
 
 The maintainer exercised both combat and navigation modes on Galaxy A34 on 2026-12-16. The approved visual direction is preserved. MOUSE/FIGHT is independent of BAG; the phone does not know the actual game state.
