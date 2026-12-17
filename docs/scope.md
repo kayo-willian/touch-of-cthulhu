@@ -49,7 +49,7 @@ The verified initial desktop target is Linux amd64 (Fedora, Steam and vanilla Te
 
 ## Released controller and controls
 
-The Galaxy A34 trials confirmed basic multitouch, movement, jumping, combined aim and use, and inventory toggling. The expanded mobile layout adds ten hotbar shortcuts, quick actions, aim-only mode, independent item use and an experimental chevron-start flight gesture. The Phase 3.3 mouse extension adds an explicit local navigation mode, relative touchpad and independent left/right clicks and holds. The maintainer approved Phase 3.5 controls, layout alignment, imported artwork and customization during gameplay and also validated the virtual mouse outside the game.
+The Galaxy A34 trials confirmed basic multitouch, movement, jumping, combined aim and use, and inventory toggling. The expanded mobile layout adds ten hotbar shortcuts, quick actions, aim-only mode, independent item use and an experimental chevron-start flight gesture. The Phase 3.3 mouse extension adds an explicit local navigation mode, relative touchpad and independent left/right clicks and holds. I approved Phase 3.5 controls, layout alignment, imported artwork and customization during gameplay and also validated the virtual mouse outside the game.
 
 See [mobile design and actual device feedback](design/README.md), [validation](validation.md) and [pairing mode compatibility](pairing.md). Keep the game focused because virtual keyboard and mouse events can reach other applications. The phone does not read game state. The [v0.0.1 experimental pre-release](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1) includes a signed APK and Linux package. The complete signed-release device and packaged live-LAN regression remain unverified.
 

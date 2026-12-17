@@ -4,9 +4,9 @@
 
 > Historical record. The [official receiver and installation instructions](../../receiver/README.md) now live in receiver/.
 
-> Phase 3.3 adds an opt-in virtual mouse alongside the gamepad and restricted keyboard. The maintainer tested the FIGHT/MOUSE interfaces on Android; individual gameplay actions and exact alignment remain open. Read the [pairing and compatibility rules](../../docs/pairing.md#phase-33-mouse-extension).
+> Phase 3.3 adds an opt-in virtual mouse alongside the gamepad and restricted keyboard. I tested the FIGHT/MOUSE interfaces on Android; individual gameplay actions and exact alignment remain open. Read the [pairing and compatibility rules](../../docs/pairing.md#phase-33-mouse-extension).
 
-The maintainer reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), the maintainer reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
+I reported combined AIM + USE working in Terraria during [Phase 1](../../docs/validation.md#experiment-04-phase-1-2026-12-15). During the [Phase 2 regression](../../docs/validation.md#experiment-04-phase-2-2026-12-15), I reported successful BAG toggles, JUMP and AIM + USE with no stuck commands. The Linux observer recorded 24 complete Y pairs and no simultaneous LT and RT.
 
 The default Android layout has two multitouch sticks (MOVE and AIM + USE), a double chevron for JUMP above and outside the right stick, and a satchel for BAG at the upper left. A turquoise ring indicates contact. An amber ring on AIM indicates local USE input. Select **Use classic control layout** before connecting to restore the previous layout for that session. The classic layout uses the original gamepad-only receiver. Legacy token mode retains only the Phase 3.1 or classic controls. No proprietary artwork or game data is included. The receiver creates a virtual gamepad using the same Linux amd64 uinput setup as the earlier Go experiments. This is a temporary experiment, not the production protocol.
 

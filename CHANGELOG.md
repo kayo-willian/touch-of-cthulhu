@@ -7,10 +7,10 @@ This development log records completed work, evidence and pending integration. N
 ## v0.0.1 — Initial experimental release (2026-12-17)
 
 - Published the signed Android APK, GNU/Linux amd64 archive and SHA256SUMS from source commit `e873ebf` as a [pre-release](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1).
-- Reported 51 Android and 21 Go tests passing, successful isolated builds, signature verification, and loopback authenticated pairing and neutralization checks. The maintainer verified both artifact checksums before uploading.
+- Reported 51 Android and 21 Go tests passing, successful isolated builds, signature verification, and loopback authenticated pairing and neutralization checks. I verified both artifact checksums before uploading.
 - Full gameplay regression and installation of the release-signed APK on a physical phone remain pending. Initial development is concluded without a stable-release claim.
 
-- Phase 3.5 adds local layout editing and texture import and corrects landscape alignment. The maintainer approved gameplay on Galaxy A34 and tested desktop mouse control outside Terraria.
+- Phase 3.5 adds local layout editing and texture import and corrects landscape alignment. I approved gameplay on Galaxy A34 and tested desktop mouse control outside Terraria.
 - Moved the Go receiver, tests and vectors to receiver/. Added per-user installation, the toc command and signed Android and Linux packaging.
 
 ## Unreleased (2026-12-16)
@@ -20,7 +20,7 @@ This development log records completed work, evidence and pending integration. N
 - Added portrait connection setup, automatic landscape controls after successful pairing, and return to portrait setup on disconnect.
 - Redesigned the native connection UI with the original hand logo, a dark palette, Linux PC IPv4 wording and collapsed advanced settings.
 - Added adaptive and fallback launcher icons using the original branding asset. Existing combat/mouse design, TOCP, Go receiver and cryptography remain unchanged.
-- Codex reported 42/42 Android tests for both public and private builds, valid APK signatures and lint with 0 errors and 10 warnings. The maintainer subsequently approved the appearance and reported normal operation on Galaxy A34.
+- Codex reported 42/42 Android tests for both public and private builds, valid APK signatures and lint with 0 errors and 10 warnings. I subsequently approved the appearance and reported normal operation on Galaxy A34.
 - Published the implementation in `692b7fc` and three original device captures in `2b8e9a1`. No APK distributed. Final instrumented lifecycle and gameplay regression remains outstanding.
 
 ### Repository organization
@@ -32,13 +32,13 @@ This development log records completed work, evidence and pending integration. N
 
 - Added explicit FIGHT/MOUSE switching, relative touchpad and independent left/right mouse clicks and holds. BAG remains a separate command; the phone does not read game state.
 - Added opt-in uinput mouse and 64-byte authenticated TOC3 snapshots with cumulative motion, bounded acknowledged button transitions and neutralization. Earlier PIN and legacy formats remain explicit.
-- Corrected Android startup ordering after a real-device WindowInsetsController crash and added a startup smoke test. The subsequent Galaxy A34 trial showed both interfaces and the maintainer reported a usable initial experience. Right-side alignment, detailed inventory actions and sustained combat remain open.
+- Corrected Android startup ordering after a real-device WindowInsetsController crash and added a startup smoke test. The subsequent Galaxy A34 trial showed both interfaces and I reported a usable initial experience. Right-side alignment, detailed inventory actions and sustained combat remain open.
 - Reported checks: 42 Android tests, 21 Go tests, race/checkptr, vet, signed public/private builds and lint (0 errors, 10 warnings). The startup fix was separately tested on the A34. No stable release claim.
-- Consolidated the mobile development history, documented the public contribution backlog and added case-insensitive confirmation to the isolated session helper. Replaced the reconstructed previews with the maintainer's actual Galaxy A34 screenshots from `68bbf0b`. Screenshots show the optional local theme; no APK or extracted theme resources were published.
+- Consolidated the mobile development history, documented the public contribution backlog and added case-insensitive confirmation to the isolated session helper. Replaced the reconstructed previews with my actual Galaxy A34 screenshots from `68bbf0b`. Screenshots show the optional local theme; no APK or extracted theme resources were published.
 
 ### Phase 3.2 revised mobile candidate
 
-- Reworked the hotbar into descending two-column rows (10/9 through 2/1), added local selection feedback, revised stick geometry and experimental chevron-start flight. The maintainer approved the visual direction. Full combat and exact device positioning remain open.
+- Reworked the hotbar into descending two-column rows (10/9 through 2/1), added local selection feedback, revised stick geometry and experimental chevron-start flight. I approved the visual direction. Full combat and exact device positioning remain open.
 
 ### Phase 3.2 initial candidate
 
@@ -50,16 +50,16 @@ This development log records completed work, evidence and pending integration. N
 
 - Made the mobile layout the Android default. Added original pixel-style controls, touch feedback, safe-area positioning and a classic layout option at connection time.
 - Kept MOVE, AIM + USE, JUMP and BAG, their bindings, pairing, transport and input release behavior unchanged.
-- The maintainer approved the appearance, control placement, initial ergonomics and operation of all four controls on the Galaxy A34. See the [Android screenshot](docs/design/previews/terramobile.png) and [test record](docs/validation.md#phase-31-mobile-experience-2026-12-16).
+- I approved the appearance, control placement, initial ergonomics and operation of all four controls on the Galaxy A34. See the [Android screenshot](docs/design/previews/terramobile.png) and [test record](docs/validation.md#phase-31-mobile-experience-2026-12-16).
 - Documented [future improvements](docs/design/README.md#future-improvements) for customization, inventory, chest interaction and contextual controls.
 
 ## Unreleased — 2026-12-15
 
 ### End-of-day checkpoint
 
-The Android controller now has a working experimental PIN-pairing candidate. The maintainer confirmed correct PIN pairing, normal Terraria controls, disconnection on Android Home and return to setup after receiver shutdown on a real Galaxy A34/Fedora system. Mobile Experience is the next product work package.
+The Android controller now has a working experimental PIN-pairing candidate. I confirmed correct PIN pairing, normal Terraria controls, disconnection on Android Home and return to setup after receiver shutdown on a real Galaxy A34/Fedora system. Mobile Experience is the next product work package.
 
-**Publication status:** the maintainer committed and pushed the tested PIN candidate as `eeed01a` (10 files changed, 538 insertions, 73 deletions). Pull request [#1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1) merged it into main at `a93bd0c`. Shared documentation was reconciled with main before merge, preserving the skills and changelog. The Kotlin and Go input/pairing sources, pairing tests and both PIN test vectors were checked against the tested commit by Git blob SHA and matched. Personal OpenCode configuration was not committed. No new phone tests were performed after integration.
+**Publication status:** I committed and pushed the tested PIN candidate as `eeed01a` (10 files changed, 538 insertions, 73 deletions). Pull request [#1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1) merged it into main at `a93bd0c`. Shared documentation was reconciled with main before merge, preserving the skills and changelog. The Kotlin and Go input/pairing sources, pairing tests and both PIN test vectors were checked against the tested commit by Git blob SHA and matched. Personal OpenCode configuration was not committed. No new phone tests were performed after integration.
 
 ### Added: controller foundation and experiments
 
@@ -74,7 +74,7 @@ The Android controller now has a working experimental PIN-pairing candidate. The
 - Completed combined AIM + USE validation at `be012ef`. Preserved separate movement/aim axes and existing LT/RT/Y mapping.
 - Implemented a bounded FIFO of 32 button-mask transitions, latest continuous axis state, 100 ms queued-age limit, 32 ms UI heartbeat and 150 ms UI-staleness neutralization. Reset cancels old touch ownership; shutdown attempts three neutral datagrams.
 - Grouped related Linux input changes into one SYN_REPORT; improved partial-write failure handling and typed ioctl pointer conversion. Retained the 150 ms receiver watchdog and least-privilege uinput access.
-- Phase 2 Go and Kotlin implementation committed as `4b87054` and `685937b`, with documentation through `4f7dbfb`, pushed by the maintainer.
+- Phase 2 Go and Kotlin implementation committed as `4b87054` and `685937b`, with documentation through `4f7dbfb`, pushed by me.
 - Reported five Go and thirteen Kotlin tests passing; race/checkptr, vet, formatting and Android build checks passed; lint had zero errors and nine warnings. Hardware: 24 Y, 46 LT and five RT complete press/release pairs, 3,798 evdev reports including 3,311 multi-change reports, zero SYN_DROPPED and a neutral final state. All attempted BAG taps and basic controls reported working. Simultaneous LT/RT was not observed; deliberate UI stall was not tested.
 - Corrected the local game UI scale and researched the different gameplay and inventory bindings. Full inventory navigation remains incomplete.
 
@@ -93,17 +93,17 @@ The Android controller now has a working experimental PIN-pairing candidate. The
 ### Verified: final PIN candidate
 
 - OpenCode reported 12 passing Go tests, race detector, vet, gofmt and receiver build successful; 19 passing Kotlin/JVM tests (13 input-buffer, six pairing), Android lint zero errors / 10 warnings, signed debug APK built. Gradle offline final run: 49 tasks, 43 seconds.
-- Exported `toc-pin-report.md` and `toc-pin-review.patch` to the maintainer's Downloads directory. Latest supplied copies have SHA-256 prefixes `d4de09ef` and `c630a585` respectively. The patch includes ten diffs; local configuration and build artifacts excluded. These artifact identifiers are reported by OpenCode; independent hash verification is not established.
-- Savant installed the APK and provisioned the certificate via wireless ADB; reported unprivileged uinput access. OpenCode was interrupted during the hardware session because of excessive delay. The maintainer and ChatGPT completed the manual positive tests without further multi-agent delegation.
-- Maintainer rebuilt and started the receiver, saw successful PIN and authenticated UDP connection logs, played Terraria normally, tested Home/background disconnection, then re-paired and stopped the receiver with Ctrl+C; the app returned to setup.
-- Temporary firewall counters: 23,543 allowed peer matches, 1,930,678 bytes, zero drops. Maintainer ran temporary-table removal and disconnected ADB. These are firewall counters only; verify post-cleanup state before the next test.
+- Exported `toc-pin-report.md` and `toc-pin-review.patch` to my Downloads directory. Latest supplied copies have SHA-256 prefixes `d4de09ef` and `c630a585` respectively. The patch includes ten diffs; local configuration and build artifacts excluded. These artifact identifiers are reported by OpenCode; independent hash verification is not established.
+- Savant installed the APK and provisioned the certificate via wireless ADB; reported unprivileged uinput access. OpenCode was interrupted during the hardware session because of excessive delay. ChatGPT and I completed the manual positive tests without further multi-agent delegation.
+- I rebuilt and started the receiver, saw successful PIN and authenticated UDP connection logs, played Terraria normally, tested Home/background disconnection, then re-paired and stopped the receiver with Ctrl+C; the app returned to setup.
+- Temporary firewall counters: 23,543 allowed peer matches, 1,930,678 bytes, zero drops. I ran temporary-table removal and disconnected ADB. These are firewall counters only; verify post-cleanup state before the next test.
 - See [validation](docs/validation.md#experiment-04-pin-pairing-2026-12-15) for evidence boundaries and remaining coverage.
 
 ### Added: branding and Mobile Experience design
 
 - Selected Touch of Cthulhu name and an original pixel-art eldritch hand/eye logo with a touchscreen motif, teal/beige/brown palette. Created original pixel-style wordmark, inline logo/title layout and themed README badges.
 - Refined README: project in development, supported technologies, experimental TOCP, scope, validation and contributor tools; added AI workflow link and six development badges.
-- Codex produced a detailed mobile controls research report (reported 7,253 words, 39 references); design reviewed and concept selected by maintainer. See [mobile research](docs/mobile-controls-research.md) and [design](docs/design/README.md). The concept is not an implemented screenshot.
+- Codex produced a detailed mobile controls research report (reported 7,253 words, 39 references); design reviewed and concept selected by me. See [mobile research](docs/mobile-controls-research.md) and [design](docs/design/README.md). The concept is not an implemented screenshot.
 - Proposed 800 x 360 reference geometry, safe insets, height scaling and edge anchoring, original pixel-style circular controls around two thumbsticks, upper-outer jump, unobstructed black center, and left-thumb swipe/hold flight while aiming/using with the right thumb. Keep current working preset as fallback.
 - Proposed Aim Only / Aim + Use, hotbar belt, heal/mana/buff, hook, mount, lock-on, smart cursor/select, map and inventory navigation. Buttons beyond supported bindings remain conceptual; do not represent live game state or ship extracted Terraria artwork. No mobile layout or icon implementation in the PIN candidate.
 

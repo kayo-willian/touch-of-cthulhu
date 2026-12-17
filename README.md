@@ -56,7 +56,7 @@ I wanted to play my own PC copy of Terraria while holding my phone, moving, aimi
 
 </details>
 
-*Actual development captures supplied by the maintainer. Combat and mouse images predate the final alignment and editor changes and show the earlier optional local theme. The distributed app uses its own artwork and supports local texture import.*
+*Actual development captures supplied by me. Combat and mouse images predate the final alignment and editor changes and show the earlier optional local theme. The distributed app uses its own artwork and supports local texture import.*
 
 ## Features
 
@@ -111,7 +111,7 @@ Install the APK, enter the receiver's certificate fingerprint in Android **Advan
 
 ## Status and documentation
 
-Initial development is complete. The maintainer approved Phase 3.5 on Galaxy A34 and Fedora; 51 Android and 21 Go tests were reported passing. Full gameplay regression, a complete packaged live-LAN regression and physical-device installation of the release-signed APK remain unverified.
+Initial development is complete. I approved Phase 3.5 on Galaxy A34 and Fedora; 51 Android and 21 Go tests were reported passing. Full gameplay regression, a complete packaged live-LAN regression and physical-device installation of the release-signed APK remain unverified.
 
 | Document | Contents |
 | --- | --- |

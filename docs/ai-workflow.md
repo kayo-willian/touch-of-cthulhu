@@ -2,13 +2,13 @@
 
 # AI-assisted development
 
-Touch of Cthulhu uses a maintainer-led development workflow. AI tools assist development and review; they are not runtime dependencies.
+Touch of Cthulhu uses a personal development workflow. AI tools assist development and review; they are not runtime dependencies.
 
 ## Team
 
 ```mermaid
 flowchart TD
-    M["Maintainer<br/>Direction and gameplay validation"]
+    M["Project author<br/>Direction and gameplay validation"]
     C["ChatGPT<br/>Planning, coordination and review"]
     Q{"Local executor needed?"}
     A{"Codex available?"}
@@ -37,7 +37,7 @@ All agents follow the [Ponytail](https://github.com/DietrichGebert/ponytail) pri
 
 ## Shared workflow
 
-1. The maintainer and ChatGPT define one task and its acceptance criteria.
+1. ChatGPT and I define one task and its acceptance criteria.
 2. ChatGPT handles direct work when practical. Codex is preferred for local implementation and tests. OpenCode is optional when genuinely needed, including Codex unavailability; it takes over the same task, not a duplicate. Savant coordinates DeepSeek and requests Iceman review only where warranted.
 3. Read AGENTS.md, [CODEX.md](../CODEX.md) and the relevant source on the actual branch before editing. Inspect unfinished work and preserve local changes.
 4. Implement the smallest complete change, run focused tests, and review critical changes independently.
@@ -69,7 +69,7 @@ The five small project-scoped skills below are original, project-specific proced
 | DeepSeek | `toc-implement`, `toc-debug`, `toc-handoff`; report evidence to Savant |
 | Iceman | `toc-review`; report findings to Savant, remaining read-only |
 
-The table assigns responsibilities, not new tool permissions. Agents follow AGENTS.md even when no skill is selected. Native loading is preferred; directly read the named SKILL.md if a skill tool is unavailable or denied. Do not bypass denied tools or permissions. There is no requirement to load every skill for every task. The maintainer keeps final authority and does not need to invoke skills manually.
+The table assigns responsibilities, not new tool permissions. Agents follow AGENTS.md even when no skill is selected. Native loading is preferred; directly read the named SKILL.md if a skill tool is unavailable or denied. Do not bypass denied tools or permissions. There is no requirement to load every skill for every task. I retain final authority and do not need to invoke skills manually.
 
 ### Local adoption
 

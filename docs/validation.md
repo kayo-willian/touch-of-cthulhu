@@ -63,7 +63,7 @@ The following results apply to commit `be012ef`, before the Phase 2 input change
 - **Build and install.** Gradle 9.3.1 executed 34 tasks in 27 seconds. APK signature verification passed. Wireless `adb install -r` succeeded and the installed base APK matched the local SHA-256.
 - **Isolation.** The default zone allowed UDP 1025-65535. Before startup, a temporary nftables input chain restricted the receiver IPv4 and UDP port 45678 to the phone IPv4 on the intended LAN interface. The chain ran ahead of firewalld. Its counters recorded 31,262 packets matching that exception and one deliberately blocked local probe. These are firewall counts. Application acceptance, packet loss and latency were not measured.
 - **Linux input.** The receiver created an Xbox-compatible virtual joystick without sudo using the active user's uinput ACL. During about 369 seconds of observation, evdev showed all eight aim sectors with RT active, opposite horizontal movement and aim, 59 RT activations and 59 releases, 71 LT activations and neutral axes at the end. The observer sampled state after batches of events. It did not observe simultaneous LT and RT or movement with both triggers.
-- **Gameplay.** The maintainer reported that AIM + USE worked in Terraria. Individual directions, item-specific behavior and simultaneous flight and attack were not separately confirmed in-game. Earlier sustained wing flight with LT remains a separate result.
+- **Gameplay.** I reported that AIM + USE worked in Terraria. Individual directions, item-specific behavior and simultaneous flight and attack were not separately confirmed in-game. Earlier sustained wing flight with LT remains a separate result.
 - **Cleanup.** After SIGINT the joystick disappeared and UDP 45678 was free. The temporary table was removed and its absence verified. The ADB transport was disconnected. The original broad firewall policy is back in effect. Reestablish and verify isolation before another live run.
 
 ### Phase 1 regression plan
@@ -97,15 +97,15 @@ The observer followed only the virtual joystick and evaluated state at each SYN_
 
 ### Gameplay report
 
-The maintainer reported normal gameplay, a successful inventory toggle for every BAG tap attempted, working JUMP and AIM + USE, and no stuck commands. The player did not separately count the taps or distinguish the planned normal and rapid series. The 24 pairs are an evdev count. There is no frame-by-frame game record or measured end-to-end success rate. Simultaneous flight and attack, forced UI stalls and the precise focus-loss sequence remain unverified.
+I reported normal gameplay, a successful inventory toggle for every BAG tap attempted, working JUMP and AIM + USE, and no stuck commands. I did not separately count the taps or distinguish the planned normal and rapid series. The 24 pairs are an evdev count. There is no frame-by-frame game record or measured end-to-end success rate. Simultaneous flight and attack, forced UI stalls and the precise focus-loss sequence remain unverified.
 
 ## Experiment 04 PIN pairing (2026-12-15)
 
-The maintainer exercised the locally modified `feature/pin-pairing` candidate, based on `ee2ae67`. This is a functional hardware smoke test, not a release certification. The final source changes were subsequently committed as `eeed01a` and merged into main at `a93bd0c` ([PR #1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1)). Source and test-vector Git blob SHAs checked during integration matched the tested commit. No additional hardware tests were performed.
+I exercised the locally modified `feature/pin-pairing` candidate, based on `ee2ae67`. This is a functional hardware smoke test, not a release certification. The final source changes were subsequently committed as `eeed01a` and merged into main at `a93bd0c` ([PR #1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1)). Source and test-vector Git blob SHAs checked during integration matched the tested commit. No additional hardware tests were performed.
 
 ### Automated evidence
 
-OpenCode reported the final local Go build, gofmt, vet, 12 tests and race detector passing (Go 1.27.5). Gradle 9.3.1/JDK 25 completed offline testDebugUnitTest, lintDebug and assembleDebug: 19 unit tests (13 InputBufferTest, 6 PinPairingTest), zero failures, 10 lint warnings and zero lint errors. The agent reported installing the debug APK on the Galaxy A34 and provisioning the pinned certificate fingerprint via wireless ADB. The maintainer independently rebuilt the Go receiver locally and started it without sudo. No full APK hash comparison on the installed device was supplied during this final manual session.
+OpenCode reported the final local Go build, gofmt, vet, 12 tests and race detector passing (Go 1.27.5). Gradle 9.3.1/JDK 25 completed offline testDebugUnitTest, lintDebug and assembleDebug: 19 unit tests (13 InputBufferTest, 6 PinPairingTest), zero failures, 10 lint warnings and zero lint errors. The agent reported installing the debug APK on the Galaxy A34 and provisioning the pinned certificate fingerprint via wireless ADB. I independently rebuilt the Go receiver locally and started it without sudo. No full APK hash comparison on the installed device was supplied during this final manual session.
 
 ### Hardware observations
 
@@ -113,11 +113,11 @@ OpenCode reported the final local Go build, gofmt, vet, 12 tests and race detect
 | --- | --- |
 | Correct PIN over pinned TLS 1.3 | Receiver logged PIN accepted |
 | Initial authenticated UDP connection | Receiver logged Authenticated controller connected; maintainer saw working controls |
-| Normal Terraria controls | Maintainer reported all tried controls working normally, no apparent error |
-| Android Home/background | Maintainer reported disconnection after a few seconds |
+| Normal Terraria controls | I reported all tried controls working normally, no apparent error |
+| Android Home/background | I reported disconnection after a few seconds |
 | Receiver shutdown via Ctrl+C | After a fresh PIN connection, maintainer confirmed return to setup |
 
-A temporary nftables chain restricted TCP and UDP 45678 at the receiver IPv4 to the intended phone and LAN interface. Final counters: 23,543 packets / 1,930,678 bytes matched the allowed peer rule; zero packets hit the drop rule. These are combined TCP/UDP firewall counters, not game actions, successful datagram counts, loss or latency measurements. The maintainer ran the temporary-table removal command without a reported error and ADB reported disconnection. No post-cleanup socket/table inspection was supplied; verify before another session.
+A temporary nftables chain restricted TCP and UDP 45678 at the receiver IPv4 to the intended phone and LAN interface. Final counters: 23,543 packets / 1,930,678 bytes matched the allowed peer rule; zero packets hit the drop rule. These are combined TCP/UDP firewall counters, not game actions, successful datagram counts, loss or latency measurements. I ran the temporary-table removal command without a reported error and ADB reported disconnection. No post-cleanup socket/table inspection was supplied; verify before another session.
 
 ### Remaining coverage
 
@@ -125,7 +125,7 @@ Wrong/expired PIN, attempt exhaustion, wrong/rotated certificate, initial ACK lo
 
 ## Phase 3.1 Mobile Experience (2026-12-16)
 
-**Approved on the Galaxy A34.** The maintainer tested the new Android interface and approved the appearance, placement of the controls, initial ergonomics and operation of MOVE, AIM + USE, JUMP and BAG. The [device screenshot](design/previews/terramobile.png) shows the layout used in this test.
+**Approved on the Galaxy A34.** I tested the new Android interface and approved the appearance, placement of the controls, initial ergonomics and operation of MOVE, AIM + USE, JUMP and BAG. The [device screenshot](design/previews/terramobile.png) shows the layout used in this test.
 
 ### Build and installation
 
@@ -169,7 +169,7 @@ The Phase 3.2 candidate passed 31 Android JVM tests and 18 Go tests, including T
 
 [Actual controller screenshot from this trial](design/previews/phase-3.2-device.webp). This capture documents the interface, not proof of individual game actions.
 
-**Maintainer observations in Terraria.** The maintainer approved the overall design, direct selection of all ten hotbar slots, full map, minimap and inventory opening. The stick navigated the inventory. Picking up and placing items still requires a left-click equivalent. Opening presents and boss bags requires a right-click equivalent in inventory. Pressing grapple worked. Directional drag aiming, pause and settings remain missing. Potion and buff effects remain unverified. See the [layout revisions](design/README.md#phase-32-device-feedback).
+**My observations in Terraria.** I approved the overall design, direct selection of all ten hotbar slots, full map, minimap and inventory opening. The stick navigated the inventory. Picking up and placing items still requires a left-click equivalent. Opening presents and boss bags requires a right-click equivalent in inventory. Pressing grapple worked. Directional drag aiming, pause and settings remain missing. Potion and buff effects remain unverified. See the [layout revisions](design/README.md#phase-32-device-feedback).
 
 **Linux evdev observations.** The monitor counted 4,393 gamepad reports and 88 keyboard reports. Counts below are complete press/release pairs at the virtual devices. They do not measure successful game actions.
 
@@ -180,7 +180,7 @@ The Phase 3.2 candidate passed 31 Android JVM tests and 18 Go tests, including T
 | Triggers and inventory | LT 16, RT 8, BAG 7 |
 | Other gamepad buttons | Map 4, minimap 5, mount 1, interact 1, lock-on 2 |
 
-The ten-slot result comes from the maintainer. The monitor recorded no pairs for slots 4, 6, 7 or 8. It observed movement with aim, movement with LT and movement with RT, plus aim without RT. It did not record LT and RT together or a slot held during movement, aiming or trigger use. Simultaneous movement, flight and attack remain unverified.
+The ten-slot result comes from my own tests. The monitor recorded no pairs for slots 4, 6, 7 or 8. It observed movement with aim, movement with LT and movement with RT, plus aim without RT. It did not record LT and RT together or a slot held during movement, aiming or trigger use. Simultaneous movement, flight and attack remain unverified.
 
 Every observed press had a matching release. The last sample had zero axes and no held keys or buttons. No SYN_DROPPED was reported. This does not establish lossless UDP delivery. The receiver and monitor exited, both virtual devices disappeared, TCP and UDP 45678 were free, the cleanup routine verified removal of the temporary firewall table and ADB was disconnected.
 
@@ -193,7 +193,7 @@ Every observed press had a matching release. The last sample had zero axes and n
 
 ## Phase 3.3 local navigation trial
 
-The maintainer approved the Phase 3.2 visual direction on a Galaxy A34. The initial Phase 3.3 APK failed during startup because setup requested WindowInsetsController before installing its content. Codex corrected the ordering and reported a 491 ms cold launch on Galaxy A34 (Android 17), visible pairing UI, stable foreground process, 42 passing Android tests and no new crash observed. The maintainer subsequently paired and exercised both interfaces, reported the touchpad initially usable, and supplied device captures. The right-side position still feels too far inward; see [device feedback](design/README.md#phase-33-device-feedback). No individual inventory or chest action, simultaneous sustained flight, loss recovery or long-duration session has been independently confirmed in this trial. The following checklist remains open.
+I approved the Phase 3.2 visual direction on a Galaxy A34. The initial Phase 3.3 APK failed during startup because setup requested WindowInsetsController before installing its content. Codex corrected the ordering and reported a 491 ms cold launch on Galaxy A34 (Android 17), visible pairing UI, stable foreground process, 42 passing Android tests and no new crash observed. I subsequently paired and exercised both interfaces, reported the touchpad initially usable, and supplied device captures. The right-side position still feels too far inward; see [device feedback](design/README.md#phase-33-device-feedback). No individual inventory or chest action, simultaneous sustained flight, loss recovery or long-duration session has been independently confirmed in this trial. The following checklist remains open.
 
 1. Check the active Terraria bindings, Steam Input profile and LAN peer isolation first. Use a safe world. The virtual mouse can affect any focused desktop application. Keep Terraria focused and stop the receiver before switching windows.
 2. Pair with **Enable touchpad (-mouse)** and the matching PIN receiver. Check all four edges in immersive landscape, including the camera cutout, transient bars and both rotation directions. Test the ten hotbar slots.
@@ -206,7 +206,7 @@ No game state is read. Terraria decides what clicks mean. Wheel, modifiers, text
 
 ## Phase 3.4 setup and rotation trial (pending)
 
-**Maintainer approval:** the private Phase 3.4 build was exercised on the Galaxy A34. The maintainer approved the portrait setup and launcher icon, supplied three [actual captures](design/README.md#phase-34-setup-and-app-identity), and reported normal operation. Codex's earlier automated results were 42/42 Android tests on both build configurations, successful builds, valid signatures and 0 lint errors / 10 warnings. The implementation and captures are published on main. This is user-reported functional validation, not an independently recorded run of the instrumented startup/session script below. Retain the remaining formal checks for final regression.
+**My approval:** the private Phase 3.4 build was exercised on the Galaxy A34. I approved the portrait setup and launcher icon, supplied three [actual captures](design/README.md#phase-34-setup-and-app-identity), and reported normal operation. Codex's earlier automated results were 42/42 Android tests on both build configurations, successful builds, valid signatures and 0 lint errors / 10 warnings. The implementation and captures are published on main. This is user-reported functional validation, not an independently recorded run of the instrumented startup/session script below. Retain the remaining formal checks for final regression.
 
 On an authorized, unlocked Galaxy A34 with the private build installed and no active session, run `bash android/test-startup.sh` for cold startup. Use `bash android/test-startup.sh --session` for an interactive run with an isolated test receiver. The script checks geometry and process continuity. The session run also requires an Activity instance ID from dumpsys.
 
@@ -233,6 +233,6 @@ The four-control trial excludes authenticated pairing and extended gameplay. Uni
 
 ## v0.0.1 release validation
 
-Published on 2026-12-17 as an experimental pre-release from `e873ebf`. The maintainer approved Phase 3.5 functional behavior and reported successful desktop mouse use outside Terraria. Codex reported 51 Android and 21 Go tests passing, Go vet/race/checkptr, isolated source builds, valid v2/v3 APK signatures, lint with 0 errors and 11 warnings, and real nftables cleanup in an isolated namespace. Authenticated PIN pairing, ACK and loss neutralization were tested on loopback. Both distribution checksums passed on the maintainer's machine before upload. The release metadata and three assets were verified remotely. No new physical-device or gameplay tests were performed during publication.
+Published on 2026-12-17 as an experimental pre-release from `e873ebf`. I approved Phase 3.5 functional behavior and reported successful desktop mouse use outside Terraria. Codex reported 51 Android and 21 Go tests passing, Go vet/race/checkptr, isolated source builds, valid v2/v3 APK signatures, lint with 0 errors and 11 warnings, and real nftables cleanup in an isolated namespace. Authenticated PIN pairing, ACK and loss neutralization were tested on loopback. Both distribution checksums passed on my machine before upload. The release metadata and three assets were verified remotely. No new physical-device or gameplay tests were performed during publication.
 
 The approved device installation was the debug build, not the release-signed APK. Full gameplay regression, release APK installation on physical hardware, and a complete live-LAN regression of the packaged receiver remain unverified. These checks are deferred; the pre-release is not presented as stable. Initial development is concluded.

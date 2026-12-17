@@ -2,11 +2,11 @@
 
 # Pairing requirements
 
-Status: experimental PIN mode merged into main on 2026-12-15. The maintainer validated correct PIN, ordinary gameplay and disconnect behavior on Galaxy A34/Fedora. Negative hardware testing remains pending. Original requirements below, followed by the implemented design.
+Status: experimental PIN mode merged into main on 2026-12-15. I validated correct PIN, ordinary gameplay and disconnect behavior on Galaxy A34/Fedora. Negative hardware testing remains pending. Original requirements below, followed by the implemented design.
 
 ## User experience
 
-The maintainer wants to stop manually typing a 32-character temporary hexadecimal token each time the controller connects. Prioritize a six-digit numeric PIN shown by the Linux receiver, including leading zeroes, entered on the Android connection screen. Keep explicit IPv4 selection initially. QR codes, discovery, remembered devices and automatic reconnection can follow; do not make them prerequisites for PIN pairing.
+I wanted to stop manually typing a 32-character temporary hexadecimal token each time the controller connects. Prioritize a six-digit numeric PIN shown by the Linux receiver, including leading zeroes, entered on the Android connection screen. Keep explicit IPv4 selection initially. QR codes, discovery, remembered devices and automatic reconnection can follow; do not make them prerequisites for PIN pairing.
 
 The app must distinguish connecting, paired, rejected, expired, and disconnected. Never display successful pairing until the peer has actually authenticated. On failure or disconnect, clear pending input and require fresh touches.
 
@@ -129,7 +129,7 @@ Enter the Linux PC IPv4 address and six-digit PIN. After the first authenticated
 
 ### Verification on 2026-12-15
 
-Earlier isolated Go/Kotlin and TLS loopback test claims attributed to ChatGPT lack verified execution records and are withdrawn as validation evidence. The local OpenCode results below and the maintainer's hardware observations are the evidence for this candidate.
+Earlier isolated Go/Kotlin and TLS loopback test claims attributed to ChatGPT lack verified execution records and are withdrawn as validation evidence. The local OpenCode results below and my hardware observations are the evidence for this candidate.
 
 ### Local build verification (OpenCode, 2026-12-15)
 
@@ -137,7 +137,7 @@ Executed by OpenCode on `feature/pin-pairing` at `ee2ae67` plus uncommitted chan
 
 ### Hardware validation and integration
 
-The maintainer subsequently tested the correct PIN, authenticated connection, ordinary Terraria controls, Android Home/background disconnection and receiver shutdown via Ctrl+C on the Galaxy A34. All were reported functional. See [hardware validation](validation.md#experiment-04-pin-pairing-2026-12-15). The tested source was committed as `eeed01a` and integrated at `a93bd0c`; no additional hardware tests were performed during integration. Negative authentication tests, precise neutralization measurement and longer gameplay remain pending.
+I subsequently tested the correct PIN, authenticated connection, ordinary Terraria controls, Android Home/background disconnection and receiver shutdown via Ctrl+C on the Galaxy A34. All were reported functional. See [hardware validation](validation.md#experiment-04-pin-pairing-2026-12-15). The tested source was committed as `eeed01a` and integrated at `a93bd0c`; no additional hardware tests were performed during integration. Negative authentication tests, precise neutralization measurement and longer gameplay remain pending.
 
 ## Phase 3.3 mouse extension
 
