@@ -229,7 +229,7 @@ All checks passed. No gofmt differences. Go passed 18 tests including loopback, 
 
 The [closed session](docs/validation.md#phase-32-galaxy-a34-trial) recorded 4,393 gamepad and 88 keyboard reports. All observed presses had releases, the final state was neutral and no SYN_DROPPED occurred. The slot trace covered only 1, 2, 3, 5, 9 and 10. Simultaneous LT and RT was not observed. The temporary firewall table and virtual devices were removed, both ports were free and ADB was disconnected.
 
-Next, use the [my feedback](docs/design/README.md#phase-32-device-feedback) for a horizontal 1–10 hotbar, smaller controls and smaller zoom buttons near the bottom. Inventory still needs left- and right-click equivalents. Drag aiming for grapple, pause and settings remain pending. This checkpoint records feedback only.
+Next, use [my feedback](docs/design/README.md#phase-32-device-feedback) for a horizontal 1–10 hotbar, smaller controls and smaller zoom buttons near the bottom. Inventory still needs left- and right-click equivalents. Drag aiming for grapple, pause and settings remain pending. This checkpoint records feedback only.
 
 ## Phase 3.1 Mobile Experience (2026-12-16)
 
@@ -302,7 +302,7 @@ Inventory opens but is not comfortably navigable. UI scale was corrected from ap
 
 - Kotlin: `android/app/src/main/java/io/github/kayowillian/touchofcthulhu/MainActivity.kt`. Native Canvas, MotionEvent, view heartbeat and dedicated UDP sender. Adjacent `InputBuffer.kt` handles immutable states, ordered button transitions, cancellation and big-endian encoding.
 - Go: `experiments/04-manual-controller/receiver.go`. Single-peer UDP receiver and virtual gamepad.
-- Current app shows MOVE, AIM + USE, JUMP and BAG on black landscape canvas. Right stick engages RT at 20% radial travel and releases at or below 15%, or on release/cancel. The Phase 1 my report applies to the previous sender and receiver.
+- Current app shows MOVE, AIM + USE, JUMP and BAG on black landscape canvas. Right stick engages RT at 20% radial travel and releases at or below 15%, or on release/cancel. My Phase 1 report applies to the previous sender and receiver.
 - Experimental manual format: 30 bytes, big-endian, UDP 45678. Token 16 bytes, sequence uint32, LX/LY/RX/RY int16 each, button mask uint16. Bits 0/1/2 map to LT/RT/Y. No ACK or version field. Nominal watchdog 150 ms, peer expiry about 2 s, idle sender wait 8 ms (not a guaranteed 125 Hz rate).
 - Earlier 23-byte format is incompatible; see [protocol PoC](docs/protocol-poc.md) and [manual experiment](experiments/04-manual-controller/README.md).
 

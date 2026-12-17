@@ -2,7 +2,7 @@
 
 # Desenvolvimento assistido por IA
 
-Touch of Cthulhu usa um fluxo de trabalho de desenvolvimento pessoal. As ferramentas de IA auxiliam no desenvolvimento e na revisão; eles não são dependências de tempo de execução.
+Touch of Cthulhu usa um fluxo de trabalho de desenvolvimento pessoal. As ferramentas de IA auxiliam no desenvolvimento e na revisão; não são dependências de execução.
 
 ## Equipe
 

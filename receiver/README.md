@@ -15,7 +15,7 @@ Verify the downloaded files with `sha256sum -c SHA256SUMS` before extracting the
 toc
 ```
 
-The installer copies the launcher and receiver into ~/.local/lib/touch-of-cthulhu and links ~/.local/bin/toc. Include ~/.local/bin in PATH. You can also run `./start.sh` here after provisioning the receiver identity. The installer creates a one-year identity only if both files are absent. Back up ~/.config/touch-of-cthulhu securely. The signing key is a separate private signing credential; users do not need it.
+The installer copies the launcher and receiver into ~/.local/lib/touch-of-cthulhu and links ~/.local/bin/toc. Include ~/.local/bin in PATH. You can also run `./start.sh` here after provisioning the receiver identity. The installer creates a one-year identity only if both files are absent. Back up ~/.config/touch-of-cthulhu securely. The signing key is a separate private credential; users do not need it.
 
 Install toc-android.apk. Enter the printed SHA-256 fingerprint once under Advanced settings. Select Enable touchpad (-mouse). On a trusted LAN, enter the phone IPv4 at the terminal, verify the route and approve the temporary nftables guard. Enter the PC IPv4 and the fresh PIN on Android. UDP input is authenticated but unencrypted.
 

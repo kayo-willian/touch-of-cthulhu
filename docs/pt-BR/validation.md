@@ -97,7 +97,7 @@ O observador seguiu apenas o joystick virtual e avaliou o estado em cada SYN_REP
 
 ### Relatório de jogo
 
-Eu relatei jogabilidade normal, uma alternância de inventário bem-sucedida para cada tentativa de toque no BAG, JUMP e AIM + USE funcionando e nenhum comando travado. O jogador não contou separadamente os toques nem distinguiu as séries normais e rápidas planejadas. Os 24 pares são uma contagem evdev. Não há registro de jogo quadro a quadro ou taxa de sucesso medida de ponta a ponta. Voo e ataque simultâneos, travamentos forçados da interface do usuário e a sequência precisa de perda de foco permanecem sem verificação.
+Eu relatei jogabilidade normal, uma alternância de inventário bem-sucedida para cada tentativa de toque no BAG, JUMP e AIM + USE funcionando e nenhum comando travado. Não contei separadamente os toques nem distingui as séries normais e rápidas planejadas. Os 24 pares são uma contagem evdev. Não há registro de jogo quadro a quadro ou taxa de sucesso medida de ponta a ponta. Voo e ataque simultâneos, travamentos forçados da interface do usuário e a sequência precisa de perda de foco permanecem sem verificação.
 
 ## Experimento 04 Pareamento de PIN (2026-12-15)
 
@@ -113,8 +113,8 @@ OpenCode relatou a compilação Go local final, gofmt, vet, 12 testes e aprovaç
 | --- | --- |
 | PIN correto sobre TLS 1.3 fixado | PIN registrado do destinatário aceito |
 | Conexão UDP autenticada inicial | O receptor registrou a conexão autenticada; eu observei os controles funcionando |
-| Controles normais do Terraria | eu relatei que todos os controles testados estavam funcionando normalmente, sem erro aparente |
-| Página inicial/plano de fundo do Android | eu relatei desconexão após alguns segundos |
+| Controles normais do Terraria | Relatei que todos os controles testados estavam funcionando normalmente, sem erro aparente |
+| Página inicial/plano de fundo do Android | Relatei desconexão após alguns segundos |
 | Desligamento do receptor via Ctrl+C | Após uma nova conexão PIN, eu confirmei o retorno à configuração |
 
 Uma cadeia nftables temporária restringiu TCP e UDP 45678 no receptor IPv4 ao telefone pretendido e à interface LAN. Contadores finais: pacotes 23,543/bytes 1,930,678 corresponderam à regra de peer permitida; zero pacotes atingem a regra de descarte. Estes são contadores de firewall TCP/UDP combinados, não ações de jogos, contagens de datagramas bem-sucedidas, medições de perda ou latência. Eu executei o comando de remoção da tabela temporária sem um erro relatado e o ADB relatou desconexão. Nenhuma inspeção de tomada/mesa pós-limpeza foi fornecida; verifique antes de outra sessão.
@@ -125,7 +125,7 @@ PIN errado/expirado, esgotamento de tentativas, certificado errado/girado, perda
 
 ## Experiência Móvel da Fase 3.1 (2026-12-16)
 
-**Aprovado no Galaxy A34.** Eu testei a nova interface do Android e aprovei a aparência, posicionamento dos controles, ergonomia inicial e funcionamento de MOVE, AIM + USE, JUMP e BAG. O [captura de tela do dispositivo](../design/previews/terramobile.png) mostra o layout usado neste teste.
+**Aprovado no Galaxy A34.** Eu testei a nova interface do Android e aprovei a aparência, posicionamento dos controles, ergonomia inicial e funcionamento de MOVE, AIM + USE, JUMP e BAG. A [captura de tela do dispositivo](../design/previews/terramobile.png) mostra o layout usado neste teste.
 
 ### Construção e instalação
 

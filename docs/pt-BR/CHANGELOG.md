@@ -50,7 +50,7 @@ Este log de desenvolvimento registra trabalhos concluídos, evidências e integr
 
 - Tornou o layout móvel o padrão do Android. Adicionados controles originais em estilo pixel, feedback de toque, posicionamento de área segura e uma opção de layout clássico no momento da conexão.
 - Manteve MOVE, AIM + USE, JUMP e BAG, suas ligações, pareamento, transporte e comportamento de liberação de entrada inalterados.
-- Eu aprovei a aparência, posicionamento dos controles, ergonomia inicial e operação de todos os quatro controles do Galaxy A34. Veja o [Captura de tela do Android](../design/previews/terramobile.png) e [registro de teste](validation.md#experiência-móvel-da-fase-31-2026-12-16).
+- Eu aprovei a aparência, posicionamento dos controles, ergonomia inicial e operação de todos os quatro controles do Galaxy A34. Veja a [captura de tela do Android](../design/previews/terramobile.png) e [registro de teste](validation.md#experiência-móvel-da-fase-31-2026-12-16).
 - Documentado [melhorias futuras](design/README.md#future-improvements) para personalização, inventário, interação com baús e controles contextuais.
 
 ## Não lançado – 2026-12-15
@@ -95,7 +95,7 @@ O controlador Android agora tem um candidato experimental de pareamento de PIN f
 - OpenCode relatou 12 testes Go aprovados, detector de condições de corrida, veterinário, gofmt e construção de receptor com sucesso; 19 testes Kotlin/JVM aprovados (13 buffer de entrada, seis pares), Android lint zero erros/10 avisos, APK de depuração assinado construído. Execução final offline do Gradle: 49 tarefas, 43 segundos.
 - Exportou `toc-pin-report.md` e `toc-pin-review.patch` para o meu diretório Downloads. As últimas cópias fornecidas têm prefixos SHA-256 `d4de09ef` e `c630a585` respectivamente. O patch inclui dez diferenças; configuração local e artefatos de construção excluídos. Esses identificadores de artefatos são relatados pelo OpenCode; a verificação de hash independente não foi estabelecida.
 - Savant instalou o APK e provisionou o certificado via ADB sem fio; relatou acesso não privilegiado à entrada. OpenCode foi interrompido durante a sessão de hardware devido a atraso excessivo. O ChatGPT e eu concluímos os testes positivos manuais sem delegação adicional de multiagentes.
-- Eu recompilei e iniciei o receptor, vi o PIN bem-sucedido e os logs de conexão UDP autenticados, joguei Terraria normalmente, testei a desconexão inicial/em segundo plano, depois emparelhou novamente e parou o receptor com Ctrl+C; o aplicativo voltou à configuração.
+- Eu recompilei e iniciei o receptor, vi o PIN bem-sucedido e os logs de conexão UDP autenticados, joguei Terraria normalmente, testei a desconexão inicial/em segundo plano, depois pareei novamente e encerrei o receptor com Ctrl+C; o aplicativo voltou à configuração.
 - Contadores de firewall temporários: 23,543 permitiu correspondências de pares, bytes 1,930,678, zero quedas. Eu executei a remoção da tabela temporária e desconectei o ADB. Estes são apenas contadores de firewall; verifique o estado pós-limpeza antes do próximo teste.
 - Veja [validação](validation.md#experimento-04-pareamento-de-pin-2026-12-15) para limites de evidências e cobertura restante.
 

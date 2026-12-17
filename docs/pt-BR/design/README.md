@@ -29,7 +29,7 @@ Eu aprovei a nova configuração de retrato, configurações avançadas e ícone
   <img src="../../design/previews/phase-3.4-app-icon.jpg" alt="Ícone real do iniciador do Android" width="230" />
 </p>
 
-*Capturas originais do Galaxy A34 que capturei durante o teste da Fase 3.4. A aparência está aprovada; nenhuma outra reformulação está planejada para esta tela de configuração.*
+*Minhas capturas originais do Galaxy A34 durante o teste da Fase 3.4. A aparência está aprovada; nenhuma outra reformulação está planejada para esta tela de configuração.*
 
 Veja o [registro de validação](../validation.md#configuração-da-fase-34-e-teste-de-rotação-pendente) para resultados relatados e verificações formais restantes do ciclo de vida.
 
@@ -55,7 +55,7 @@ Deslize no touchpad com um dedo e pressione LEFT/RIGHT com outro. Segure LEFT en
 
 ![Captura de tela real do Galaxy A34 do controlador Phase 3.2, com hotbar numerado, dois analógicos e botões de ação adicionais](../../design/previews/phase-3.2-device.webp)
 
-*Captura de tela real do Android que capturei durante a avaliação do dispositivo em 16 de dezembro de 2026. Isso registra o layout parcialmente validado antes das revisões solicitadas, e não uma interface final aprovada.*
+*Minha captura de tela real do Android durante a avaliação do dispositivo em 16 de dezembro de 2026. Isso registra o layout parcialmente validado antes das revisões solicitadas, e não uma interface final aprovada.*
 
 As solicitações a seguir registram esse julgamento. O candidato atual abaixo substitui a solicitação da barra de atalhos horizontal.
 

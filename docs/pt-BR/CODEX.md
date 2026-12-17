@@ -16,7 +16,7 @@ Apenas documentação e regras para ignorar; nenhum código de aplicativo ou rec
 
 ## publicação v0.0.1 e encerramento do desenvolvimento (2026-12-17)
 
-Criei o commit e enviei a implementação final como `e873ebf` e publicou [v0.0.1](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1) como um pré-lançamento experimental direcionado a esse commit. Minha verificação de SHA256SUMS foi aprovada imediatamente antes do upload. ChatGPT verificou os metadados de lançamento remoto, três ativos carregados e a árvore de origem completa. Nenhum APK, chave privada, keystore, diretório de tema extraído ou opencode.json pessoal foi encontrado na árvore de origem. Os resumos de ativos de lançamento são relatados pelo GitHub; os binários não foram baixados ou executados de forma independente pelo ChatGPT.
+Criei o commit e enviei a implementação final como `e873ebf` e publiquei [v0.0.1](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1) como um pré-lançamento experimental direcionado a esse commit. Minha verificação de SHA256SUMS foi aprovada imediatamente antes do upload. ChatGPT verificou os metadados de lançamento remoto, três ativos carregados e a árvore de origem completa. Nenhum APK, chave privada, keystore, diretório de tema extraído ou opencode.json pessoal foi encontrado na árvore de origem. Os resumos de ativos de lançamento são relatados pelo GitHub; os binários não foram baixados ou executados de forma independente pelo ChatGPT.
 
 O desenvolvimento inicial está concluído. Não estão planejados novos trabalhos, auditorias gerais, criação de questões ou solicitação de contribuições externas. Retenha a identidade de assinatura e o backup offline. A regressão completa da jogabilidade e a instalação do APK assinado no A34 permanecem adiadas, não aprovadas. As notas dos candidatos anteriores abaixo são históricas. Esta atualização final da documentação não altera o código-fonte, os recursos de lançamento ou a tag v0.0.1.
 
@@ -229,11 +229,11 @@ Todas as verificações foram aprovadas. Sem diferenças de gofmt. Go passou em 
 
 O [sessão fechada](validation.md#fase-32-de-teste-do-galaxy-a34) gravou gamepad 4,393 e 88 relatórios de teclado. Todas as prensas observadas tiveram lançamentos, o estado final foi neutro e nenhum SYN_DROPPED ocorreu. O traçado do slot cobriu apenas 1, 2, 3, 5, 9 e 10. Não foi observado LT e RT simultâneos. A tabela temporária do firewall e os dispositivos virtuais foram removidos, ambas as portas ficaram livres e o ADB foi desconectado.
 
-A seguir, use o [Minhas observações](design/README.md#feedback-do-dispositivo-da-fase-32) para uma barra de atalhos horizontal de 1 a 10, controles menores e botões de zoom menores perto da parte inferior. O inventário ainda precisa de equivalentes de clique esquerdo e direito. Arrastar visando agarrar, pausar e configurações permanecem pendentes. Este ponto de verificação registra apenas feedback.
+A seguir, use [minhas observações](design/README.md#feedback-do-dispositivo-da-fase-32) para uma barra de atalhos horizontal de 1 a 10, controles menores e botões de zoom menores perto da parte inferior. O inventário ainda precisa de equivalentes de clique esquerdo e direito. Arrastar visando agarrar, pausar e configurações permanecem pendentes. Este ponto de verificação registra apenas feedback.
 
 ## Experiência Móvel da Fase 3.1 (2026-12-16)
 
-**Aprovado nos meus testes no Galaxy A34.** O [registro de teste](validation.md#experiência-móvel-da-fase-31-2026-12-16) abrange a aprovação visual e funcional dos controles existentes, sua colocação e ergonomia inicial. O [Captura de tela do Android](../design/previews/terramobile.png) é uma cópia inalterada da minha captura.
+**Aprovado nos meus testes no Galaxy A34.** O [registro de teste](validation.md#experiência-móvel-da-fase-31-2026-12-16) abrange a aprovação visual e funcional dos controles existentes, sua colocação e ergonomia inicial. A [captura de tela do Android](../design/previews/terramobile.png) é uma cópia inalterada da minha captura.
 
 Codex preparou a Fase 3.1 em `feature/mobile-experience` de `05626d3`. Eu autorizei a instalação, um teste de PIN isolado e publicação apenas neste ramo de recursos. Preserve o `opencode.json` pessoal não rastreado e exclua as saídas de construção.
 
@@ -268,7 +268,7 @@ Leia o [registro de alterações](CHANGELOG.md#não-lançado--2026-12-15) e [Reg
 
 ## Estágio atual (ponto de verificação histórico da Fase 2)
 
-Fase 1 concluída em 15/12/2026 em `be012ef`. Eu aprovei o [resultados da sessão](validation.md#experimento-04-fase-1-2026-12-15), incluindo AIM + USE combinado em Terraria. As mudanças da Fase 2 começaram a partir desse commit limpo, verificado no GitHub. Codex relatou cinco testes Go aprovados e treze testes Kotlin. A compilação foi instalada e exercida em hardware. Veja o [Registro da fase 2](validation.md#experimento-04-fase-2-2026-12-15). Posteriormente, eu enviei os commits da Fase 2 por meio do `4f7dbfb`. A revisão independente completa do patch não foi estabelecida.
+Fase 1 concluída em 15/12/2026 em `be012ef`. Aprovei os [resultados da sessão](validation.md#experimento-04-fase-1-2026-12-15), incluindo AIM + USE combinado em Terraria. As mudanças da Fase 2 começaram a partir desse commit limpo, verificado no GitHub. Codex relatou cinco testes Go aprovados e treze testes Kotlin. A compilação foi instalada e exercida em hardware. Veja o [Registro da fase 2](validation.md#experimento-04-fase-2-2026-12-15). Posteriormente, eu enviei os commits da Fase 2 por meio do `4f7dbfb`. A revisão independente completa do patch não foi estabelecida.
 
 ## Ambiente de trabalho (observações datadas)
 

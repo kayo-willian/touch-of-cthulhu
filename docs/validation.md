@@ -112,10 +112,10 @@ OpenCode reported the final local Go build, gofmt, vet, 12 tests and race detect
 | Case | Result |
 | --- | --- |
 | Correct PIN over pinned TLS 1.3 | Receiver logged PIN accepted |
-| Initial authenticated UDP connection | Receiver logged Authenticated controller connected; maintainer saw working controls |
+| Initial authenticated UDP connection | Receiver logged Authenticated controller connected; I saw working controls |
 | Normal Terraria controls | I reported all tried controls working normally, no apparent error |
 | Android Home/background | I reported disconnection after a few seconds |
-| Receiver shutdown via Ctrl+C | After a fresh PIN connection, maintainer confirmed return to setup |
+| Receiver shutdown via Ctrl+C | After a fresh PIN connection, I confirmed return to setup |
 
 A temporary nftables chain restricted TCP and UDP 45678 at the receiver IPv4 to the intended phone and LAN interface. Final counters: 23,543 packets / 1,930,678 bytes matched the allowed peer rule; zero packets hit the drop rule. These are combined TCP/UDP firewall counters, not game actions, successful datagram counts, loss or latency measurements. I ran the temporary-table removal command without a reported error and ADB reported disconnection. No post-cleanup socket/table inspection was supplied; verify before another session.
 
