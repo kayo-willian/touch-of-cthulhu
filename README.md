@@ -1,5 +1,3 @@
-**English** | [Português brasileiro](docs/pt-BR/README.md)
-
 <h1 align="center">
   <img src="assets/branding/toc-logo.png" alt="ToC logo" width="104" align="middle" />
   &nbsp;
@@ -31,6 +29,7 @@
   <a href="docs/tocp.md">TOCP</a> ·
   <a href="docs/scope.md">Architecture</a>
 </p>
+<p align="center"><strong>English</strong> | <a href="docs/pt-BR/README.md">Português brasileiro</a></p>
 
 ## Why Touch of Cthulhu?
 
