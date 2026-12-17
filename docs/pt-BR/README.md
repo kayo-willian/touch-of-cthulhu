@@ -56,7 +56,7 @@ Eu queria jogar minha própria cópia de Terraria para PC com o celular nas mão
 
 </details>
 
-*Capturas reais do desenvolvimento fornecidas pelo mantenedor. As imagens dos modos combate e mouse são anteriores aos ajustes finais de alinhamento e às mudanças no editor e mostram o tema local opcional usado na época. O aplicativo distribuído usa arte própria e permite importar texturas locais.*
+*Capturas reais do desenvolvimento que capturei. As imagens dos modos combate e mouse são anteriores aos ajustes finais de alinhamento e às mudanças no editor e mostram o tema local opcional usado na época. O aplicativo distribuído usa arte própria e permite importar texturas locais.*
 
 ## Funcionalidades
 
@@ -111,7 +111,7 @@ Instale o APK, informe a impressão digital do certificado do receptor em **Adva
 
 ## Situação do projeto e documentação
 
-O desenvolvimento inicial foi concluído. O mantenedor aprovou a fase 3.5 no Galaxy A34 e no Fedora. Foram relatados 51 testes de Android e 21 de Go aprovados. Ainda faltam a regressão completa em jogo, a regressão completa do pacote em uma LAN real e a instalação do APK assinado para distribuição em um aparelho físico.
+O desenvolvimento inicial foi concluído. Eu aprovei a fase 3.5 no Galaxy A34 e no Fedora. Foram relatados 51 testes de Android e 21 de Go aprovados. Ainda faltam a regressão completa em jogo, a regressão completa do pacote em uma LAN real e a instalação do APK assinado para distribuição em um aparelho físico.
 
 | Documento | Conteúdo |
 | --- | --- |

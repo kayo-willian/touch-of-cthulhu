@@ -2,13 +2,13 @@
 
 # Desenvolvimento assistido por IA
 
-Touch of Cthulhu usa um fluxo de trabalho de desenvolvimento liderado por mantenedor. As ferramentas de IA auxiliam no desenvolvimento e na revisão; eles não são dependências de tempo de execução.
+Touch of Cthulhu usa um fluxo de trabalho de desenvolvimento pessoal. As ferramentas de IA auxiliam no desenvolvimento e na revisão; eles não são dependências de tempo de execução.
 
 ## Equipe
 
 ```mermaid
 flowchart TD
-    M["Maintainer<br/>Direction and gameplay validation"]
+    M["Autor do projeto<br/>Direção e validação no jogo"]
     C["ChatGPT<br/>Planning, coordination and review"]
     Q{"Local executor needed?"}
     A{"Codex available?"}
@@ -37,7 +37,7 @@ Todos os agentes seguem o [Ponytail](https://github.com/DietrichGebert/ponytail)
 
 ## Fluxo de trabalho compartilhado
 
-1. O mantenedor e o ChatGPT definem uma tarefa e seus critérios de aceitação.
+1. O ChatGPT e eu definimos uma tarefa e seus critérios de aceitação.
 2. ChatGPT lida com trabalho direto quando prático. Codex é preferido para implementação e testes locais. OpenCode é opcional quando realmente necessário, incluindo indisponibilidade do Codex; ele assume a mesma tarefa, não uma duplicata. Savant coordena o DeepSeek e solicita a revisão do Iceman somente quando justificado.
 3. Leia AGENTS.md, [CODEX.md](CODEX.md) e a fonte relevante na branch real antes da edição. Inspecione o trabalho inacabado e preserve as alterações locais.
 4. Implemente a menor mudança completa, execute testes específicos e revise as alterações críticas de forma independente.
@@ -69,7 +69,7 @@ As cinco pequenas habilidades no escopo do projeto abaixo são procedimentos ori
 | DeepSeek | `toc-implement`, `toc-debug`, `toc-handoff`; relatar evidências para Savant |
 | Iceman | `toc-review`; relatar as descobertas para Savant, permanecendo somente leitura |
 
-A tabela atribui responsabilidades, não novas permissões de ferramentas. Os agentes seguem AGENTS.md mesmo quando nenhuma habilidade é selecionada. O carregamento nativo é preferido; leia diretamente o SKILL.md nomeado se uma ferramenta de habilidade não estiver disponível ou for negada. Não ignore ferramentas ou permissões negadas. Não há necessidade de carregar todas as habilidades para cada tarefa. O mantenedor mantém a autoridade final e não precisa invocar habilidades manualmente.
+A tabela atribui responsabilidades, não novas permissões de ferramentas. Os agentes seguem AGENTS.md mesmo quando nenhuma habilidade é selecionada. O carregamento nativo é preferido; leia diretamente o SKILL.md nomeado se uma ferramenta de habilidade não estiver disponível ou for negada. Não ignore ferramentas ou permissões negadas. Não há necessidade de carregar todas as habilidades para cada tarefa. Tenho a palavra final e não preciso invocar habilidades manualmente.
 
 ### Adoção local
 

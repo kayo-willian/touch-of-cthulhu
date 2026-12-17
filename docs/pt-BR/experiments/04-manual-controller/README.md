@@ -4,9 +4,9 @@
 
 > Registro histórico. O [receptor oficial e instruções de instalação](../../receiver/README.md) agora mora em receiver/.
 
-> A Fase 3.3 adiciona um mouse virtual opcional junto com o gamepad e o teclado restrito. O mantenedor testou as interfaces FIGHT/MOUSE no Android; ações individuais de jogo e alinhamento exato permanecem em aberto. Leia o [regras de pareamento e compatibilidade](../../pairing.md#extensão-do-mouse-fase-33).
+> A Fase 3.3 adiciona um mouse virtual opcional junto com o gamepad e o teclado restrito. Eu testei as interfaces FIGHT/MOUSE no Android; ações individuais de jogo e alinhamento exato permanecem em aberto. Leia o [regras de pareamento e compatibilidade](../../pairing.md#extensão-do-mouse-fase-33).
 
-O mantenedor relatou combinação de AIM + USE trabalhando em Terraria durante [Fase 1](../../validation.md#experimento-04-fase-1-2026-12-15). Durante o [Regressão de fase 2](../../validation.md#experimento-04-fase-2-2026-12-15), o mantenedor relatou alternâncias de BAG, JUMP e AIM + USE bem-sucedidas sem comandos travados. O observador Linux registrou 24 pares Y completos e nenhum LT e RT simultâneos.
+Eu relatei combinação de AIM + USE trabalhando em Terraria durante [Fase 1](../../validation.md#experimento-04-fase-1-2026-12-15). Durante o [Regressão de fase 2](../../validation.md#experimento-04-fase-2-2026-12-15), eu relatei alternâncias de BAG, JUMP e AIM + USE bem-sucedidas sem comandos travados. O observador Linux registrou 24 pares Y completos e nenhum LT e RT simultâneos.
 
 O layout padrão do Android tem dois controles multitoque (MOVE e AIM + USE), uma divisa dupla para JUMP acima e fora do controle direito e uma bolsa para BAG no canto superior esquerdo. Um anel turquesa indica contato. Um anel âmbar no AIM indica entrada USE local. Selecione **Use classic control layout** antes de conectar para restaurar o layout anterior dessa sessão. O layout clássico usa o receptor original apenas para gamepad. O modo token legado mantém apenas a Fase 3.1 ou controles clássicos. Nenhuma arte proprietária ou dados do jogo estão incluídos. O receptor cria um gamepad virtual usando a mesma configuração de entrada Linux amd64 dos experimentos Go anteriores. Este é um experimento temporário, não o protocolo de produção.
 

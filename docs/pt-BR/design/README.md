@@ -21,7 +21,7 @@ Toque na engrenagem para liberar todas as entradas e abrir o menu do controlador
 
 ## Configuração da Fase 3.4 e identidade do aplicativo
 
-O mantenedor aprovou a nova configuração de retrato, configurações avançadas e ícone do iniciador no Galaxy A34 e relatou operação normal. O controlador gira para paisagem após o pareamento bem-sucedido. A mão original é compartilhada entre recursos de marca, configuração e inicializador.
+Eu aprovei a nova configuração de retrato, configurações avançadas e ícone do iniciador no Galaxy A34 e relatei operação normal. O controlador gira para paisagem após o pareamento bem-sucedido. A mão original é compartilhada entre recursos de marca, configuração e inicializador.
 
 <p align="center">
   <img src="../../design/previews/phase-3.4-pairing.jpg" alt="Tela de conexão retrato" width="230" />
@@ -29,13 +29,13 @@ O mantenedor aprovou a nova configuração de retrato, configurações avançada
   <img src="../../design/previews/phase-3.4-app-icon.jpg" alt="Ícone real do iniciador do Android" width="230" />
 </p>
 
-*Capturas originais do Galaxy A34 fornecidas pelo mantenedor do teste da Fase 3.4. A aparência está aprovada; nenhuma outra reformulação está planejada para esta tela de configuração.*
+*Capturas originais do Galaxy A34 que capturei durante o teste da Fase 3.4. A aparência está aprovada; nenhuma outra reformulação está planejada para esta tela de configuração.*
 
 Veja o [registro de validação](../validation.md#configuração-da-fase-34-e-teste-de-rotação-pendente) para resultados relatados e verificações formais restantes do ciclo de vida.
 
 ## Feedback do dispositivo da Fase 3.3
 
-O mantenedor testou os modos de combate e navegação no Galaxy A34 em 16/12/2026. A direção visual aprovada é preservada. MOUSE/FIGHT é independente de BAG; o telefone não conhece o estado real do jogo.
+Eu testei os modos de combate e navegação no Galaxy A34 em 16/12/2026. A direção visual aprovada é preservada. MOUSE/FIGHT é independente de BAG; o telefone não conhece o estado real do jogo.
 
 ![Modo de combate real da Fase 3.3 no Galaxy A34](../../design/previews/phase-3.3-combat.jpg)
 
@@ -43,19 +43,19 @@ O mantenedor testou os modos de combate e navegação no Galaxy A34 em 16/12/202
 
 ![Layout de combate real da Fase 3.3 sem modo mouse ativado](../../design/previews/phase-3.3-classic.jpg)
 
-*Três capturas de tela originais do Android 1170 × 540 fornecidas e publicadas pelo mantenedor: combate com o botão MOUSE, navegação com mouse e layout de combate móvel sem o botão do mouse. Elas mostram um tema local anterior. A construção oficial envia obras de arte independentes e oferece suporte à importação local; o APK assinado é distribuído por meio de Releases, sem recursos extraídos do jogo.*
+*Três capturas de tela originais do Android 1170 × 540 que capturei e publiquei: combate com o botão MOUSE, navegação com mouse e layout de combate móvel sem o botão do mouse. Elas mostram um tema local anterior. A construção oficial envia obras de arte independentes e oferece suporte à importação local; o APK assinado é distribuído por meio de Releases, sem recursos extraídos do jogo.*
 
-O mantenedor informou que o touchpad funciona bem o suficiente para jogar, embora exija alguma adaptação. Sua superfície retangular e a chave de modo podem ser refinadas posteriormente. A captura de combate da Fase 3.3 mostra o deslocamento interno histórico (corrigido na Fase 3.5): o centro do salto está próximo (1035, 375) em vez da referência móvel (1096, 361); o controle direito está próximo de (937, 442) em vez de (990, 434). A Fase 3.5 identificou inserções de gestos obrigatórias como a causa e corrigiu a geometria padrão; veja [resultados medidos](../validation.md#geometria-e-editor-do-galaxy-a34-da-fase-35).
+Eu informei que o touchpad funciona bem o suficiente para jogar, embora exija alguma adaptação. Sua superfície retangular e a chave de modo podem ser refinadas posteriormente. A captura de combate da Fase 3.3 mostra o deslocamento interno histórico (corrigido na Fase 3.5): o centro do salto está próximo (1035, 375) em vez da referência móvel (1096, 361); o controle direito está próximo de (937, 442) em vez de (990, 434). A Fase 3.5 identificou inserções de gestos obrigatórias como a causa e corrigiu a geometria padrão; veja [resultados medidos](../validation.md#geometria-e-editor-do-galaxy-a34-da-fase-35).
 
 Deslize no touchpad com um dedo e pressione LEFT/RIGHT com outro. Segure LEFT enquanto move para arrastar. Use FIGHT para retornar ao combate. A sensibilidade do mouse e as ações individuais de inventário, baús e itens ainda precisam de testes específicos.
 
 ## Feedback do dispositivo da Fase 3.2
 
-**Parcialmente validado no Galaxy A34.** O mantenedor aprovou o design geral, seleção direta de todos os dez slots, mapa completo, minimapa e abertura de inventário. O [registro de sessão](../validation.md#fase-32-de-teste-do-galaxy-a34) separa observações de jogo de eventos de dispositivos virtuais. Os efeitos de poções e buffs ainda precisam de validação no jogo.
+**Parcialmente validado no Galaxy A34.** Eu aprovei o design geral, seleção direta de todos os dez slots, mapa completo, minimapa e abertura de inventário. O [registro de sessão](../validation.md#fase-32-de-teste-do-galaxy-a34) separa observações de jogo de eventos de dispositivos virtuais. Os efeitos de poções e buffs ainda precisam de validação no jogo.
 
 ![Captura de tela real do Galaxy A34 do controlador Phase 3.2, com hotbar numerado, dois analógicos e botões de ação adicionais](../../design/previews/phase-3.2-device.webp)
 
-*Captura de tela real do Android fornecida pelo mantenedor durante a avaliação do dispositivo em 16 de dezembro de 2026. Isso registra o layout parcialmente validado antes das revisões solicitadas, e não uma interface final aprovada.*
+*Captura de tela real do Android que capturei durante a avaliação do dispositivo em 16 de dezembro de 2026. Isso registra o layout parcialmente validado antes das revisões solicitadas, e não uma interface final aprovada.*
 
 As solicitações a seguir registram esse julgamento. O candidato atual abaixo substitui a solicitação da barra de atalhos horizontal.
 
@@ -91,7 +91,7 @@ A mão envia a ligação do gamepad B do perfil. Terraria decide se isso signifi
 
 ### Observações de referência
 
-O mantenedor forneceu dez capturas de tela móveis privadas. Quatro visualizações de jogo mostram uma barra de atalhos de duas colunas e cinco fileiras, botões menores flanqueando os analógicos e diferentes faces de mira, opções de itens, níveis de zoom e visibilidade do mapa. Uma visualização de inventário mantém os controles abaixo da grade. Uma visualização de layout coloca o armazenamento do jogador e o armazenamento do baú lado a lado. Os quatro restantes mostram uma seleção predefinida, uma visão geral do editor e configurações individuais de movimento e mira. Eles expõem tipos analógicos, de botão e radiais, um controle deslizante de tamanho e uma opção multitoque por controle.
+Eu forneci dez capturas de tela móveis privadas. Quatro visualizações de jogo mostram uma barra de atalhos de duas colunas e cinco fileiras, botões menores flanqueando os analógicos e diferentes faces de mira, opções de itens, níveis de zoom e visibilidade do mapa. Uma visualização de inventário mantém os controles abaixo da grade. Uma visualização de layout coloca o armazenamento do jogador e o armazenamento do baú lado a lado. Os quatro restantes mostram uma seleção predefinida, uma visão geral do editor e configurações individuais de movimento e mira. Eles expõem tipos analógicos, de botão e radiais, um controle deslizante de tamanho e uma opção multitoque por controle.
 
 As duas cópias da Fase 3.1 aprovada capturam byte por byte. Seus bastões ocupam mais tela do que a referência móvel. O protótipo mantém esse alcance e substitui a esteira horizontal do conceito pela vertical. O par de zoom fica ao lado dos mapas para manter o centro inferior limpo. Nenhuma imagem de jogo, fonte ou arte extraída faz parte deste design.
 
@@ -99,7 +99,7 @@ As duas cópias da Fase 3.1 aprovada capturam byte por byte. Seus bastões ocupa
 
 ![Captura de tela do Galaxy A34 mostrando o controle de movimento, mirar e usar o controle, saltar divisas e bolsa](../../design/previews/terramobile.png)
 
-*Captura de tela real do Android do Galaxy A34. O mantenedor [Fase 3.1 aprovada](../validation.md#experiência-móvel-da-fase-31-2026-12-16) em 2026-12-16.*
+*Captura de tela real do Android do Galaxy A34. [Aprovei a Fase 3.1](../validation.md#experiência-móvel-da-fase-31-2026-12-16) em 2026-12-16.*
 
 O controle esquerdo move o personagem. O controle direito mira e usa o item equipado. A divisa dupla acima e fora do controle direito controla o salto, e a mochila no canto superior esquerdo alterna o inventário. A mão no centro é o símbolo do projeto. Os controles deixam espaço para recortes de tela e gestos do sistema.
 
@@ -122,7 +122,7 @@ A seguir estão propostas históricas e ideias de validação restantes, não de
 
 ## Conceito v1
 
-O mantenedor selecionou o [conceito original gerado por IA](../../design/mobile-layout-v1.png) em 2026-12-15 seguindo a pesquisa de controles móveis. Ele guiou o layout da paisagem escura, os controles circulares e a posição de salto superior externa. O conceito inclui controles adicionais além do conjunto implementado.
+Eu selecionei o [conceito original gerado por IA](../../design/mobile-layout-v1.png) em 2026-12-15 seguindo a pesquisa de controles móveis. Ele guiou o layout da paisagem escura, os controles circulares e a posição de salto superior externa. O conceito inclui controles adicionais além do conjunto implementado.
 
 Veja [pesquisa de controles móveis](../mobile-controls-research.md), [validação](../validation.md) e [contexto de desenvolvimento](../CODEX.md).
 

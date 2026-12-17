@@ -7,10 +7,10 @@ Este log de desenvolvimento registra trabalhos concluídos, evidências e integr
 ## v0.0.1 — Versão experimental inicial (2026-12-17)
 
 - Publicou o APK Android assinado, o arquivo AMD64 do GNU/Linux e o SHA256SUMS do commit de origem `e873ebf` como um [pre-release](https://github.com/kayo-willian/touch-of-cthulhu/releases/tag/v0.0.1).
-- Relatou 51 testes Android e 21 Go aprovados, compilações isoladas bem-sucedidas, verificação de assinatura e verificações de pareamento e neutralização autenticadas por loopback. O mantenedor verificou ambas as somas de verificação do artefato antes do upload.
+- Relatou 51 testes Android e 21 Go aprovados, compilações isoladas bem-sucedidas, verificação de assinatura e verificações de pareamento e neutralização autenticadas por loopback. Eu verifiquei ambas as somas de verificação do artefato antes do upload.
 - A regressão completa da jogabilidade e a instalação do APK assinado em um telefone físico permanecem pendentes. O desenvolvimento inicial é concluído sem uma reivindicação de lançamento estável.
 
-- A Fase 3.5 adiciona edição de layout local e importação de textura e corrige o alinhamento da paisagem. O mantenedor aprovou a jogabilidade no Galaxy A34 e testou o controle do mouse de desktop fora do Terraria.
+- A Fase 3.5 adiciona edição de layout local e importação de textura e corrige o alinhamento da paisagem. Eu aprovei a jogabilidade no Galaxy A34 e testei o controle do mouse de desktop fora do Terraria.
 - Movemos o receptor Go, testes e vetores para receiver/. Adicionada instalação por usuário, o comando toc e pacote Android e Linux assinado.
 
 ## Não lançado (2026-12-16)
@@ -20,7 +20,7 @@ Este log de desenvolvimento registra trabalhos concluídos, evidências e integr
 - Adicionada configuração de conexão retrato, controles automáticos de paisagem após pareamento bem-sucedido e retorno à configuração retrato ao desconectar.
 - Redesenhada a interface de conexão nativa com o logotipo original da mão, uma paleta escura, texto Linux PC IPv4 e configurações avançadas recolhidas.
 - Adicionados ícones de inicialização adaptativos e substitutos usando o recurso de marca original. O design existente de combate/mouse, TOCP, receptor Go e criptografia permanecem inalterados.
-- Codex relatou 42/42 testes Android para compilações públicas e privadas, assinaturas APK válidas e lint com 0 erros e 10 avisos. O mantenedor posteriormente aprovou a aparência e relatou operação normal no Galaxy A34.
+- Codex relatou 42/42 testes Android para compilações públicas e privadas, assinaturas APK válidas e lint com 0 erros e 10 avisos. Posteriormente, eu aprovei a aparência e relatei operação normal no Galaxy A34.
 - Publicada a implementação em `692b7fc` e três capturas de dispositivos originais em `2b8e9a1`. Nenhum APK distribuído. O ciclo de vida final instrumentado e a regressão da jogabilidade permanecem excelentes.
 
 ### Organização do repositório
@@ -32,13 +32,13 @@ Este log de desenvolvimento registra trabalhos concluídos, evidências e integr
 
 - Adicionada alternância explícita de FIGHT/MOUSE, touchpad relativo e cliques e segurações independentes entre esquerda e direita do mouse. BAG continua sendo um comando separado; o telefone não lê o estado do jogo.
 - Adicionado mouse de entrada opcional e registros de estado TOC3 autenticados de 64 bytes com movimento cumulativo, transições de botão reconhecidas locais e neutralização. Os formatos anteriores de PIN e legados permanecem explícitos.
-- Corrigida a ordem de inicialização do Android após uma falha do WindowInsetsController em um dispositivo real e adicionado um teste básico de funcionamento de inicialização. O teste subsequente do Galaxy A34 mostrou ambas as interfaces e o mantenedor relatou uma experiência inicial utilizável. O alinhamento do lado direito, ações de inventário detalhadas e combate sustentado permanecem em aberto.
+- Corrigida a ordem de inicialização do Android após uma falha do WindowInsetsController em um dispositivo real e adicionado um teste básico de funcionamento de inicialização. O teste subsequente do Galaxy A34 mostrou ambas as interfaces e eu relatei uma experiência inicial utilizável. O alinhamento do lado direito, ações de inventário detalhadas e combate sustentado permanecem em aberto.
 - Verificações relatadas: 42 testes Android, 21 testes Go, race/checkptr, vet, compilações públicas/privadas assinadas e lint (0 erros, 10 avisos). A correção de inicialização foi testada separadamente no A34. Nenhuma reivindicação de lançamento estável.
-- Consolidou o histórico de desenvolvimento móvel, documentou o backlog de contribuições públicas e adicionou confirmação que não diferencia maiúsculas de minúsculas ao auxiliar de sessão isolado. Substituídas as visualizações reconstruídas pelas capturas de tela reais do Galaxy A34 do mantenedor do `68bbf0b`. As capturas de tela mostram o tema local opcional; nenhum APK ou recurso de tema extraído foi publicado.
+- Consolidou o histórico de desenvolvimento móvel, documentou o backlog de contribuições públicas e adicionou confirmação que não diferencia maiúsculas de minúsculas ao auxiliar de sessão isolado. Substituídas as visualizações reconstruídas pelas capturas de tela reais do Galaxy A34 que publiquei em `68bbf0b`. As capturas de tela mostram o tema local opcional; nenhum APK ou recurso de tema extraído foi publicado.
 
 ### Candidato móvel revisado da Fase 3.2
 
-- Reformulado o hotbar em linhas descendentes de duas colunas (10/9 a 2/1), adicionado feedback de seleção local, geometria revisada do stick e voo experimental com início em chevron. O mantenedor aprovou a direção visual. O combate total e o posicionamento exato do dispositivo permanecem abertos.
+- Reformulado o hotbar em linhas descendentes de duas colunas (10/9 a 2/1), adicionado feedback de seleção local, geometria revisada do stick e voo experimental com início em chevron. Eu aprovei a direção visual. O combate total e o posicionamento exato do dispositivo permanecem abertos.
 
 ### Candidato inicial da Fase 3.2
 
@@ -50,16 +50,16 @@ Este log de desenvolvimento registra trabalhos concluídos, evidências e integr
 
 - Tornou o layout móvel o padrão do Android. Adicionados controles originais em estilo pixel, feedback de toque, posicionamento de área segura e uma opção de layout clássico no momento da conexão.
 - Manteve MOVE, AIM + USE, JUMP e BAG, suas ligações, pareamento, transporte e comportamento de liberação de entrada inalterados.
-- O mantenedor aprovou a aparência, posicionamento dos controles, ergonomia inicial e operação de todos os quatro controles do Galaxy A34. Veja o [Captura de tela do Android](../design/previews/terramobile.png) e [registro de teste](validation.md#experiência-móvel-da-fase-31-2026-12-16).
+- Eu aprovei a aparência, posicionamento dos controles, ergonomia inicial e operação de todos os quatro controles do Galaxy A34. Veja o [Captura de tela do Android](../design/previews/terramobile.png) e [registro de teste](validation.md#experiência-móvel-da-fase-31-2026-12-16).
 - Documentado [melhorias futuras](design/README.md#future-improvements) para personalização, inventário, interação com baús e controles contextuais.
 
 ## Não lançado – 2026-12-15
 
 ### Posto de controle no final do dia
 
-O controlador Android agora tem um candidato experimental de pareamento de PIN funcional. O mantenedor confirmou o pareamento correto do PIN, controles normais do Terraria, desconexão no Android Home e retorno à configuração após o desligamento do receptor em um sistema Galaxy A34/Fedora real. Mobile Experience é o próximo pacote de trabalho do produto.
+O controlador Android agora tem um candidato experimental de pareamento de PIN funcional. Eu confirmei o pareamento correto do PIN, controles normais do Terraria, desconexão no Android Home e retorno à configuração após o desligamento do receptor em um sistema Galaxy A34/Fedora real. Mobile Experience é o próximo pacote de trabalho do produto.
 
-**Situação da publicação:** o mantenedor confirmou e enviou o candidato a PIN testado como `eeed01a` (10 arquivos alterados, 538 inserções, 73 exclusões). Solicitação pull [#1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1) mesclou-o no main em `a93bd0c`. A documentação compartilhada foi reconciliada com main antes da fusão, preservando as habilidades e o changelog. As fontes de entrada/pareamento Kotlin e Go, os testes de pareamento e ambos os vetores de teste PIN foram verificados em relação ao commit testado pelo Git blob SHA e combinados. A configuração pessoal do OpenCode não foi confirmada. Nenhum novo teste de telefone foi realizado após a integração.
+**Situação da publicação:** confirmei e enviei o candidato a PIN testado como `eeed01a` (10 arquivos alterados, 538 inserções, 73 exclusões). Solicitação pull [#1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1) mesclou-o no main em `a93bd0c`. A documentação compartilhada foi reconciliada com main antes da fusão, preservando as habilidades e o changelog. As fontes de entrada/pareamento Kotlin e Go, os testes de pareamento e ambos os vetores de teste PIN foram verificados em relação ao commit testado pelo Git blob SHA e combinados. A configuração pessoal do OpenCode não foi confirmada. Nenhum novo teste de telefone foi realizado após a integração.
 
 ### Adicionado: base do controlador e experimentos
 
@@ -74,7 +74,7 @@ O controlador Android agora tem um candidato experimental de pareamento de PIN f
 - Validação combinada AIM + USE concluída em `be012ef`. Eixos de movimento/objetiva separados preservados e mapeamento LT/RT/Y existente.
 - Implementado um FIFO limitado de 32 transições de máscara de botão, estado de eixo contínuo mais recente, limite de idade na fila de 100 ms, pulsação de UI de 32 ms e neutralização de inatividade de UI de 150 ms. A redefinição cancela a propriedade antiga do toque; shutdown tenta três datagramas neutros.
 - Alterações de entrada relacionadas ao Linux agrupadas em um SYN_REPORT; tratamento aprimorado de falhas de gravação parcial e conversão de ponteiro ioctl digitado. Retido o watchdog do receptor de 150 ms e o acesso de entrada de privilégio mínimo.
-- Implementação da Fase 2 Go e Kotlin confirmada como `4b87054` e `685937b`, com documentação por meio de `4f7dbfb`, enviada pelo mantenedor.
+- Implementação da Fase 2 Go e Kotlin confirmada como `4b87054` e `685937b`, com documentação por meio de `4f7dbfb`, que enviei.
 - Relatou cinco testes Go e treze testes Kotlin aprovados; verificações de corrida/checkptr, vet, formatação e compilação do Android aprovadas; lint teve zero erros e nove avisos. Hardware: 24 Y, 46 LT e cinco pares completos de imprensa/liberação RT, relatórios 3,798 evdev incluindo relatórios de múltiplas alterações 3,311, zero SYN_DROPPED e um estado final neutro. Todas as tentativas de toque no BAG e controles básicos relataram funcionar. Não foi observado LT/RT simultâneo; a parada deliberada da interface do usuário não foi testada.
 - Corrigimos a escala da IU do jogo local e pesquisamos as diferentes ligações de jogabilidade e inventário. A navegação completa do inventário permanece incompleta.
 
@@ -93,17 +93,17 @@ O controlador Android agora tem um candidato experimental de pareamento de PIN f
 ### Verificado: candidato final ao PIN
 
 - OpenCode relatou 12 testes Go aprovados, detector de condições de corrida, veterinário, gofmt e construção de receptor com sucesso; 19 testes Kotlin/JVM aprovados (13 buffer de entrada, seis pares), Android lint zero erros/10 avisos, APK de depuração assinado construído. Execução final offline do Gradle: 49 tarefas, 43 segundos.
-- Exportou `toc-pin-report.md` e `toc-pin-review.patch` para o diretório de downloads do mantenedor. As últimas cópias fornecidas têm prefixos SHA-256 `d4de09ef` e `c630a585` respectivamente. O patch inclui dez diferenças; configuração local e artefatos de construção excluídos. Esses identificadores de artefatos são relatados pelo OpenCode; a verificação de hash independente não foi estabelecida.
-- Savant instalou o APK e provisionou o certificado via ADB sem fio; relatou acesso não privilegiado à entrada. OpenCode foi interrompido durante a sessão de hardware devido a atraso excessivo. O mantenedor e o ChatGPT concluíram os testes positivos manuais sem delegação adicional de multiagentes.
-- O mantenedor reconstruiu e iniciou o receptor, viu o PIN bem-sucedido e os logs de conexão UDP autenticados, jogou Terraria normalmente, testou a desconexão inicial/em segundo plano, depois emparelhou novamente e parou o receptor com Ctrl+C; o aplicativo voltou à configuração.
-- Contadores de firewall temporários: 23,543 permitiu correspondências de pares, bytes 1,930,678, zero quedas. O mantenedor executou a remoção da tabela temporária e desconectou o ADB. Estes são apenas contadores de firewall; verifique o estado pós-limpeza antes do próximo teste.
+- Exportou `toc-pin-report.md` e `toc-pin-review.patch` para o meu diretório Downloads. As últimas cópias fornecidas têm prefixos SHA-256 `d4de09ef` e `c630a585` respectivamente. O patch inclui dez diferenças; configuração local e artefatos de construção excluídos. Esses identificadores de artefatos são relatados pelo OpenCode; a verificação de hash independente não foi estabelecida.
+- Savant instalou o APK e provisionou o certificado via ADB sem fio; relatou acesso não privilegiado à entrada. OpenCode foi interrompido durante a sessão de hardware devido a atraso excessivo. O ChatGPT e eu concluímos os testes positivos manuais sem delegação adicional de multiagentes.
+- Eu recompilei e iniciei o receptor, vi o PIN bem-sucedido e os logs de conexão UDP autenticados, joguei Terraria normalmente, testei a desconexão inicial/em segundo plano, depois emparelhou novamente e parou o receptor com Ctrl+C; o aplicativo voltou à configuração.
+- Contadores de firewall temporários: 23,543 permitiu correspondências de pares, bytes 1,930,678, zero quedas. Eu executei a remoção da tabela temporária e desconectei o ADB. Estes são apenas contadores de firewall; verifique o estado pós-limpeza antes do próximo teste.
 - Veja [validação](validation.md#experimento-04-pareamento-de-pin-2026-12-15) para limites de evidências e cobertura restante.
 
 ### Adicionado: branding e design de experiência móvel
 
 - Nome Touch of Cthulhu selecionado e um logotipo original de mão/olho em pixel art com motivo de tela sensível ao toque, paleta azul-petróleo/beige/brown. Criou marca nominativa original em estilo pixel, layout de logotipo/título embutido e emblemas README temáticos.
 - README refinado: projeto em desenvolvimento, tecnologias suportadas, TOCP experimental, escopo, validação e ferramentas de contribuição; adicionado link de fluxo de trabalho de IA e seis emblemas de desenvolvimento.
-- A Codex produziu um relatório detalhado de pesquisa sobre controles móveis (relatado com 7.253 palavras, 39 referências); design revisado e conceito selecionado por mantenedor. Veja [pesquisa móvel](mobile-controls-research.md) e [projeto](design/README.md). O conceito não é uma captura de tela implementada.
+- A Codex produziu um relatório detalhado de pesquisa sobre controles móveis (relatado com 7.253 palavras, 39 referências); design revisado e conceito que selecionei. Veja [pesquisa móvel](mobile-controls-research.md) e [projeto](design/README.md). O conceito não é uma captura de tela implementada.
 - Geometria de referência proposta de 800 x 360, inserções seguras, dimensionamento de altura e ancoragem de borda, controles circulares originais em estilo pixel em torno de dois polegares, salto superior-externo, centro preto desobstruído e deslizar/manter voo com o polegar esquerdo enquanto mira/usa com o polegar direito. Mantenha a predefinição de trabalho atual como alternativa.
 - Aim Only / Aim + Use proposto, cinto hotbar, heal/mana/buff, gancho, montagem, bloqueio, cursor / seleção inteligente, mapa e navegação de inventário. Os botões além das ligações suportadas permanecem conceituais; não representam o estado do jogo ao vivo ou arte extraída do Terraria. Nenhum layout móvel ou implementação de ícone no candidato a PIN.
 

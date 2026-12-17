@@ -15,7 +15,7 @@ Verifique os arquivos baixados com `sha256sum -c SHA256SUMS` antes de extrair o 
 toc
 ```
 
-O instalador copia o inicializador e o receptor em ~/.local/lib/touch-of-cthulhu e vincula ~/.local/bin/toc. Inclua ~/.local/bin em PATH. Você também pode executar `./start.sh` aqui após provisionar a identidade do receptor. O instalador cria uma identidade de um ano somente se ambos os arquivos estiverem ausentes. Faça backup de ~/.config/touch-of-cthulhu com segurança. A chave de assinatura é uma credencial separada, exclusiva do mantenedor; os usuários não precisam dela.
+O instalador copia o inicializador e o receptor em ~/.local/lib/touch-of-cthulhu e vincula ~/.local/bin/toc. Inclua ~/.local/bin em PATH. Você também pode executar `./start.sh` aqui após provisionar a identidade do receptor. O instalador cria uma identidade de um ano somente se ambos os arquivos estiverem ausentes. Faça backup de ~/.config/touch-of-cthulhu com segurança. A chave de assinatura é uma credencial privada de assinatura; os usuários não precisam dela.
 
 Instale toc-android.apk. Insira a impressão digital SHA-256 impressa uma vez em Advanced settings. Selecione Enable touchpad (-mouse). Em uma LAN confiável, insira o telefone IPv4 no terminal, verifique a rota e aprove a regra de proteção temporária do nftables. Insira o IPv4 do PC e o novo PIN no Android. A entrada UDP é autenticada, mas não criptografada.
 

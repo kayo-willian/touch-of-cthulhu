@@ -63,7 +63,7 @@ Os resultados a seguir se aplicam ao commit `be012ef`, antes das mudanças de en
 - **Construa e instale.** O Gradle 9.3.1 executou 34 tarefas em 27 segundos. A verificação da assinatura do APK foi aprovada. O Wireless `adb install -r` foi bem-sucedido e o APK básico instalado correspondeu ao SHA-256 local.
 - **Isolamento.** A zona padrão permitia UDP 1025-65535. Antes da inicialização, uma cadeia de entrada nftables temporária restringia o receptor IPv4 e a porta UDP 45678 ao telefone IPv4 na interface LAN pretendida. A cadeia correu à frente do firewalld. Seus contadores registraram pacotes 31,262 correspondentes a essa exceção e uma investigação local bloqueada deliberadamente. Estas são contagens de firewall. A aceitação do aplicativo, a perda de pacotes e a latência não foram medidas.
 - **Entrada Linux.** O receptor criou um joystick virtual compatível com Xbox sem sudo usando a ACL uinput do usuário ativo. Durante cerca de 369 segundos de observação, o evdev mostrou todos os oito setores de mira com RT ativo, movimento horizontal oposto e mira, 59 ativações de RT e 59 liberações, 71 ativações de LT e eixos neutros no final. O observador amostrou o estado após lotes de eventos. Não foi observado LT e RT simultâneos ou movimento com ambos os gatilhos.
-- **Jogabilidade.** O mantenedor informou que AIM + USE funcionou em Terraria. Direções individuais, comportamento específico de item e voo e ataque simultâneos não foram confirmados separadamente no jogo. O voo de asa sustentado anterior com LT permanece um resultado separado.
+- **Jogabilidade.** Eu informei que AIM + USE funcionou em Terraria. Direções individuais, comportamento específico de item e voo e ataque simultâneos não foram confirmados separadamente no jogo. O voo de asa sustentado anterior com LT permanece um resultado separado.
 - **Limpar.** Após o SIGINT o joystick desapareceu e o UDP 45678 ficou livre. A tabela temporária foi removida e sua ausência verificada. O transporte ADB foi desconectado. A ampla política original de firewall está de volta em vigor. Restabeleça e verifique o isolamento antes de outra execução ao vivo.
 
 ### Plano de regressão da Fase 1
@@ -97,27 +97,27 @@ O observador seguiu apenas o joystick virtual e avaliou o estado em cada SYN_REP
 
 ### Relatório de jogo
 
-O mantenedor relatou jogabilidade normal, uma alternância de inventário bem-sucedida para cada tentativa de toque no BAG, JUMP e AIM + USE funcionando e nenhum comando travado. O jogador não contou separadamente os toques nem distinguiu as séries normais e rápidas planejadas. Os 24 pares são uma contagem evdev. Não há registro de jogo quadro a quadro ou taxa de sucesso medida de ponta a ponta. Voo e ataque simultâneos, travamentos forçados da interface do usuário e a sequência precisa de perda de foco permanecem sem verificação.
+Eu relatei jogabilidade normal, uma alternância de inventário bem-sucedida para cada tentativa de toque no BAG, JUMP e AIM + USE funcionando e nenhum comando travado. O jogador não contou separadamente os toques nem distinguiu as séries normais e rápidas planejadas. Os 24 pares são uma contagem evdev. Não há registro de jogo quadro a quadro ou taxa de sucesso medida de ponta a ponta. Voo e ataque simultâneos, travamentos forçados da interface do usuário e a sequência precisa de perda de foco permanecem sem verificação.
 
 ## Experimento 04 Pareamento de PIN (2026-12-15)
 
-O mantenedor testou o candidato `feature/pin-pairing` modificado localmente, com base no `ee2ae67`. Este é um teste funcional de hardware, não uma certificação de lançamento. As alterações finais na fonte foram posteriormente confirmadas como `eeed01a` e mescladas em main em `a93bd0c` ([PR #1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1)). Os SHAs do blob Git de origem e de vetor de teste verificados durante a integração corresponderam ao commit testado. Nenhum teste de hardware adicional foi realizado.
+Eu testei o candidato `feature/pin-pairing` modificado localmente, com base no `ee2ae67`. Este é um teste funcional de hardware, não uma certificação de lançamento. As alterações finais na fonte foram posteriormente confirmadas como `eeed01a` e mescladas em main em `a93bd0c` ([PR #1](https://github.com/kayo-willian/touch-of-cthulhu/pull/1)). Os SHAs do blob Git de origem e de vetor de teste verificados durante a integração corresponderam ao commit testado. Nenhum teste de hardware adicional foi realizado.
 
 ### Evidência automatizada
 
-OpenCode relatou a compilação Go local final, gofmt, vet, 12 testes e aprovação no detector de condições de corrida (Go 1.27.5). Gradle 9.3.1/JDK 25 completou offline testDebugUnitTest, lintDebug e assembleDebug: 19 testes de unidade (13 InputBufferTest, 6 PinPairingTest), zero falhas, 10 avisos de lint e zero erros de lint. O agente relatou a instalação do APK de depuração no Galaxy A34 e o provisionamento da impressão digital do certificado fixado via ADB sem fio. O mantenedor reconstruiu de forma independente o receptor Go localmente e o iniciou sem sudo. Nenhuma comparação completa de hash APK no dispositivo instalado foi fornecida durante esta sessão manual final.
+OpenCode relatou a compilação Go local final, gofmt, vet, 12 testes e aprovação no detector de condições de corrida (Go 1.27.5). Gradle 9.3.1/JDK 25 completou offline testDebugUnitTest, lintDebug e assembleDebug: 19 testes de unidade (13 InputBufferTest, 6 PinPairingTest), zero falhas, 10 avisos de lint e zero erros de lint. O agente relatou a instalação do APK de depuração no Galaxy A34 e o provisionamento da impressão digital do certificado fixado via ADB sem fio. Eu recompilei de forma independente o receptor Go localmente e o iniciou sem sudo. Nenhuma comparação completa de hash APK no dispositivo instalado foi fornecida durante esta sessão manual final.
 
 ### Observações de hardware
 
 | Caso | Resultado |
 | --- | --- |
 | PIN correto sobre TLS 1.3 fixado | PIN registrado do destinatário aceito |
-| Conexão UDP autenticada inicial | O receptor registrou a conexão autenticada; o mantenedor observou os controles funcionando |
-| Controles normais do Terraria | O mantenedor relatou que todos os controles testados estavam funcionando normalmente, sem erro aparente |
-| Página inicial/plano de fundo do Android | O mantenedor relatou desconexão após alguns segundos |
-| Desligamento do receptor via Ctrl+C | Após uma nova conexão PIN, mantenedor confirmou o retorno à configuração |
+| Conexão UDP autenticada inicial | O receptor registrou a conexão autenticada; eu observei os controles funcionando |
+| Controles normais do Terraria | eu relatei que todos os controles testados estavam funcionando normalmente, sem erro aparente |
+| Página inicial/plano de fundo do Android | eu relatei desconexão após alguns segundos |
+| Desligamento do receptor via Ctrl+C | Após uma nova conexão PIN, eu confirmei o retorno à configuração |
 
-Uma cadeia nftables temporária restringiu TCP e UDP 45678 no receptor IPv4 ao telefone pretendido e à interface LAN. Contadores finais: pacotes 23,543/bytes 1,930,678 corresponderam à regra de peer permitida; zero pacotes atingem a regra de descarte. Estes são contadores de firewall TCP/UDP combinados, não ações de jogos, contagens de datagramas bem-sucedidas, medições de perda ou latência. O mantenedor executou o comando de remoção da tabela temporária sem um erro relatado e o ADB relatou desconexão. Nenhuma inspeção de tomada/mesa pós-limpeza foi fornecida; verifique antes de outra sessão.
+Uma cadeia nftables temporária restringiu TCP e UDP 45678 no receptor IPv4 ao telefone pretendido e à interface LAN. Contadores finais: pacotes 23,543/bytes 1,930,678 corresponderam à regra de peer permitida; zero pacotes atingem a regra de descarte. Estes são contadores de firewall TCP/UDP combinados, não ações de jogos, contagens de datagramas bem-sucedidas, medições de perda ou latência. Eu executei o comando de remoção da tabela temporária sem um erro relatado e o ADB relatou desconexão. Nenhuma inspeção de tomada/mesa pós-limpeza foi fornecida; verifique antes de outra sessão.
 
 ### Cobertura restante
 
@@ -125,7 +125,7 @@ PIN errado/expirado, esgotamento de tentativas, certificado errado/girado, perda
 
 ## Experiência Móvel da Fase 3.1 (2026-12-16)
 
-**Aprovado no Galaxy A34.** O mantenedor testou a nova interface do Android e aprovou a aparência, posicionamento dos controles, ergonomia inicial e funcionamento de MOVE, AIM + USE, JUMP e BAG. O [captura de tela do dispositivo](../design/previews/terramobile.png) mostra o layout usado neste teste.
+**Aprovado no Galaxy A34.** Eu testei a nova interface do Android e aprovei a aparência, posicionamento dos controles, ergonomia inicial e funcionamento de MOVE, AIM + USE, JUMP e BAG. O [captura de tela do dispositivo](../design/previews/terramobile.png) mostra o layout usado neste teste.
 
 ### Construção e instalação
 
@@ -169,7 +169,7 @@ O candidato da Fase 3.2 passou em 31 testes Android JVM e 18 testes Go, incluind
 
 [Captura de tela real do controlador deste teste](../design/previews/phase-3.2-device.webp). Esta captura documenta a interface, não prova de ações individuais do jogo.
 
-**Observações do mantenedor em Terraria.** O mantenedor aprovou o design geral, seleção direta de todos os dez slots de hotbar, mapa completo, minimapa e abertura de inventário. O stick navegou pelo inventário. Pegar e colocar itens ainda requer o equivalente ao clique com o botão esquerdo. Abrir presentes e sacolas de chefe requer um clique com o botão direito equivalente no inventário. Pressionar a garra funcionou. A mira de arrasto direcional, a pausa e as configurações permanecem ausentes. Os efeitos de poções e buffs permanecem não verificados. Veja o [revisões de layout](design/README.md#feedback-do-dispositivo-da-fase-32).
+**Minhas observações em Terraria.** Eu aprovei o design geral, seleção direta de todos os dez slots de hotbar, mapa completo, minimapa e abertura de inventário. O stick navegou pelo inventário. Pegar e colocar itens ainda requer o equivalente ao clique com o botão esquerdo. Abrir presentes e sacolas de chefe requer um clique com o botão direito equivalente no inventário. Pressionar a garra funcionou. A mira de arrasto direcional, a pausa e as configurações permanecem ausentes. Os efeitos de poções e buffs permanecem não verificados. Veja o [revisões de layout](design/README.md#feedback-do-dispositivo-da-fase-32).
 
 **Observações do evdev do Linux.** O monitor contou relatórios de gamepad 4,393 e 88 relatórios de teclado. As contagens abaixo são pares completos de imprensa/divulgação nos dispositivos virtuais. Eles não medem ações de jogo bem-sucedidas.
 
@@ -180,7 +180,7 @@ O candidato da Fase 3.2 passou em 31 testes Android JVM e 18 testes Go, incluind
 | Gatilhos e inventário | LT 16, RT 8, BAG 7 |
 | Outros botões do gamepad | Mapa 4, minimapa 5, montaria 1, interagir 1, travar 2 |
 
-O resultado de dez slots vem do mantenedor. O monitor não registrou pares para os slots 4, 6, 7 ou 8. Observou movimento com mira, movimento com LT e movimento com RT, além de mira sem RT. Não registrou LT e RT juntos ou um slot mantido durante o movimento, mira ou uso do gatilho. Movimento, fuga e ataque simultâneos permanecem não verificados.
+O resultado dos dez slots vem do meu teste manual. O monitor não registrou pares para os slots 4, 6, 7 ou 8. Observou movimento com mira, movimento com LT e movimento com RT, além de mira sem RT. Não registrou LT e RT juntos ou um slot mantido durante o movimento, mira ou uso do gatilho. Movimento, fuga e ataque simultâneos permanecem não verificados.
 
 Cada imprensa observada teve um comunicado correspondente. A última amostra tinha zero eixos e nenhuma tecla ou botão pressionado. Nenhum SYN_DROPPED foi relatado. Isso não estabelece entrega UDP sem perdas. O receptor e o monitor foram encerrados, ambos os dispositivos virtuais desapareceram, o TCP e o UDP 45678 estavam livres, a rotina de limpeza verificou a remoção da tabela temporária do firewall e o ADB foi desconectado.
 
@@ -193,7 +193,7 @@ Cada imprensa observada teve um comunicado correspondente. A última amostra tin
 
 ## Teste de navegação local Fase 3.3
 
-O mantenedor aprovou a direção visual da Fase 3.2 em um Galaxy A34. O APK inicial da Fase 3.3 falhou durante a inicialização porque a configuração solicitou WindowInsetsController antes de instalar seu conteúdo. Codex corrigiu a ordem e relatou uma inicialização a frio de 491 ms no Galaxy A34 (Android 17), interface de usuário de pareamento visível, processo de primeiro plano estável, 42 testes Android aprovados e nenhuma nova falha observada. O mantenedor posteriormente emparelhou e testou ambas as interfaces, relatou o touchpad inicialmente utilizável e forneceu capturas de dispositivos. A posição do lado direito ainda parece muito para dentro; veja [comentários do dispositivo](design/README.md#feedback-do-dispositivo-da-fase-33). Nenhum inventário individual ou ação torácica, voo sustentado simultâneo, recuperação de perdas ou sessão de longa duração foram confirmados de forma independente neste estudo. A lista de verificação a seguir permanece aberta.
+Eu aprovei a direção visual da Fase 3.2 em um Galaxy A34. O APK inicial da Fase 3.3 falhou durante a inicialização porque a configuração solicitou WindowInsetsController antes de instalar seu conteúdo. Codex corrigiu a ordem e relatou uma inicialização a frio de 491 ms no Galaxy A34 (Android 17), interface de usuário de pareamento visível, processo de primeiro plano estável, 42 testes Android aprovados e nenhuma nova falha observada. Posteriormente, eu pareei e testei ambas as interfaces, relatei o touchpad inicialmente utilizável e forneci capturas de dispositivos. A posição do lado direito ainda parece muito para dentro; veja [comentários do dispositivo](design/README.md#feedback-do-dispositivo-da-fase-33). Nenhum inventário individual ou ação torácica, voo sustentado simultâneo, recuperação de perdas ou sessão de longa duração foram confirmados de forma independente neste estudo. A lista de verificação a seguir permanece aberta.
 
 1. Verifique primeiro as ligações ativas do Terraria, o perfil Steam Input e o isolamento dos pares da LAN. Use um mundo seguro. O mouse virtual pode afetar qualquer aplicativo de desktop específico. Mantenha o Terraria focado e pare o receptor antes de trocar de janela.
 2. Emparelhar com **Enable touchpad (-mouse)** e o receptor PIN correspondente. Verifique todas as quatro bordas da paisagem imersiva, incluindo o recorte da câmera, as barras transitórias e ambas as direções de rotação. Teste os dez slots do hotbar.
@@ -206,7 +206,7 @@ Nenhum estado do jogo é lido. Terraria decide o que significam os cliques. Roda
 
 ## Configuração da fase 3.4 e teste de rotação (pendente)
 
-**Aprovação do mantenedor:** a compilação privada da Fase 3.4 foi exercida no Galaxy A34. O mantenedor aprovou a configuração do retrato e o ícone do iniciador, forneceu três [capturas reais](design/README.md#configuração-da-fase-34-e-identidade-do-aplicativo) e relatou operação normal. Os resultados automatizados anteriores do Codex foram 42/42 testes do Android em configurações de compilação, compilações bem-sucedidas, assinaturas válidas e 0 erros de lint/10 avisos. A implementação e as capturas são publicadas no main. Esta é uma validação funcional relatada pelo usuário, e não uma execução registrada independentemente do script de inicialização/sessão instrumentado abaixo. Retenha as verificações formais restantes para a regressão final.
+**Minha aprovação:** a compilação privada da Fase 3.4 foi exercida no Galaxy A34. Eu aprovei a configuração do retrato e o ícone do iniciador, forneci três [capturas reais](design/README.md#configuração-da-fase-34-e-identidade-do-aplicativo) e relatei operação normal. Os resultados automatizados anteriores do Codex foram 42/42 testes do Android em configurações de compilação, compilações bem-sucedidas, assinaturas válidas e 0 erros de lint/10 avisos. A implementação e as capturas são publicadas no main. Esta é uma validação funcional relatada pelo usuário, e não uma execução registrada independentemente do script de inicialização/sessão instrumentado abaixo. Retenha as verificações formais restantes para a regressão final.
 
 Em um Galaxy A34 autorizado e desbloqueado com a versão privada instalada e sem sessão ativa, execute `bash android/test-startup.sh` para inicialização a frio. Use `bash android/test-startup.sh --session` para uma execução interativa com um receptor de teste isolado. O script verifica a geometria e a continuidade do processo. A execução da sessão também requer um ID de instância de atividade do dumpsys.
 
@@ -233,6 +233,6 @@ O teste de quatro controles exclui pareamento autenticado e jogabilidade estendi
 
 ## Validação da versão v0.0.1
 
-Publicado em 2026-12-17 como um pré-lançamento experimental do `e873ebf`. O mantenedor aprovou o comportamento funcional da Fase 3.5 e relatou uso bem-sucedido do mouse de desktop fora do Terraria. Codex relatou 51 testes Android e 21 Go aprovados, Go vet/race/checkptr, compilações de fontes isoladas, assinaturas APK v2/v3 válidas, lint com 0 erros e 11 avisos e limpeza real de nftables em um namespace isolado. O pareamento de PIN autenticado, ACK e neutralização de perdas foram testados em loopback. Ambas as somas de verificação de distribuição foram passadas na máquina do mantenedor antes do upload. Os metadados de lançamento e três ativos foram verificados remotamente. Nenhum novo dispositivo físico ou teste de jogabilidade foi realizado durante a publicação.
+Publicado em 2026-12-17 como um pré-lançamento experimental do `e873ebf`. Eu aprovei o comportamento funcional da Fase 3.5 e relatei uso bem-sucedido do mouse de desktop fora do Terraria. Codex relatou 51 testes Android e 21 Go aprovados, Go vet/race/checkptr, compilações de fontes isoladas, assinaturas APK v2/v3 válidas, lint com 0 erros e 11 avisos e limpeza real de nftables em um namespace isolado. O pareamento de PIN autenticado, ACK e neutralização de perdas foram testados em loopback. Ambas as somas de verificação de distribuição foram passadas na minha máquina antes do upload. Os metadados de lançamento e três ativos foram verificados remotamente. Nenhum novo dispositivo físico ou teste de jogabilidade foi realizado durante a publicação.
 
 A instalação aprovada do dispositivo foi a compilação de depuração, não o APK assinado na versão. A regressão completa da jogabilidade, a instalação do APK de lançamento no hardware físico e uma regressão completa da LAN ao vivo do receptor empacotado permanecem não verificadas. Estas verificações são adiadas; o pré-lançamento não é apresentado como estável. O desenvolvimento inicial está concluído.

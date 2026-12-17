@@ -2,11 +2,11 @@
 
 # Requisitos de pareamento
 
-Status: modo PIN experimental incorporado ao main em 15/12/2026. O mantenedor validou o PIN correto, jogabilidade normal e comportamento de desconexão no Galaxy A34/Fedora. O teste de hardware negativo permanece pendente. Requisitos originais abaixo, seguidos do design implementado.
+Status: modo PIN experimental incorporado ao main em 15/12/2026. Eu validei o PIN correto, jogabilidade normal e comportamento de desconexão no Galaxy A34/Fedora. O teste de hardware negativo permanece pendente. Requisitos originais abaixo, seguidos do design implementado.
 
 ## Experiência do usuário
 
-O mantenedor deseja parar de digitar manualmente um token hexadecimal temporário de 32 caracteres sempre que o controlador se conectar. Priorize um PIN numérico de seis dígitos mostrado pelo receptor Linux, incluindo zeros à esquerda, inserido na tela de conexão do Android. Mantenha inicialmente a seleção explícita de IPv4. Códigos QR, descoberta, dispositivos lembrados e reconexão automática podem ocorrer; não os torne pré-requisitos para o pareamento com PIN.
+Eu queria parar de digitar manualmente um token hexadecimal temporário de 32 caracteres sempre que o controlador se conectar. Priorize um PIN numérico de seis dígitos mostrado pelo receptor Linux, incluindo zeros à esquerda, inserido na tela de conexão do Android. Mantenha inicialmente a seleção explícita de IPv4. Códigos QR, descoberta, dispositivos lembrados e reconexão automática podem ocorrer; não os torne pré-requisitos para o pareamento com PIN.
 
 O aplicativo deve distinguir entre conectado, emparelhado, rejeitado, expirado e desconectado. Nunca exiba o pareamento bem-sucedido até que o par tenha realmente se autenticado. Em caso de falha ou desconexão, limpe a entrada pendente e exija novos toques.
 
@@ -129,7 +129,7 @@ Digite o endereço Linux PC IPv4 e o PIN de seis dígitos. Após o primeiro reco
 
 ### Verificação em 2026-12-15
 
-As alegações de teste de loopback Go/Kotlin e TLS isoladas anteriormente atribuídas ao ChatGPT não possuem registros de execução verificados e são retiradas como evidência de validação. Os resultados locais do OpenCode abaixo e as observações de hardware do mantenedor são a evidência deste candidato.
+As alegações de teste de loopback Go/Kotlin e TLS isoladas anteriormente atribuídas ao ChatGPT não possuem registros de execução verificados e são retiradas como evidência de validação. Os resultados locais do OpenCode abaixo e as minhas observações em hardware são a evidência deste candidato.
 
 ### Verificação de compilação local (OpenCode, 2026-12-15)
 
@@ -137,7 +137,7 @@ Executado por OpenCode em `feature/pin-pairing` em `ee2ae67` mais alterações n
 
 ### Validação e integração de hardware
 
-O mantenedor testou posteriormente o PIN correto, conexão autenticada, controles Terraria comuns, Android Home/desconexão em segundo plano e desligamento do receptor via Ctrl+C no Galaxy A34. Todos foram relatados funcionais. Veja [validação de hardware](validation.md#experimento-04-pareamento-de-pin-2026-12-15). O código-fonte testado foi registrado em commit como `eeed01a` e integrada em `a93bd0c`; nenhum teste de hardware adicional foi realizado durante a integração. Testes de autenticação negativa, medição precisa de neutralização e jogabilidade mais longa permanecem pendentes.
+Eu testei posteriormente o PIN correto, conexão autenticada, controles Terraria comuns, Android Home/desconexão em segundo plano e desligamento do receptor via Ctrl+C no Galaxy A34. Todos foram relatados funcionais. Veja [validação de hardware](validation.md#experimento-04-pareamento-de-pin-2026-12-15). O código-fonte testado foi registrado em commit como `eeed01a` e integrada em `a93bd0c`; nenhum teste de hardware adicional foi realizado durante a integração. Testes de autenticação negativa, medição precisa de neutralização e jogabilidade mais longa permanecem pendentes.
 
 ## Extensão do mouse Fase 3.3
 
