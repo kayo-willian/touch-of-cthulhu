@@ -42,11 +42,11 @@ I wanted to play my own PC copy of Terraria while holding my phone, moving, aimi
 ![Actual Galaxy A34 combat interface with two thumbsticks and ten hotbar slots](docs/design/previews/phase-3.3-combat.jpg)
 
 <p align="center">
+  <img src="docs/design/previews/phase-3.4-app-icon.jpg" alt="Android launcher icon" width="165" />
+  &nbsp;
   <img src="docs/design/previews/phase-3.4-pairing.jpg" alt="Portrait pairing" width="165" />
   &nbsp;
   <img src="docs/design/previews/phase-3.4-advanced.jpg" alt="Advanced settings" width="165" />
-  &nbsp;
-  <img src="docs/design/previews/phase-3.4-app-icon.jpg" alt="Android launcher icon" width="165" />
 </p>
 
 <details>

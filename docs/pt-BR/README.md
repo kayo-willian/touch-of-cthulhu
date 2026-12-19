@@ -42,11 +42,11 @@ Eu queria jogar minha própria cópia de Terraria para PC com o celular nas mão
 ![Interface de combate no Galaxy A34, com dois analógicos e dez espaços na barra de atalhos](../design/previews/phase-3.3-combat.jpg)
 
 <p align="center">
+  <img src="../design/previews/phase-3.4-app-icon.jpg" alt="Ícone do iniciador do Android" width="165" />
+  &nbsp;
   <img src="../design/previews/phase-3.4-pairing.jpg" alt="Pareamento em orientação vertical" width="165" />
   &nbsp;
   <img src="../design/previews/phase-3.4-advanced.jpg" alt="Configurações avançadas" width="165" />
-  &nbsp;
-  <img src="../design/previews/phase-3.4-app-icon.jpg" alt="Ícone do iniciador do Android" width="165" />
 </p>
 
 <details>
